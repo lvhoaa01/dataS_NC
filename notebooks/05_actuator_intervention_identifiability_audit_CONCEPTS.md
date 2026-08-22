@@ -19,6 +19,16 @@ Ngoài Colab, bootstrap không mount Drive và không sửa environment. Cơ ch�
 helper qua working directory, parent và `GREENHOUSE_DATA_ROOT` vẫn được giữ để
 local smoke hoặc execution trong workspace tiếp tục hoạt động.
 
+## Post-execution FULL evidence checkpoint
+
+User đã cung cấp executed Notebook 05 FULL và toàn bộ persisted artifacts tại
+`artifacts/actuator_identifiability_audit/`. Cross-check xác nhận 20 development
+scenario, temporal semantics verified, không load held-out, không final test và
+không model training. Readiness historical là `TARGETED_DATA_REQUIRED`: pump và
+fan `SUPPORTED`, còn grow light thiếu hoàn toàn ON/transition support. Thư mục
+`artifacts/actuator_identifiability_audit_smoke/` không được dùng làm scientific
+evidence. Ghi chú này không thay đổi 28 logical cell IDs của source notebook.
+
 ## Cell 00 - Experiment Overview
 
 Actuator xuất hiện trong history chưa đủ để model trả lời câu hỏi can thiệp. Nếu

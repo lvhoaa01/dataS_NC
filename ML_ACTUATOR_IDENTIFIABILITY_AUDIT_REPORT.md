@@ -1,19 +1,38 @@
 # ML Actuator Identifiability Audit: Implementation Report
 
-Date: `2026-08-21` (`Asia/Saigon`)
+Date: `2026-08-22` (`Asia/Saigon`)
 
 ## Execution Mode
 
-This report covers Notebook 05 implementation and a bounded local smoke run only.
-It is not a scientific actuator-support result.
+The implementation was first checked with a bounded local smoke. The user then
+provided the executed FULL Colab notebook and its complete persisted artifact
+directory. Those two evidence sources were cross-checked before Milestone 06.
 
 ```text
-FULL_ACTUATOR_AUDIT_EXECUTED = NO
-SCIENTIFIC_READINESS_CONCLUSION_AVAILABLE = NO
+FULL_ACTUATOR_AUDIT_EXECUTED = YES (USER-PROVIDED COLAB EXECUTION)
+NOTEBOOK_05_EXECUTION_VERIFIED = YES
+NOTEBOOK_05_ARTIFACT_CONSISTENCY = PASS
+SCIENTIFIC_READINESS_CONCLUSION_AVAILABLE = YES
 FINAL_TESTS_EXECUTED = NO
 LLM_USED = NO
 COLAB_READY = YES
 ```
+
+The executed notebook contains 29/29 executed code cells and no error outputs.
+The full artifacts report 20 development scenarios, 20 active scenarios,
+verified temporal semantics, no held-out CSV load, no final-test execution and
+no model training. Persisted full artifacts in
+`artifacts/actuator_identifiability_audit/` are the machine-readable source of
+truth; `artifacts/actuator_identifiability_audit_smoke/` is not scientific
+evidence.
+
+The FULL readiness is `TARGETED_DATA_REQUIRED` because grow-light intervention
+support is absent. Pump is `SUPPORTED` (ON fraction `0.08333333333333333`, minimum
+direction transitions `87640`, clean +3h events `111770`, weighted overlap
+`0.9991527841168416`). Fan is `SUPPORTED` (ON fraction
+`0.2208837288909174`, minimum direction transitions `31092`, clean +3h events
+`34998`, weighted overlap `0.25`). Grow light is `TARGETED_DATA_REQUIRED` with
+zero ON rows, transitions, clean +3h events and overlap.
 
 The authoritative predecessor is
 `notebooks/04_operational_lookback_ablation_FULL_FIXED.ipynb`. It was read and
@@ -162,15 +181,15 @@ Runtime artifacts are ignored by Git.
 
 ## Limitations And Readiness
 
-`ACTION_CONDITIONED_MODEL_READINESS` remains `REVIEW_REQUIRED` for smoke mode by
-design. Scientific readiness requires execution over all 20 development scenarios
-and the complete locked TRAIN/VALIDATION ranges. That full actuator audit was not
-run locally, so this report does not classify the dataset as `READY`, `PARTIAL`,
-or `TARGETED_DATA_REQUIRED`.
+The historical FULL result is
+`ACTION_CONDITIONED_MODEL_READINESS=TARGETED_DATA_REQUIRED`. Pump and fan support
+do not repair the missing grow-light intervention axis. Fan's 0.25 overlap also
+requires policy-confounding caution; observational ON/OFF differences are not
+causal effects. This result was produced in the user-run Colab execution, not by
+rerunning the expensive full audit locally.
 
 ## Next Step
 
-The user may run Notebook 05 full actuator audit separately in Colab or another
-managed environment. Only the resulting full artifacts may support a scientific
-readiness conclusion. Do not start Notebook 06, model training, targeted synthetic
-generation, MPC, or any LLM phase from this smoke report.
+Notebook 05's missing grow-light support is the scientific input to the separate
+Targeted Actuator Intervention Dataset V1 milestone. Notebook 05 and its
+historical readiness remain immutable; no model is trained in this audit.
