@@ -293,6 +293,111 @@ def _read_targeted_csv(entry: Mapping[str, Any]) -> pd.DataFrame:
     return frame
 
 
+def audit_algebraic_light_temporal_contract(
+    *,
+    run_manifest: Sequence[Mapping[str, Any]],
+    pair_manifest: Sequence[Mapping[str, Any]],
+    artifact_root: Path,
+) -> dict[str, Any]:
+    """Detect whether row-t light already encodes the row-t future action.
+
+    Thermal and moisture states are integrated across intervals. Illuminance is an
+    algebraic output, so its timestamp/command ordering needs an explicit audit
+    before the common five-target contract can be treated as leakage-safe.
+    """
+
+    by_run = {str(item["intervention_id"]): item for item in run_manifest}
+    simultaneous_rows = 0
+    duty_difference_rows = 0
+    eligible_history_leak_rows = 0
+    plus_1_target_requires_u1_rows = 0
+    maximum_same_timestamp_light_delta = 0.0
+    evidence: list[dict[str, Any]] = []
+    for pair in sorted(pair_manifest, key=lambda item: item["pair_id"]):
+        context = str(pair["context_id"])
+        control_id = f"{context}__control_off"
+        intervention_id = f"{context}__{pair['intervention_schedule_id']}"
+        control = _read_targeted_csv(by_run[control_id])
+        intervention = _read_targeted_csv(by_run[intervention_id])
+        control_duty = control["grow_light_duty_fraction"].to_numpy(float)
+        intervention_duty = intervention["grow_light_duty_fraction"].to_numpy(float)
+        light_delta = (
+            intervention["light_lux"].to_numpy(float)
+            - control["light_lux"].to_numpy(float)
+        )
+        duty_diff = np.abs(intervention_duty - control_duty) > 1.0e-12
+        light_diff = np.abs(light_delta) > 1.0e-9
+        simultaneous = duty_diff & light_diff
+        duty_difference_rows += int(duty_diff.sum())
+        simultaneous_rows += int(simultaneous.sum())
+        maximum_same_timestamp_light_delta = max(
+            maximum_same_timestamp_light_delta,
+            float(np.max(np.abs(light_delta))),
+        )
+        # Scored row positions 0..68 are eligible anchors after the reconstructed
+        # history. A simultaneous row-t light/action difference means U0 is already
+        # visible in the last sensor state of X_hist.
+        eligible_history_leak_rows += int(simultaneous[:69].sum())
+        # For Y(+1), compare row t+1 light with the action available as U0 at row t.
+        # A target difference with equal U0 but a changed row-(t+1) duty proves the
+        # algebraic light target requires U1 under the persisted row convention.
+        for anchor in range(69):
+            u0_diff = duty_diff[anchor]
+            target_light_diff = light_diff[anchor + 1]
+            u1_diff = duty_diff[anchor + 1]
+            plus_1_target_requires_u1_rows += int(
+                (not u0_diff) and target_light_diff and u1_diff
+            )
+        if simultaneous.any() and len(evidence) < 8:
+            row_index = int(np.flatnonzero(simultaneous)[0])
+            evidence.append(
+                {
+                    "pair_id": pair["pair_id"],
+                    "split": pair["split"],
+                    "timestamp": control.iloc[row_index]["timestamp"].isoformat(),
+                    "control_grow_duty_t": float(control_duty[row_index]),
+                    "intervention_grow_duty_t": float(intervention_duty[row_index]),
+                    "control_light_lux_t": float(control.iloc[row_index]["light_lux"]),
+                    "intervention_light_lux_t": float(
+                        intervention.iloc[row_index]["light_lux"]
+                    ),
+                    "same_timestamp_light_delta_lux": float(light_delta[row_index]),
+                }
+            )
+    blocking = eligible_history_leak_rows > 0 or plus_1_target_requires_u1_rows > 0
+    result = {
+        "status": "BLOCKING_CONTRADICTION" if blocking else "PASS",
+        "scope": "ALGEBRAIC_LIGHT_TIMESTAMP_VS_INTERVAL_ACTION_SEMANTICS",
+        "pairs_audited": len(pair_manifest),
+        "duty_difference_rows": duty_difference_rows,
+        "same_timestamp_duty_and_light_difference_rows": simultaneous_rows,
+        "eligible_history_rows_where_u0_is_visible_through_light_t": (
+            eligible_history_leak_rows
+        ),
+        "plus_1_targets_requiring_u1_under_persisted_light_semantics": (
+            plus_1_target_requires_u1_rows
+        ),
+        "maximum_same_timestamp_light_delta_lux": (
+            maximum_same_timestamp_light_delta
+        ),
+        "direct_duty_column_alignment_gate": "PASS",
+        "indirect_sensor_mediation_gate": "FAIL" if blocking else "PASS",
+        "reason": (
+            "row-t light_lux changes with row-t grow-light duty even though duty[t] "
+            "is declared as [t,t+1h); X_hist ending at t therefore mediates U0, "
+            "and transition Y(+1) may require row-(t+1) action U1"
+            if blocking
+            else "no contemporaneous algebraic action leakage detected"
+        ),
+        "evidence": evidence,
+    }
+    path = artifact_root / "data" / "temporal_contract_contradiction.json"
+    write_json_atomic(path, result)
+    result["artifact_file"] = str(path.relative_to(ROOT))
+    result["artifact_sha256"] = sha256_file(path)
+    return result
+
+
 def _reconstruct_lead_in(
     config: Mapping[str, Any],
     run_manifest: Sequence[Mapping[str, Any]],
@@ -1503,7 +1608,13 @@ def write_scientific_report(
     zero_metrics: pd.DataFrame,
 ) -> Path:
     action_status = manifest["action_signal"]["ACTION_SIGNAL_LEARNING_STATUS"]
-    observed = manifest["action_signal"]["observed"]
+    diagnostic_action_signal = manifest["action_signal"].get(
+        "diagnostic_results_before_contract_block", manifest["action_signal"]
+    )
+    observed = diagnostic_action_signal["observed"]
+    temporal_audit = manifest.get("leakage_gates", {}).get(
+        "algebraic_light_temporal_contract", {"status": "NOT_AUDITED"}
+    )
     paired_summary = (
         paired_metrics.loc[paired_metrics["target"].isin(["light_lux", "air_temperature"])]
         .groupby(["model", "horizon_h", "target"])[
@@ -1574,7 +1685,9 @@ History sensors use `t-23..t`; their aligned duty values use rows `t-24..t-1`, r
 
 ## No-Leakage Design
 
-The deterministic toy gate proves duty at `t` is absent from history and present at `U_future[0]`. The architecture gate proves changing intervals one and two leaves +1h output identical. Windows remain within one run, window, and split.
+The deterministic toy gate proves the duty columns at `t` are absent from history and present at `U_future[0]`. The architecture gate proves changing intervals one and two leaves +1h output identical. Windows remain within one run, window, and split.
+
+The post-training row-level audit nevertheless found a **blocking indirect leak**: persisted `light_lux[t]` changes contemporaneously with grow-light duty row `t`, although that duty is declared as future interval `[t,t+1h)`. It found `{temporal_audit.get('eligible_history_rows_where_u0_is_visible_through_light_t', 0)}` eligible history rows where U0 is visible through `light_lux[t]`, and `{temporal_audit.get('plus_1_targets_requiring_u1_under_persisted_light_semantics', 0)}` +1 target rows whose algebraic light response requires U1. Status: `{temporal_audit.get('status')}`. The direct duty-column toy test was necessary but not sufficient.
 
 ## Dataset Construction
 
@@ -1601,6 +1714,8 @@ The action model uses horizon-specific action encoders and has `{manifest['model
 Three seeds `{manifest['training']['seeds']}` were trained with AdamW, learning rate 0.001, batch size 256, equal-weight scaled-target MSE, gradient clipping 1.0, and early stopping patience 7. Device: `{manifest['environment']['device']}`. Total training runtime: `{manifest['training']['runtime_seconds']:.2f}` seconds.
 
 ## Standard Forecast Results
+
+The following completed model outputs are retained as diagnostics only because the temporal contract audit blocked scientific readiness.
 
 {_format_metric_table(forecast_metrics, 'all')}
 
@@ -1650,11 +1765,11 @@ All seed-specific checkpoints and metrics are retained. The manifest and `seed_s
 
 `ACTION_SIGNAL_LEARNING_STATUS = {action_status}`
 
-The numerical thresholds were committed in `action_conditioned_lstm_v1.json` before training. Observed ratios and checks are persisted in `manifest.json` rather than adjusted after the result.
+The numerical thresholds were committed in `action_conditioned_lstm_v1.json` before training. The initial metric-only classification was `{diagnostic_action_signal['ACTION_SIGNAL_LEARNING_STATUS']}`, but it is superseded by `REVIEW_REQUIRED` because a hard temporal-alignment gate failed. Thresholds and completed diagnostics remain persisted; none were adjusted after the result.
 
 ## Next Step
 
-Do not begin another milestone automatically. If the status is `ACTION_SIGNAL_LEARNED`, model-based candidate-action evaluation or predictive optimization design may be scoped next. For the observed `PARTIAL` result, the bottleneck is intervention-response fidelity: paired light-delta MAE improved only marginally and same-history light-delta sign agreement missed its predeclared gate. The smallest next experiment is another bounded paired grow-light dataset that increases identical-history/divergent-plan anchors across transition timings and duty levels, while preserving the current 2019/2022 TRAIN and 2024 VALIDATION protocol. Do not add a custom causal/pairwise loss until that additional support is measured with this unchanged V1 architecture.
+Do not begin another milestone automatically. First resolve the light timestamp convention without changing the +1 horizon-safety rule: either persist interval-end/interval-average illuminance aligned to U0, or explicitly redefine the light target and regenerate only the bounded Notebook 06 intervention windows. Then rerun the unchanged V1 architecture. Do not add a custom causal/pairwise loss, relax thresholds, or proceed to candidate-action optimization while this contract is ambiguous.
 """
     path = ROOT / "ACTION_CONDITIONED_LSTM_V1_REPORT.md"
     path.write_text(text, encoding="utf-8")
@@ -1746,6 +1861,16 @@ def run_experiment(config_path: Path = CONFIG_PATH) -> dict[str, Any]:
     )
     train_bundle = build_samples(runs, "TRAIN")
     validation_bundle = build_samples(runs, "VALIDATION")
+    temporal_contract_audit = audit_algebraic_light_temporal_contract(
+        run_manifest=run_manifest,
+        pair_manifest=pair_manifest,
+        artifact_root=artifact_root,
+    )
+    if temporal_contract_audit["status"] != "PASS":
+        raise ActionConditionedError(
+            "ACTION_CONDITIONED_HISTORY_CONTRACT_V1 is blocked by persisted "
+            "algebraic light timing: " + temporal_contract_audit["reason"]
+        )
     sensor_scaler, target_scaler, scaler_provenance = fit_train_only_scalers(
         train_bundle, artifact_root
     )
@@ -2067,6 +2192,7 @@ def run_experiment(config_path: Path = CONFIG_PATH) -> dict[str, Any]:
         "leakage_gates": {
             "toy_history_future_alignment": toy_gate,
             "horizon_action_isolation": isolation_gate,
+            "algebraic_light_temporal_contract": temporal_contract_audit,
             "passive_action_difference": passive_difference,
             "cross_run": "PASS",
             "cross_window": "PASS",
@@ -2197,12 +2323,78 @@ def finalize_existing_artifacts(config_path: Path = CONFIG_PATH) -> dict[str, An
     return manifest
 
 
+def invalidate_existing_due_temporal_contradiction(
+    config_path: Path = CONFIG_PATH,
+) -> dict[str, Any]:
+    """Preserve completed diagnostics while enforcing the newly found hard gate."""
+
+    config = load_experiment_config(config_path)
+    artifact_root = resolve_path(config["artifact_directory"])
+    manifest_path = artifact_root / "manifest.json"
+    manifest = load_json(manifest_path)
+    run_manifest = _load_list(resolve_path(config["source"]["run_manifest"]))
+    pair_manifest = _load_list(resolve_path(config["source"]["pair_manifest"]))
+    audit = audit_algebraic_light_temporal_contract(
+        run_manifest=run_manifest,
+        pair_manifest=pair_manifest,
+        artifact_root=artifact_root,
+    )
+    if audit["status"] != "BLOCKING_CONTRADICTION":
+        raise ActionConditionedError(
+            "Refusing to invalidate: blocking temporal contradiction was not reproduced"
+        )
+    previous_action_signal = dict(manifest["action_signal"])
+    manifest["EXPERIMENT_STATUS"] = "PARTIAL"
+    manifest["leakage_gates"]["algebraic_light_temporal_contract"] = audit
+    manifest["leakage_gates"]["history_future_action"] = (
+        "FAIL_INDIRECTLY_THROUGH_LIGHT_LUX_T"
+    )
+    manifest["completion_flags"]["scientific_contract_valid"] = False
+    manifest["action_signal"] = {
+        "ACTION_SIGNAL_LEARNING_STATUS": "REVIEW_REQUIRED",
+        "reason": audit["reason"],
+        "diagnostic_results_before_contract_block": previous_action_signal,
+        "readiness_conclusion_available": False,
+        "synthetic_intervention_is_real_world_causal_proof": False,
+        "validation_is_final_test": False,
+    }
+    write_json_atomic(manifest_path, manifest)
+    report_path = write_scientific_report(
+        manifest=manifest,
+        forecast_metrics=pd.concat(
+            (
+                pd.read_csv(artifact_root / "metrics" / "forecast_metrics.csv"),
+                pd.read_csv(artifact_root / "metrics" / "subset_metrics.csv"),
+            ),
+            ignore_index=True,
+        ),
+        paired_metrics=pd.read_csv(
+            artifact_root / "metrics" / "paired_delta_metrics.csv"
+        ),
+        same_history=pd.read_csv(
+            artifact_root / "metrics" / "same_history_sensitivity.csv"
+        ),
+        shuffle_metrics=pd.read_csv(
+            artifact_root / "metrics" / "action_shuffle_metrics.csv"
+        ),
+        zero_metrics=pd.read_csv(
+            artifact_root / "metrics" / "zero_action_metrics.csv"
+        ),
+    )
+    manifest["scientific_report"] = str(report_path.relative_to(ROOT))
+    manifest["scientific_report_sha256"] = sha256_file(report_path)
+    manifest["artifacts"] = _artifact_inventory(artifact_root)
+    write_json_atomic(manifest_path, manifest)
+    return manifest
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=CONFIG_PATH)
     parser.add_argument("--run", action="store_true", help="Run all six training jobs")
     parser.add_argument("--check-readiness", action="store_true")
     parser.add_argument("--finalize-existing", action="store_true")
+    parser.add_argument("--invalidate-temporal-contradiction", action="store_true")
     return parser.parse_args()
 
 
@@ -2212,6 +2404,8 @@ def main() -> int:
         result = run_experiment(args.config)
     elif args.finalize_existing:
         result = finalize_existing_artifacts(args.config)
+    elif args.invalidate_temporal_contradiction:
+        result = invalidate_existing_due_temporal_contradiction(args.config)
     elif args.check_readiness:
         config = load_experiment_config(args.config)
         result = verify_notebook06_readiness(config)

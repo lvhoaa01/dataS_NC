@@ -34,7 +34,9 @@ History sensors use `t-23..t`; their aligned duty values use rows `t-24..t-1`, r
 
 ## No-Leakage Design
 
-The deterministic toy gate proves duty at `t` is absent from history and present at `U_future[0]`. The architecture gate proves changing intervals one and two leaves +1h output identical. Windows remain within one run, window, and split.
+The deterministic toy gate proves the duty columns at `t` are absent from history and present at `U_future[0]`. The architecture gate proves changing intervals one and two leaves +1h output identical. Windows remain within one run, window, and split.
+
+The post-training row-level audit nevertheless found a **blocking indirect leak**: persisted `light_lux[t]` changes contemporaneously with grow-light duty row `t`, although that duty is declared as future interval `[t,t+1h)`. It found `720` eligible history rows where U0 is visible through `light_lux[t]`, and `324` +1 target rows whose algebraic light response requires U1. Status: `BLOCKING_CONTRADICTION`. The direct duty-column toy test was necessary but not sufficient.
 
 ## Dataset Construction
 
@@ -61,6 +63,8 @@ The action model uses horizon-specific action encoders and has `19978` trainable
 Three seeds `[42, 43, 44]` were trained with AdamW, learning rate 0.001, batch size 256, equal-weight scaled-target MSE, gradient clipping 1.0, and early stopping patience 7. Device: `cpu`. Total training runtime: `104.86` seconds.
 
 ## Standard Forecast Results
+
+The following completed model outputs are retained as diagnostics only because the temporal contract audit blocked scientific readiness.
 
 | model | horizon_h | target | mae | rmse |
 | --- | --- | --- | --- | --- |
@@ -233,10 +237,10 @@ All seed-specific checkpoints and metrics are retained. The manifest and `seed_s
 
 ## Action Signal Learning Status
 
-`ACTION_SIGNAL_LEARNING_STATUS = PARTIAL`
+`ACTION_SIGNAL_LEARNING_STATUS = REVIEW_REQUIRED`
 
-The numerical thresholds were committed in `action_conditioned_lstm_v1.json` before training. Observed ratios and checks are persisted in `manifest.json` rather than adjusted after the result.
+The numerical thresholds were committed in `action_conditioned_lstm_v1.json` before training. The initial metric-only classification was `PARTIAL`, but it is superseded by `REVIEW_REQUIRED` because a hard temporal-alignment gate failed. Thresholds and completed diagnostics remain persisted; none were adjusted after the result.
 
 ## Next Step
 
-Do not begin another milestone automatically. If the status is `ACTION_SIGNAL_LEARNED`, model-based candidate-action evaluation or predictive optimization design may be scoped next. For the observed `PARTIAL` result, the bottleneck is intervention-response fidelity: paired light-delta MAE improved only marginally and same-history light-delta sign agreement missed its predeclared gate. The smallest next experiment is another bounded paired grow-light dataset that increases identical-history/divergent-plan anchors across transition timings and duty levels, while preserving the current 2019/2022 TRAIN and 2024 VALIDATION protocol. Do not add a custom causal/pairwise loss until that additional support is measured with this unchanged V1 architecture.
+Do not begin another milestone automatically. First resolve the light timestamp convention without changing the +1 horizon-safety rule: either persist interval-end/interval-average illuminance aligned to U0, or explicitly redefine the light target and regenerate only the bounded Notebook 06 intervention windows. Then rerun the unchanged V1 architecture. Do not add a custom causal/pairwise loss, relax thresholds, or proceed to candidate-action optimization while this contract is ambiguous.

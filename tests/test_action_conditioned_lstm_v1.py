@@ -118,10 +118,20 @@ class ActionConditionedLSTMV1Tests(unittest.TestCase):
     def test_14_history_duty_uses_previous_interval(self) -> None:
         self.assertIn("duty[tau-1]", self.manifest["contract"]["history_action_alignment"])
 
-    def test_15_duty_t_is_excluded_from_history(self) -> None:
+    def test_15_direct_duty_gate_passes_but_indirect_light_gate_blocks(self) -> None:
         result = experiment.deterministic_toy_alignment_test()
         self.assertTrue(result["duty_t_excluded_from_history"])
         self.assertEqual(result["history_last_grow_duty"], 0.0)
+        temporal = self.manifest["leakage_gates"][
+            "algebraic_light_temporal_contract"
+        ]
+        self.assertEqual(temporal["direct_duty_column_alignment_gate"], "PASS")
+        self.assertEqual(temporal["indirect_sensor_mediation_gate"], "FAIL")
+        self.assertEqual(temporal["status"], "BLOCKING_CONTRADICTION")
+        self.assertGreater(
+            temporal["eligible_history_rows_where_u0_is_visible_through_light_t"],
+            0,
+        )
 
     def test_16_duty_t_is_future_interval_zero(self) -> None:
         result = experiment.deterministic_toy_alignment_test()
@@ -245,6 +255,12 @@ class ActionConditionedLSTMV1Tests(unittest.TestCase):
     def test_35_final_test_was_not_executed(self) -> None:
         self.assertFalse(self.manifest["FINAL_TESTS_EXECUTED"])
         self.assertFalse(self.manifest["completion_flags"]["final_test_executed"])
+        self.assertFalse(self.manifest["completion_flags"]["scientific_contract_valid"])
+        self.assertEqual(self.manifest["EXPERIMENT_STATUS"], "PARTIAL")
+        self.assertEqual(
+            self.manifest["action_signal"]["ACTION_SIGNAL_LEARNING_STATUS"],
+            "REVIEW_REQUIRED",
+        )
 
     def test_36_llm_was_not_used(self) -> None:
         self.assertFalse(self.manifest["LLM_USED"])

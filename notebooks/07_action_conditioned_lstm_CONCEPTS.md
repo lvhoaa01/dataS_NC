@@ -40,7 +40,7 @@ Use the replay-verified 24-hour lead-in but permit prediction anchors only in th
 
 ## 06. Leakage Checks
 
-Execute cheap deterministic temporal and architecture gates without loading or training checkpoints.
+Separate the direct duty-column checks from the blocking row-level light/action temporal-contract audit.
 
 **Notebook section:** `06`
 
@@ -52,7 +52,7 @@ Audit persisted scaler provenance: sensors and targets fit on TRAIN only, duty f
 
 ## 08. Dataset Statistics
 
-Load the completed experiment manifest and display unique-run sample/support counts.
+Load the preserved diagnostic manifest and display unique-run sample/support counts without claiming scientific readiness.
 
 **Notebook section:** `08`
 

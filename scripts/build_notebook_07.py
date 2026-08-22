@@ -126,16 +126,27 @@ LEAD_IN_AUDIT""",
     (
         "06",
         "Leakage Checks",
-        "Execute cheap deterministic temporal and architecture gates without loading or training checkpoints.",
+        "Separate the direct duty-column checks from the blocking row-level light/action temporal-contract audit.",
         """from action_conditioned_lstm_v1 import (
     ActionConditionedLSTM, deterministic_toy_alignment_test, horizon_isolation_test,
 )
 
 TOY_ALIGNMENT = deterministic_toy_alignment_test()
 HORIZON_ISOLATION = horizon_isolation_test(ActionConditionedLSTM())
+TEMPORAL_CONTRACT_AUDIT = json.loads(
+    (ARTIFACT_ROOT / "data" / "temporal_contract_contradiction.json").read_text(
+        encoding="utf-8"
+    )
+)
 assert TOY_ALIGNMENT["status"] == "PASS"
 assert HORIZON_ISOLATION["maximum_1h_difference"] == 0.0
-{"toy": TOY_ALIGNMENT, "horizon_isolation": HORIZON_ISOLATION}""",
+assert TEMPORAL_CONTRACT_AUDIT["status"] == "BLOCKING_CONTRADICTION"
+assert TEMPORAL_CONTRACT_AUDIT["indirect_sensor_mediation_gate"] == "FAIL"
+{
+    "direct_duty_column_alignment": TOY_ALIGNMENT,
+    "horizon_isolation": HORIZON_ISOLATION,
+    "algebraic_light_temporal_contract": TEMPORAL_CONTRACT_AUDIT,
+}""",
     ),
     (
         "07",
@@ -152,10 +163,12 @@ SCALER_PROVENANCE""",
     (
         "08",
         "Dataset Statistics",
-        "Load the completed experiment manifest and display unique-run sample/support counts.",
-        """from action_conditioned_lstm_v1 import load_completed_manifest
-
-EXPERIMENT_MANIFEST = load_completed_manifest(DATA_ROOT / "action_conditioned_lstm_v1.json")
+        "Load the preserved diagnostic manifest and display unique-run sample/support counts without claiming scientific readiness.",
+        """EXPERIMENT_MANIFEST = json.loads(
+    (ARTIFACT_ROOT / "manifest.json").read_text(encoding="utf-8")
+)
+assert EXPERIMENT_MANIFEST["EXPERIMENT_STATUS"] == "PARTIAL"
+assert not EXPERIMENT_MANIFEST["completion_flags"]["scientific_contract_valid"]
 DATASET_STATISTICS = {
     key: EXPERIMENT_MANIFEST["data"][key]
     for key in (
@@ -295,8 +308,8 @@ def build() -> tuple[Path, Path]:
     cells = [
         nbformat.v4.new_markdown_cell(
             "# Notebook 07 - Action-Conditioned LSTM V1\n\n"
-            "Matched passive/action LSTMs with leakage-safe future-action plans, "
-            "paired synthetic response diagnostics, and a preserved final-test embargo."
+            "Matched passive/action LSTM diagnostics, a blocking algebraic-light "
+            "temporal-contract audit, and a preserved final-test embargo."
         ),
         nbformat.v4.new_code_cell(textwrap.dedent(BOOTSTRAP).strip()),
     ]

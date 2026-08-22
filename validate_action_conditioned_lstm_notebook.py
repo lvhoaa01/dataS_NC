@@ -61,6 +61,8 @@ def validate_notebook_structure(
         "ACTION_CONDITIONED_HISTORY_CONTRACT_V1",
         "deterministic_toy_alignment_test",
         "horizon_isolation_test",
+        "temporal_contract_contradiction.json",
+        "BLOCKING_CONTRADICTION",
         "paired_delta_metrics.csv",
         "action_shuffle_metrics.csv",
         "zero_action_metrics.csv",
@@ -111,8 +113,8 @@ def validate_artifacts(
     artifact_root = experiment.resolve_path(config["artifact_directory"])
     manifest_path = artifact_root / "manifest.json"
     manifest = experiment.load_json(manifest_path)
-    if manifest.get("EXPERIMENT_STATUS") != "SUCCESS":
-        raise ValidationError("Experiment manifest is not SUCCESS")
+    if manifest.get("EXPERIMENT_STATUS") != "PARTIAL":
+        raise ValidationError("Experiment manifest must preserve the hard-stop PARTIAL state")
     if manifest.get("MODEL_TRAINING_EXECUTED") is not True:
         raise ValidationError("Training completion flag is false")
     if any(
@@ -132,6 +134,24 @@ def validate_artifacts(
         raise ValidationError("Future action shape mismatch")
     if contract["output_shape"] != [None, 2, 5]:
         raise ValidationError("Output shape mismatch")
+    leakage = manifest["leakage_gates"]
+    temporal_audit = leakage.get("algebraic_light_temporal_contract", {})
+    if temporal_audit.get("status") != "BLOCKING_CONTRADICTION":
+        raise ValidationError("Algebraic-light temporal contradiction is not preserved")
+    if temporal_audit.get("direct_duty_column_alignment_gate") != "PASS":
+        raise ValidationError("Direct duty-column alignment gate regressed")
+    if temporal_audit.get("indirect_sensor_mediation_gate") != "FAIL":
+        raise ValidationError("Indirect sensor-mediated leakage gate was not blocked")
+    if temporal_audit.get(
+        "eligible_history_rows_where_u0_is_visible_through_light_t", 0
+    ) <= 0:
+        raise ValidationError("Indirect U0 exposure evidence is missing")
+    if temporal_audit.get(
+        "plus_1_targets_requiring_u1_under_persisted_light_semantics", 0
+    ) <= 0:
+        raise ValidationError("+1 target/U1 contradiction evidence is missing")
+    if manifest["completion_flags"].get("scientific_contract_valid") is not False:
+        raise ValidationError("Blocked scientific contract is incorrectly marked valid")
 
     for item in manifest.get("artifacts", []):
         path = experiment.resolve_path(item["path"])
@@ -201,13 +221,10 @@ def validate_artifacts(
         raise ValidationError("Shuffle ablation is incomplete")
     if set(zero["ablation"]) != {"correct_action", "zero_action"}:
         raise ValidationError("Zero-action ablation is incomplete")
-    if manifest["action_signal"]["ACTION_SIGNAL_LEARNING_STATUS"] not in {
-        "ACTION_SIGNAL_LEARNED",
-        "PARTIAL",
-        "ACTION_SIGNAL_NOT_LEARNED",
-        "REVIEW_REQUIRED",
-    }:
-        raise ValidationError("Unknown action-signal status")
+    if manifest["action_signal"]["ACTION_SIGNAL_LEARNING_STATUS"] != "REVIEW_REQUIRED":
+        raise ValidationError("Blocked action-signal result must be REVIEW_REQUIRED")
+    if manifest["action_signal"].get("readiness_conclusion_available") is not False:
+        raise ValidationError("Readiness conclusion must be unavailable after hard stop")
     report = experiment.resolve_path(manifest["scientific_report"])
     if not report.is_file() or experiment.sha256_file(report) != manifest["scientific_report_sha256"]:
         raise ValidationError("Scientific report hash mismatch")
@@ -217,6 +234,8 @@ def validate_artifacts(
         "checkpoints": len(checkpoints),
         "forecast_metric_rows": len(forecast),
         "subset_metric_rows": len(subset),
+        "experiment_status": manifest["EXPERIMENT_STATUS"],
+        "temporal_contract_status": temporal_audit["status"],
         "action_signal_learning_status": manifest["action_signal"][
             "ACTION_SIGNAL_LEARNING_STATUS"
         ],
