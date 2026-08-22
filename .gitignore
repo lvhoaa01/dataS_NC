@@ -17,4 +17,5 @@ artifacts/operational_lookback_ablation/
 artifacts/operational_lookback_ablation_smoke/
 artifacts/actuator_identifiability_audit/
 artifacts/actuator_identifiability_audit_smoke/
+artifacts/action_conditioned_lstm_v1/
 *.pt

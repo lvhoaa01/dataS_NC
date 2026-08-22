@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "milestone": "ACTION_CONDITIONED_LSTM_V1",
+  "history_contract": "ACTION_CONDITIONED_HISTORY_CONTRACT_V1",
+  "lookback_hours": 24,
+  "forecast_horizons_hours": [1, 3],
+  "sensor_columns": [
+    "air_temperature",
+    "air_humidity",
+    "soil_temperature",
+    "soil_moisture",
+    "light_lux"
+  ],
+  "past_duty_columns": [
+    "pump_duty_fraction",
+    "fan_duty_fraction",
+    "grow_light_duty_fraction"
+  ],
+  "future_action_order": ["pump", "fan", "grow_light"],
+  "future_action_intervals": 3,
+  "seeds": [42, 43, 44],
+  "shuffle_seed": 20260816,
+  "model": {
+    "hidden_size": 64,
+    "num_layers": 1,
+    "action_embedding_size": 16
+  },
+  "training": {
+    "optimizer": "AdamW",
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "batch_size": 256,
+    "max_epochs": 50,
+    "early_stopping_patience": 7,
+    "gradient_clip_norm": 1.0,
+    "loss": "MSE",
+    "num_workers": 0
+  },
+  "readiness_thresholds_predeclared_before_training": {
+    "scope": "DEVELOPMENT_VALIDATION_ACTION_SIGNAL_GATE_NOT_FINAL_TEST_OR_CAUSAL_PROOF",
+    "maximum_action_to_passive_overall_scaled_rmse_ratio": 1.10,
+    "maximum_action_to_passive_grow_active_light_rmse_ratio": 0.90,
+    "maximum_action_to_passive_paired_light_delta_mae_ratio": 0.90,
+    "minimum_same_history_light_delta_sign_agreement": 0.75,
+    "minimum_same_history_mean_absolute_light_delta_lux": 500.0,
+    "minimum_shuffled_to_correct_grow_active_light_rmse_ratio": 1.05,
+    "learned_requires_all_thresholds": true,
+    "partial_requires_at_least_three_action_specific_thresholds": true
+  },
+  "source": {
+    "targeted_config": "targeted_intervention_v1_final.yaml",
+    "targeted_readiness": "outputs/targeted_intervention_v1/final_audit/targeted_readiness.json",
+    "targeted_manifest": "outputs/targeted_intervention_v1/final_manifest/targeted_intervention_v1_final_manifest.json",
+    "run_manifest": "outputs/targeted_intervention_v1/final_manifest/run_manifest.json",
+    "pair_manifest": "outputs/targeted_intervention_v1/final_manifest/pair_validation.json"
+  },
+  "artifact_directory": "artifacts/action_conditioned_lstm_v1",
+  "embargo": {
+    "held_out_csv_loaded": false,
+    "year_2025_used": false,
+    "final_tests_executed": false
+  },
+  "llm_used": false,
+  "mpc_implemented": false
+}
