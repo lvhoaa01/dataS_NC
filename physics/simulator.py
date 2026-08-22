@@ -129,6 +129,34 @@ class SimulationResult:
     internal_timestep_s: int
     runtime_seconds: float
     warnings: list[str] = field(default_factory=list)
+    interval_actuator_exposures: list["IntervalActuatorExposure"] = field(
+        default_factory=list
+    )
+
+
+@dataclass(frozen=True)
+class IntervalActuatorExposure:
+    """Commands actually applied during one saved output interval."""
+
+    timestamp: str
+    interval_end_timestamp: str
+    interval_seconds: float
+    pump_boundary_state: int
+    fan_boundary_state: int
+    grow_light_boundary_state: int
+    pump_on_seconds: float
+    fan_on_seconds: float
+    grow_light_on_seconds: float
+
+    def duty_fraction(self, actuator: str) -> float:
+        if actuator not in {"pump", "fan", "grow_light"}:
+            raise ValueError(f"Unsupported actuator exposure: {actuator!r}")
+        return float(getattr(self, f"{actuator}_on_seconds")) / self.interval_seconds
+
+
+ControlPolicy = Callable[
+    [datetime, GreenhouseState, WeatherForcing, ModelParameters], ActuatorState
+]
 
 
 def _parse_float(row: dict[str, str], column: str, line_number: int) -> float:
@@ -489,6 +517,19 @@ def actuator_schedule(
         grow_light_state=parameters.controls.grow_light_baseline_state,
         vent_state=parameters.controls.vent_state,
     )
+
+
+def _validate_actuator_state(controls: ActuatorState) -> None:
+    for name in ("pump_state", "fan_state", "grow_light_state"):
+        value = getattr(controls, name)
+        if value not in (0, 1):
+            raise NumericalSimulationError(
+                f"Control policy returned non-binary {name}: {value!r}."
+            )
+    if not 0.0 <= controls.vent_state <= 1.0:
+        raise NumericalSimulationError(
+            f"Control policy returned vent_state outside [0, 1]: {controls.vent_state!r}."
+        )
 
 
 def _seconds_to_next_pump_event(
@@ -876,6 +917,8 @@ def run_simulation(
     internal_timestep_s: int | None = None,
     weather_quality: dict[str, Any] | None = None,
     initial_state: GreenhouseState | None = None,
+    control_policy: ControlPolicy | None = None,
+    collect_interval_exposure: bool = False,
 ) -> SimulationResult:
     """Run an hourly-output simulation with internal RK4 substeps."""
 
@@ -895,6 +938,7 @@ def run_simulation(
     state = initial_state or create_initial_state(weather[0], parameters)
     simulation_initial_state = state
     rows: list[dict[str, Any]] = []
+    interval_exposures: list[IntervalActuatorExposure] = []
     totals = BalanceTotals()
     warnings: list[str] = []
     overflow_events = 0
@@ -903,12 +947,21 @@ def run_simulation(
         left = weather[hour_index]
         right = weather[hour_index + 1]
         hour_start = datetime.fromisoformat(left.timestamp)
-        start_controls = actuator_schedule(hour_start, state, left, parameters)
+        if control_policy is None:
+            start_controls = actuator_schedule(hour_start, state, left, parameters)
+        else:
+            start_controls = control_policy(hour_start, state, left, parameters)
+        _validate_actuator_state(start_controls)
         _, start_diagnostics = evaluate_system(
             state, left, start_controls, parameters
         )
         state_at_hour_start = state
         hourly_condensation_kg = 0.0
+        on_seconds = {
+            "pump_state": 0.0,
+            "fan_state": 0.0,
+            "grow_light_state": 0.0,
+        }
 
         elapsed_s = 0.0
         while elapsed_s < output_interval_s:
@@ -934,9 +987,15 @@ def run_simulation(
                 )
 
             step_weather = weather_at(0.0)
-            controls = actuator_schedule(
-                step_timestamp, state, step_weather, parameters
-            )
+            if control_policy is None:
+                controls = actuator_schedule(
+                    step_timestamp, state, step_weather, parameters
+                )
+            else:
+                controls = control_policy(
+                    step_timestamp, state, step_weather, parameters
+                )
+            _validate_actuator_state(controls)
             state, step_balances, condensed_kg = rk4_step(
                 state,
                 actual_timestep_s,
@@ -951,6 +1010,10 @@ def run_simulation(
                 overflow_events += 1
             if condensed_kg > 0.0:
                 condensation_events += 1
+            for actuator in on_seconds:
+                on_seconds[actuator] += (
+                    actual_timestep_s * int(getattr(controls, actuator))
+                )
             elapsed_s += actual_timestep_s
 
         rows.append(
@@ -963,6 +1026,22 @@ def run_simulation(
                 parameters,
             )
         )
+        if collect_interval_exposure:
+            interval_exposures.append(
+                IntervalActuatorExposure(
+                    timestamp=left.timestamp[:16],
+                    interval_end_timestamp=(
+                        hour_start + timedelta(seconds=output_interval_s)
+                    ).isoformat(timespec="minutes"),
+                    interval_seconds=float(output_interval_s),
+                    pump_boundary_state=start_controls.pump_state,
+                    fan_boundary_state=start_controls.fan_state,
+                    grow_light_boundary_state=start_controls.grow_light_state,
+                    pump_on_seconds=on_seconds["pump_state"],
+                    fan_on_seconds=on_seconds["fan_state"],
+                    grow_light_on_seconds=on_seconds["grow_light_state"],
+                )
+            )
 
     if overflow_events:
         warnings.append(
@@ -983,6 +1062,7 @@ def run_simulation(
         internal_timestep_s=timestep_s,
         runtime_seconds=time.perf_counter() - started,
         warnings=warnings,
+        interval_actuator_exposures=interval_exposures,
     )
 
 

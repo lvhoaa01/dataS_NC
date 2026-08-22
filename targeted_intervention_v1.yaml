@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "milestone": "TARGETED_ACTUATOR_INTERVENTION_DATASET_V1",
+  "seed": 20260816,
+  "execution_scope": "BOUNDED_PILOT",
+  "selected_development_scenarios": 2,
+  "scenario_selection": "normalized_parameter_center_plus_farthest_contrast",
+  "internal_timestep_s": 60,
+  "output_interval_s": 3600,
+  "warmup_days": 1,
+  "scored_days": 3,
+  "exposure_semantics": "actuator ON seconds applied during [timestamp,timestamp+1h)",
+  "pairing_policy": "same parameter config, weather, initial state, and baseline pump/fan policy; only grow-light policy assignment differs",
+  "noise_policy": "deterministic_no_process_noise_sensor_mode_physics_true_state",
+  "fan_augmentation": false,
+  "pump_augmentation": false,
+  "windows": [
+    {
+      "window_id": "train_dry_vpd_2019",
+      "split": "TRAIN",
+      "simulation_start": "2019-06-16T00:00",
+      "score_start": "2019-06-17T00:00"
+    },
+    {
+      "window_id": "train_humid_stress_2022",
+      "split": "TRAIN",
+      "simulation_start": "2022-11-09T00:00",
+      "score_start": "2022-11-10T00:00"
+    },
+    {
+      "window_id": "validation_hot_solar_2024",
+      "split": "VALIDATION",
+      "simulation_start": "2024-04-03T00:00",
+      "score_start": "2024-04-04T00:00"
+    },
+    {
+      "window_id": "validation_reference_june_2024",
+      "split": "VALIDATION",
+      "simulation_start": "2024-05-31T00:00",
+      "score_start": "2024-06-01T00:00"
+    }
+  ],
+  "schedules": {
+    "control_off": {
+      "intervention_type": "CONTROL_GROW_LIGHT_OFF",
+      "episodes": []
+    },
+    "grow_light_multistrata_v1": {
+      "intervention_type": "TARGETED_GROW_LIGHT",
+      "episodes": [
+        {
+          "episode_id": "early_morning_short",
+          "day_offset": 0,
+          "start_second_of_day": 14400,
+          "duration_s": 3600,
+          "time_stratum": "EARLY_MORNING"
+        },
+        {
+          "episode_id": "daytime_shoulder",
+          "day_offset": 0,
+          "start_second_of_day": 32400,
+          "duration_s": 7200,
+          "time_stratum": "DAYTIME_SHOULDER"
+        },
+        {
+          "episode_id": "evening_sustained",
+          "day_offset": 1,
+          "start_second_of_day": 68400,
+          "duration_s": 14400,
+          "time_stratum": "EVENING_NIGHT"
+        },
+        {
+          "episode_id": "night_sustained",
+          "day_offset": 2,
+          "start_second_of_day": 0,
+          "duration_s": 10800,
+          "time_stratum": "NIGHT"
+        }
+      ]
+    }
+  },
+  "readiness_heuristics": {
+    "minimum_underlying_scenarios_with_support": 2,
+    "minimum_time_strata_with_support": 3,
+    "require_train_and_validation_support": true,
+    "require_both_transition_directions": true,
+    "require_clean_1h_and_3h": true,
+    "scope": "PILOT_STRUCTURAL_GATE_NOT_UNIVERSAL_SCIENTIFIC_THRESHOLD"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "causal_claim": false,
+  "failures": [],
+  "final_tests_executed": false,
+  "grow_light_support": {
+    "TRAIN": {
+      "clean_1h": 20,
+      "clean_3h": 10,
+      "off_to_on": 16,
+      "on_count": 40,
+      "on_to_off": 16
+    },
+    "VALIDATION": {
+      "clean_1h": 22,
+      "clean_3h": 14,
+      "off_to_on": 16,
+      "on_count": 40,
+      "on_to_off": 16
+    }
+  },
+  "llm_used": false,
+  "model_training_executed": false,
+  "mpc_implemented": false,
+  "scope": "TARGETED_INTERVENTION_V1_STRUCTURAL_READINESS",
+  "status": "READY_FOR_ACTION_CONDITIONED_MODELING",
+  "time_strata_with_support": [
+    "DAYTIME_SHOULDER",
+    "EARLY_MORNING",
+    "EVENING_NIGHT",
+    "NIGHT"
+  ],
+  "underlying_scenarios_with_support": [
+    "pa1_v2_replacement_002",
+    "pa1_v2_replacement_005"
+  ]
+}

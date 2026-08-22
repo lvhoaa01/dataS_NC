@@ -1,0 +1,171 @@
+{
+  "canonical_hashes_before_after": {
+    "after": {
+      "final_approved_parameter_sets_v2.csv": "b619270408e95eeef350e3a1686d3c8691cf01d5b25428981e5116122f69131a",
+      "final_approved_parameter_sets_v2.yaml": "5c3dd45e8eba05517c601e9d9ba1af3b24c15129534c3e9c51082a90048f0fc2",
+      "full_dataset_index.csv": "815d8ec699ffb6a10cf48099af7686e18182778101d1087fe4fb4a4f890ef500"
+    },
+    "before": {
+      "final_approved_parameter_sets_v2.csv": "b619270408e95eeef350e3a1686d3c8691cf01d5b25428981e5116122f69131a",
+      "final_approved_parameter_sets_v2.yaml": "5c3dd45e8eba05517c601e9d9ba1af3b24c15129534c3e9c51082a90048f0fc2",
+      "full_dataset_index.csv": "815d8ec699ffb6a10cf48099af7686e18182778101d1087fe4fb4a4f890ef500"
+    },
+    "status": "PASS"
+  },
+  "execution_scope": "BOUNDED_PILOT",
+  "exposure_alignment": "row t exposure describes [t,t+1h)",
+  "final_tests_executed": false,
+  "future_action_candidate": {
+    "semantics": "three planned hourly duty vectors for [t,t+1h), [t+1h,t+2h), and [t+2h,t+3h); +1h consumes the first interval and +3h the full plan",
+    "shape": "[B,3,3]",
+    "status": "CANDIDATE_FOR_NEXT_MILESTONE_NOT_RETROACTIVE_8_FEATURE_CHANGE"
+  },
+  "held_out_csv_loaded": false,
+  "held_out_paths_resolved": false,
+  "llm_used": false,
+  "milestone": "TARGETED_ACTUATOR_INTERVENTION_DATASET_V1",
+  "model_training_executed": false,
+  "model_variables": [
+    "air_temperature",
+    "air_humidity",
+    "soil_temperature",
+    "soil_moisture",
+    "light_lux",
+    "pump_state",
+    "fan_state",
+    "grow_light_state",
+    "pump_on_seconds",
+    "fan_on_seconds",
+    "grow_light_on_seconds",
+    "pump_duty_fraction",
+    "fan_duty_fraction",
+    "grow_light_duty_fraction"
+  ],
+  "mpc_implemented": false,
+  "notebook_05_evidence": {
+    "NOTEBOOK_05_ARTIFACT_CONSISTENCY": "PASS",
+    "NOTEBOOK_05_EXECUTION_VERIFIED": "YES",
+    "artifact_directory": "C:\\DDrive\\dataset\\nha_trang_weather_2018_2025_downloader\\artifacts\\actuator_identifiability_audit",
+    "executed_notebook": "C:\\DDrive\\dataset\\nha_trang_weather_2018_2025_downloader\\notebooks\\05_actuator_intervention_identifiability_audit_EXECUTED_FULL.ipynb",
+    "executed_notebook_sha256": "e05790dbb63d5c95b6e3533efee5767695e6ba2d5db1aebf51c704331a3123fc",
+    "manifest_sha256": "58e2b59dc5b179417c3133c111462aed49271f2292d91b4dcf9b044c79872a7a",
+    "readiness": {
+      "execution_scope": "FULL",
+      "per_actuator": {
+        "fan_state": {
+          "clean_3h_event_count": 34998,
+          "minimum_direction_transition_count": 31092,
+          "on_fraction": 0.2208837288909174,
+          "sample_weighted_overlap_fraction": 0.25,
+          "status": "SUPPORTED"
+        },
+        "grow_light_state": {
+          "clean_3h_event_count": 0,
+          "minimum_direction_transition_count": 0,
+          "on_fraction": 0.0,
+          "sample_weighted_overlap_fraction": 0.0,
+          "status": "TARGETED_DATA_REQUIRED"
+        },
+        "pump_state": {
+          "clean_3h_event_count": 111770,
+          "minimum_direction_transition_count": 87640,
+          "on_fraction": 0.08333333333333333,
+          "sample_weighted_overlap_fraction": 0.9991527841168416,
+          "status": "SUPPORTED"
+        }
+      },
+      "reason": "Critical intervention support is absent for: ['grow_light_state'].",
+      "status": "TARGETED_DATA_REQUIRED"
+    },
+    "readiness_sha256": "d9f28eeb219f8995b924a0482d0db7289752c2ca59782e3efa8b6ce6496cad6d"
+  },
+  "pairs": 8,
+  "provenance_columns": [
+    "intervention_id",
+    "pair_id",
+    "scenario_id",
+    "parameter_set_id",
+    "window_id",
+    "schedule_id",
+    "split",
+    "intervention_type",
+    "is_control",
+    "source_type",
+    "exposure_interval_start",
+    "exposure_interval_end"
+  ],
+  "readiness": {
+    "causal_claim": false,
+    "failures": [],
+    "final_tests_executed": false,
+    "grow_light_support": {
+      "TRAIN": {
+        "clean_1h": 20,
+        "clean_3h": 10,
+        "off_to_on": 16,
+        "on_count": 40,
+        "on_to_off": 16
+      },
+      "VALIDATION": {
+        "clean_1h": 22,
+        "clean_3h": 14,
+        "off_to_on": 16,
+        "on_count": 40,
+        "on_to_off": 16
+      }
+    },
+    "llm_used": false,
+    "model_training_executed": false,
+    "mpc_implemented": false,
+    "scope": "TARGETED_INTERVENTION_V1_STRUCTURAL_READINESS",
+    "status": "READY_FOR_ACTION_CONDITIONED_MODELING",
+    "time_strata_with_support": [
+      "DAYTIME_SHOULDER",
+      "EARLY_MORNING",
+      "EVENING_NIGHT",
+      "NIGHT"
+    ],
+    "underlying_scenarios_with_support": [
+      "pa1_v2_replacement_002",
+      "pa1_v2_replacement_005"
+    ]
+  },
+  "rows": 1152,
+  "runs": 16,
+  "runtime_finished": "2026-08-22T13:49:53",
+  "runtime_started": "2026-08-22T13:49:28",
+  "seed": 20260816,
+  "selected_scenarios": [
+    "pa1_v2_replacement_002",
+    "pa1_v2_replacement_005"
+  ],
+  "status": "PASS",
+  "train_rows": 576,
+  "validation_rows": 576,
+  "windows": [
+    {
+      "score_start": "2019-06-17T00:00",
+      "simulation_start": "2019-06-16T00:00",
+      "split": "TRAIN",
+      "window_id": "train_dry_vpd_2019"
+    },
+    {
+      "score_start": "2022-11-10T00:00",
+      "simulation_start": "2022-11-09T00:00",
+      "split": "TRAIN",
+      "window_id": "train_humid_stress_2022"
+    },
+    {
+      "score_start": "2024-04-04T00:00",
+      "simulation_start": "2024-04-03T00:00",
+      "split": "VALIDATION",
+      "window_id": "validation_hot_solar_2024"
+    },
+    {
+      "score_start": "2024-06-01T00:00",
+      "simulation_start": "2024-05-31T00:00",
+      "split": "VALIDATION",
+      "window_id": "validation_reference_june_2024"
+    }
+  ]
+}
