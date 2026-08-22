@@ -12,6 +12,7 @@
     },
     "status": "PASS"
   },
+  "dataset_stage": "PILOT",
   "execution_scope": "BOUNDED_PILOT",
   "exposure_alignment": "row t exposure describes [t,t+1h)",
   "final_tests_executed": false,
@@ -96,7 +97,11 @@
   ],
   "readiness": {
     "causal_claim": false,
-    "failures": [],
+    "dataset_stage": "PILOT",
+    "final_readiness_failures": [
+      "bounded pilot is a pipeline/support proof, not the final targeted dataset"
+    ],
+    "final_targeted_dataset_readiness": "MORE_TARGETED_DATA_REQUIRED",
     "final_tests_executed": false,
     "grow_light_support": {
       "TRAIN": {
@@ -104,21 +109,37 @@
         "clean_3h": 10,
         "off_to_on": 16,
         "on_count": 40,
-        "on_to_off": 16
+        "on_to_off": 16,
+        "overlap_fraction": 0.5,
+        "sample_weighted_overlap_fraction": 0.7083333333333334
       },
       "VALIDATION": {
         "clean_1h": 22,
         "clean_3h": 14,
         "off_to_on": 16,
         "on_count": 40,
-        "on_to_off": 16
+        "on_to_off": 16,
+        "overlap_fraction": 0.375,
+        "sample_weighted_overlap_fraction": 0.5902777777777778
       }
     },
+    "intervention_pairs": 8,
     "llm_used": false,
     "model_training_executed": false,
     "mpc_implemented": false,
-    "scope": "TARGETED_INTERVENTION_V1_STRUCTURAL_READINESS",
-    "status": "READY_FOR_ACTION_CONDITIONED_MODELING",
+    "overlap_conditioning": "natural-light context removes contemporaneous grow-light lux gain; hour-of-day remains audit-only",
+    "pilot_readiness": "PILOT_PASS",
+    "readiness_heuristics": {
+      "minimum_time_strata_with_support": 3,
+      "minimum_underlying_scenarios_with_support": 2,
+      "require_both_transition_directions": true,
+      "require_clean_1h_and_3h": true,
+      "require_train_and_validation_support": true,
+      "scope": "PILOT_STRUCTURAL_GATE_NOT_UNIVERSAL_SCIENTIFIC_THRESHOLD"
+    },
+    "scope": "TARGETED_INTERVENTION_V1_QUANTITATIVE_READINESS",
+    "status": "PILOT_PASS",
+    "structural_failures": [],
     "time_strata_with_support": [
       "DAYTIME_SHOULDER",
       "EARLY_MORNING",
@@ -128,18 +149,30 @@
     "underlying_scenarios_with_support": [
       "pa1_v2_replacement_002",
       "pa1_v2_replacement_005"
-    ]
+    ],
+    "windows_with_support": {
+      "TRAIN": [
+        "train_dry_vpd_2019",
+        "train_humid_stress_2022"
+      ],
+      "VALIDATION": [
+        "validation_hot_solar_2024",
+        "validation_reference_june_2024"
+      ]
+    }
   },
   "rows": 1152,
   "runs": 16,
-  "runtime_finished": "2026-08-22T13:49:53",
-  "runtime_started": "2026-08-22T13:49:28",
+  "runtime_finished": "2026-08-22T14:51:24",
+  "runtime_started": "2026-08-22T14:50:59",
   "seed": 20260816,
   "selected_scenarios": [
     "pa1_v2_replacement_002",
     "pa1_v2_replacement_005"
   ],
   "status": "PASS",
+  "targeted_config_file": "targeted_intervention_v1.yaml",
+  "targeted_config_sha256": "56da22b71e0ad23c447a718e6f232902b81b2e4d31219c8f7dba4b338dfc6ce7",
   "train_rows": 576,
   "validation_rows": 576,
   "windows": [

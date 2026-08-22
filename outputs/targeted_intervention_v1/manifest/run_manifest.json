@@ -1,7 +1,7 @@
 [
   {
     "data_file": "outputs\\targeted_intervention_v1\\pilot\\train\\pa1_v2_replacement_002__train_dry_vpd_2019__control_off.csv",
-    "data_sha256": "63dac3defa488ebb1ca19f009ca2acac48805cfb4c3dfbe778bbcc951ec93ee8",
+    "data_sha256": "1d81b4db31a34a1bdc0deda7a8553f9979eb40f8c85c9d19b7b096142dbf4d30",
     "grow_light_on_rows": 0,
     "initial_state": {
       "soil_moisture_theta": 0.19088951933645698,
@@ -16,13 +16,13 @@
     "pair_id": "pa1_v2_replacement_002__train_dry_vpd_2019",
     "parameter_set_id": "pa1_v2_replacement_002",
     "physics_file": "outputs\\targeted_intervention_v1\\pilot\\physics\\pa1_v2_replacement_002__train_dry_vpd_2019__control_off.csv",
-    "physics_sha256": "1cadb23561f8cc80c9de607634fec6b6d9a8ca63f689bf8538e0fc71e5ead6d2",
+    "physics_sha256": "63601f40650fc7faa0a8a07529bb405a6a255041b5a35bb517e0a74b23aa055d",
     "rows": 72,
     "scenario_id": "pa1_v2_replacement_002",
     "schedule_id": "control_off",
     "source_config_file": "outputs\\seasonal_stress_preflight\\configs\\pa1_v2_replacement_002.yaml",
     "source_config_hash": "11995d3bde61cee00bd5ad691da7eecaf254d8a838100f996983bacad7361be2",
-    "source_type": "synthetic_targeted_intervention_v1",
+    "source_type": "synthetic_targeted_intervention_v1_pilot",
     "split": "TRAIN",
     "validation": {
       "canonical_control_reproduction": {
@@ -48,7 +48,7 @@
   },
   {
     "data_file": "outputs\\targeted_intervention_v1\\pilot\\train\\pa1_v2_replacement_002__train_dry_vpd_2019__grow_light_multistrata_v1.csv",
-    "data_sha256": "e91cf5fd77894fdebc99281b2b0c7c31552560b6b2d282fe95921e9ca17e770e",
+    "data_sha256": "47ecf9f0adb6dc8d802ccffc29d7e7674c77f017079f0d2801be7887e29e4c4e",
     "grow_light_on_rows": 10,
     "initial_state": {
       "soil_moisture_theta": 0.19088951933645698,
@@ -63,13 +63,13 @@
     "pair_id": "pa1_v2_replacement_002__train_dry_vpd_2019",
     "parameter_set_id": "pa1_v2_replacement_002",
     "physics_file": "outputs\\targeted_intervention_v1\\pilot\\physics\\pa1_v2_replacement_002__train_dry_vpd_2019__grow_light_multistrata_v1.csv",
-    "physics_sha256": "d003a3f074ef57726ee4612fd2218662d128684564ee9c5dfcffb63743c7cf92",
+    "physics_sha256": "2aeb1f851aa2b62281d4486198a2d2e9e8d0ac85ea67f42780567d024c16c835",
     "rows": 72,
     "scenario_id": "pa1_v2_replacement_002",
     "schedule_id": "grow_light_multistrata_v1",
     "source_config_file": "outputs\\seasonal_stress_preflight\\configs\\pa1_v2_replacement_002.yaml",
     "source_config_hash": "11995d3bde61cee00bd5ad691da7eecaf254d8a838100f996983bacad7361be2",
-    "source_type": "synthetic_targeted_intervention_v1",
+    "source_type": "synthetic_targeted_intervention_v1_pilot",
     "split": "TRAIN",
     "validation": {
       "causal_checks_status": "PASS",
@@ -88,7 +88,7 @@
   },
   {
     "data_file": "outputs\\targeted_intervention_v1\\pilot\\train\\pa1_v2_replacement_002__train_humid_stress_2022__control_off.csv",
-    "data_sha256": "ce98b8958e8b63447cfd550a8511348453353d15269727887316e704339c112d",
+    "data_sha256": "37f11713fb2fa45f26bc19c1eb1aa63508632b9743d406be39d0ba473a15aeca",
     "grow_light_on_rows": 0,
     "initial_state": {
       "soil_moisture_theta": 0.20580863150317405,
@@ -103,13 +103,13 @@
     "pair_id": "pa1_v2_replacement_002__train_humid_stress_2022",
     "parameter_set_id": "pa1_v2_replacement_002",
     "physics_file": "outputs\\targeted_intervention_v1\\pilot\\physics\\pa1_v2_replacement_002__train_humid_stress_2022__control_off.csv",
-    "physics_sha256": "75f445ed635559a26cf48f404054077e7235cae4b8838b8e87baac3ca316a1fe",
+    "physics_sha256": "37249c513ca4007593b3f7a12661690e6750ba2a8ca3871a297f08c8de96d412",
     "rows": 72,
     "scenario_id": "pa1_v2_replacement_002",
     "schedule_id": "control_off",
     "source_config_file": "outputs\\seasonal_stress_preflight\\configs\\pa1_v2_replacement_002.yaml",
     "source_config_hash": "11995d3bde61cee00bd5ad691da7eecaf254d8a838100f996983bacad7361be2",
-    "source_type": "synthetic_targeted_intervention_v1",
+    "source_type": "synthetic_targeted_intervention_v1_pilot",
     "split": "TRAIN",
     "validation": {
       "canonical_control_reproduction": {
@@ -135,7 +135,7 @@
   },
   {
     "data_file": "outputs\\targeted_intervention_v1\\pilot\\train\\pa1_v2_replacement_002__train_humid_stress_2022__grow_light_multistrata_v1.csv",
-    "data_sha256": "e942780619f5369d8beccee392f992c4402065cd6d09a7911261583ecdbf0467",
+    "data_sha256": "c34dd8c16b0ae5366710e24488004c05030ba2d0269b0b5c0ee6b722f5b175c4",
     "grow_light_on_rows": 10,
     "initial_state": {
       "soil_moisture_theta": 0.20580863150317405,
@@ -150,13 +150,13 @@
     "pair_id": "pa1_v2_replacement_002__train_humid_stress_2022",
     "parameter_set_id": "pa1_v2_replacement_002",
     "physics_file": "outputs\\targeted_intervention_v1\\pilot\\physics\\pa1_v2_replacement_002__train_humid_stress_2022__grow_light_multistrata_v1.csv",
-    "physics_sha256": "64f9d44162f185279d0c80a570bc94d511cb7e3719ae8ac24a38336ceaea4151",
+    "physics_sha256": "df8cec1702ff6c6300f6202a79f236eb4a7af88798114b05a594de34b77b4f5f",
     "rows": 72,
     "scenario_id": "pa1_v2_replacement_002",
     "schedule_id": "grow_light_multistrata_v1",
     "source_config_file": "outputs\\seasonal_stress_preflight\\configs\\pa1_v2_replacement_002.yaml",
     "source_config_hash": "11995d3bde61cee00bd5ad691da7eecaf254d8a838100f996983bacad7361be2",
-    "source_type": "synthetic_targeted_intervention_v1",
+    "source_type": "synthetic_targeted_intervention_v1_pilot",
     "split": "TRAIN",
     "validation": {
       "causal_checks_status": "PASS",
@@ -175,7 +175,7 @@
   },
   {
     "data_file": "outputs\\targeted_intervention_v1\\pilot\\validation\\pa1_v2_replacement_002__validation_hot_solar_2024__control_off.csv",
-    "data_sha256": "e85e4aba9f8f824c6af6c791bb5b576be4f06b31e2c1395a6a843863c019f287",
+    "data_sha256": "7c9cf66f4651003e13b1d1f83e1f43da0ba72df9f1e033f27494510a0ec83161",
     "grow_light_on_rows": 0,
     "initial_state": {
       "soil_moisture_theta": 0.18843755518917224,
@@ -190,13 +190,13 @@
     "pair_id": "pa1_v2_replacement_002__validation_hot_solar_2024",
     "parameter_set_id": "pa1_v2_replacement_002",
     "physics_file": "outputs\\targeted_intervention_v1\\pilot\\physics\\pa1_v2_replacement_002__validation_hot_solar_2024__control_off.csv",
-    "physics_sha256": "01d60687538b8b6a84bdd10e0cf25279df329cf06e6d4c331d17816461c691c4",
+    "physics_sha256": "96f7252c1b311254694b9fb25dd1532ec90d22e4ad077d2e83774f053e82d13a",
     "rows": 72,
     "scenario_id": "pa1_v2_replacement_002",
     "schedule_id": "control_off",
     "source_config_file": "outputs\\seasonal_stress_preflight\\configs\\pa1_v2_replacement_002.yaml",
     "source_config_hash": "11995d3bde61cee00bd5ad691da7eecaf254d8a838100f996983bacad7361be2",
-    "source_type": "synthetic_targeted_intervention_v1",
+    "source_type": "synthetic_targeted_intervention_v1_pilot",
     "split": "VALIDATION",
     "validation": {
       "canonical_control_reproduction": {
@@ -222,7 +222,7 @@
   },
   {
     "data_file": "outputs\\targeted_intervention_v1\\pilot\\validation\\pa1_v2_replacement_002__validation_hot_solar_2024__grow_light_multistrata_v1.csv",
-    "data_sha256": "ecab34fdafcbb3b1063a41c87edcab3d6fa05bacc3e2a151b8e54f78a56f7442",
+    "data_sha256": "49e3c1dbcb725307a03d8783e6604f11e7b3a42927d2db74880de03cb69f59ea",
     "grow_light_on_rows": 10,
     "initial_state": {
       "soil_moisture_theta": 0.18843755518917224,
@@ -237,13 +237,13 @@
     "pair_id": "pa1_v2_replacement_002__validation_hot_solar_2024",
     "parameter_set_id": "pa1_v2_replacement_002",
     "physics_file": "outputs\\targeted_intervention_v1\\pilot\\physics\\pa1_v2_replacement_002__validation_hot_solar_2024__grow_light_multistrata_v1.csv",
-    "physics_sha256": "1980dbb438e33d094b5f76667aa063504cb19a8792b649b8f1d625b14d71e586",
+    "physics_sha256": "226b85ab93a67f4ee5c3cc8c535579c352b0305655d34421012f60b572848ee9",
     "rows": 72,
     "scenario_id": "pa1_v2_replacement_002",
     "schedule_id": "grow_light_multistrata_v1",
     "source_config_file": "outputs\\seasonal_stress_preflight\\configs\\pa1_v2_replacement_002.yaml",
     "source_config_hash": "11995d3bde61cee00bd5ad691da7eecaf254d8a838100f996983bacad7361be2",
-    "source_type": "synthetic_targeted_intervention_v1",
+    "source_type": "synthetic_targeted_intervention_v1_pilot",
     "split": "VALIDATION",
     "validation": {
       "causal_checks_status": "PASS",
@@ -262,7 +262,7 @@
   },
   {
     "data_file": "outputs\\targeted_intervention_v1\\pilot\\validation\\pa1_v2_replacement_002__validation_reference_june_2024__control_off.csv",
-    "data_sha256": "a4e2f34e56b74302165bdeac012ee2041989fdfaef5390d6dbfb580fa850edb6",
+    "data_sha256": "19ccea0d9f3757ee742d9c6a1c3912cb184202bd8a982b00f307a6d23274cb01",
     "grow_light_on_rows": 0,
     "initial_state": {
       "soil_moisture_theta": 0.1963544635016254,
@@ -277,13 +277,13 @@
     "pair_id": "pa1_v2_replacement_002__validation_reference_june_2024",
     "parameter_set_id": "pa1_v2_replacement_002",
     "physics_file": "outputs\\targeted_intervention_v1\\pilot\\physics\\pa1_v2_replacement_002__validation_reference_june_2024__control_off.csv",
-    "physics_sha256": "0b7642d36e2a06013cb5f443e1bab81551ba15d28780483e746d7d713c7b2911",
+    "physics_sha256": "90b4b4c857334ab34e98b0c303ebf03891849636564ab1a30ef57102d882f6e7",
     "rows": 72,
     "scenario_id": "pa1_v2_replacement_002",
     "schedule_id": "control_off",
     "source_config_file": "outputs\\seasonal_stress_preflight\\configs\\pa1_v2_replacement_002.yaml",
     "source_config_hash": "11995d3bde61cee00bd5ad691da7eecaf254d8a838100f996983bacad7361be2",
-    "source_type": "synthetic_targeted_intervention_v1",
+    "source_type": "synthetic_targeted_intervention_v1_pilot",
     "split": "VALIDATION",
     "validation": {
       "canonical_control_reproduction": {
@@ -309,7 +309,7 @@
   },
   {
     "data_file": "outputs\\targeted_intervention_v1\\pilot\\validation\\pa1_v2_replacement_002__validation_reference_june_2024__grow_light_multistrata_v1.csv",
-    "data_sha256": "a3837d32da1ff72a1713c40dda76ad4f7c1cfcc94b095b0ee2659638f74a96b4",
+    "data_sha256": "65f3a0d1944dd082da7b2aa1f9be59f52e4de0e79a26994990f3097c03b48c22",
     "grow_light_on_rows": 10,
     "initial_state": {
       "soil_moisture_theta": 0.1963544635016254,
@@ -324,13 +324,13 @@
     "pair_id": "pa1_v2_replacement_002__validation_reference_june_2024",
     "parameter_set_id": "pa1_v2_replacement_002",
     "physics_file": "outputs\\targeted_intervention_v1\\pilot\\physics\\pa1_v2_replacement_002__validation_reference_june_2024__grow_light_multistrata_v1.csv",
-    "physics_sha256": "b22c98f699147ceb01a34ecda0089a9510fbf85bd4038b1f89474c3d4e60216e",
+    "physics_sha256": "2d30601762662a3c20480bd1f2d62a6c3592c29512cb8c863ce771451e820eed",
     "rows": 72,
     "scenario_id": "pa1_v2_replacement_002",
     "schedule_id": "grow_light_multistrata_v1",
     "source_config_file": "outputs\\seasonal_stress_preflight\\configs\\pa1_v2_replacement_002.yaml",
     "source_config_hash": "11995d3bde61cee00bd5ad691da7eecaf254d8a838100f996983bacad7361be2",
-    "source_type": "synthetic_targeted_intervention_v1",
+    "source_type": "synthetic_targeted_intervention_v1_pilot",
     "split": "VALIDATION",
     "validation": {
       "causal_checks_status": "PASS",
@@ -349,7 +349,7 @@
   },
   {
     "data_file": "outputs\\targeted_intervention_v1\\pilot\\train\\pa1_v2_replacement_005__train_dry_vpd_2019__control_off.csv",
-    "data_sha256": "3676fcaff3bff6cbc2fc9ed1925be1ad54db66d4dbcbf7e0a884cec360263b9b",
+    "data_sha256": "f2dc58bdaeff1c690eda84bc5084a2278f8714e0682204983153ecc6c912eaea",
     "grow_light_on_rows": 0,
     "initial_state": {
       "soil_moisture_theta": 0.20273490567598446,
@@ -364,13 +364,13 @@
     "pair_id": "pa1_v2_replacement_005__train_dry_vpd_2019",
     "parameter_set_id": "pa1_v2_replacement_005",
     "physics_file": "outputs\\targeted_intervention_v1\\pilot\\physics\\pa1_v2_replacement_005__train_dry_vpd_2019__control_off.csv",
-    "physics_sha256": "c73b5cfa44f3ad62ee2ac41b7d5125d58a6e0a93402306266989e5de44e4f4fd",
+    "physics_sha256": "881ce56f9099d19219623aaf858b49bc50d67a40603f77eca587a4ca134d6ddd",
     "rows": 72,
     "scenario_id": "pa1_v2_replacement_005",
     "schedule_id": "control_off",
     "source_config_file": "outputs\\seasonal_stress_preflight\\configs\\pa1_v2_replacement_005.yaml",
     "source_config_hash": "a74854888373dd88d3998f89b6eeb1f2f73fa641f0e001b90d3cdead4e145983",
-    "source_type": "synthetic_targeted_intervention_v1",
+    "source_type": "synthetic_targeted_intervention_v1_pilot",
     "split": "TRAIN",
     "validation": {
       "canonical_control_reproduction": {
@@ -396,7 +396,7 @@
   },
   {
     "data_file": "outputs\\targeted_intervention_v1\\pilot\\train\\pa1_v2_replacement_005__train_dry_vpd_2019__grow_light_multistrata_v1.csv",
-    "data_sha256": "b6790f145c97cd153191d795097d245e543cb76635e2f958fa76c09313e7f4b3",
+    "data_sha256": "580305a20877758bd428c0ba828d415e00f8581d4e2134c0034ec354f9fb38ce",
     "grow_light_on_rows": 10,
     "initial_state": {
       "soil_moisture_theta": 0.20273490567598446,
@@ -411,13 +411,13 @@
     "pair_id": "pa1_v2_replacement_005__train_dry_vpd_2019",
     "parameter_set_id": "pa1_v2_replacement_005",
     "physics_file": "outputs\\targeted_intervention_v1\\pilot\\physics\\pa1_v2_replacement_005__train_dry_vpd_2019__grow_light_multistrata_v1.csv",
-    "physics_sha256": "f365f4a939e9e81c5c118be7fbceaceb3c6d74dc6770be618c634ee451dff775",
+    "physics_sha256": "abce78691b5f7faed8d08f99e637b1298e05f94483972f3ea9929a36f44eb2dd",
     "rows": 72,
     "scenario_id": "pa1_v2_replacement_005",
     "schedule_id": "grow_light_multistrata_v1",
     "source_config_file": "outputs\\seasonal_stress_preflight\\configs\\pa1_v2_replacement_005.yaml",
     "source_config_hash": "a74854888373dd88d3998f89b6eeb1f2f73fa641f0e001b90d3cdead4e145983",
-    "source_type": "synthetic_targeted_intervention_v1",
+    "source_type": "synthetic_targeted_intervention_v1_pilot",
     "split": "TRAIN",
     "validation": {
       "causal_checks_status": "PASS",
@@ -436,7 +436,7 @@
   },
   {
     "data_file": "outputs\\targeted_intervention_v1\\pilot\\train\\pa1_v2_replacement_005__train_humid_stress_2022__control_off.csv",
-    "data_sha256": "97bf282eef7ad7ecb8ec4f8388e74832d4e138047ba3dd7de3c22f254b14ba67",
+    "data_sha256": "dfa9a8a616477254128b6bccc7bc335a58d1cc4af984fb5cbd323825c1a76bcd",
     "grow_light_on_rows": 0,
     "initial_state": {
       "soil_moisture_theta": 0.22238265610925245,
@@ -451,13 +451,13 @@
     "pair_id": "pa1_v2_replacement_005__train_humid_stress_2022",
     "parameter_set_id": "pa1_v2_replacement_005",
     "physics_file": "outputs\\targeted_intervention_v1\\pilot\\physics\\pa1_v2_replacement_005__train_humid_stress_2022__control_off.csv",
-    "physics_sha256": "ac63f26f3a4dbe503c8c5ee1229d649ee09e1415068bf0bb6bd037416683889a",
+    "physics_sha256": "46a5ab8d43fdd4ee266aa6e978e788898e6742ddd843db3ed5135148d2ec6f23",
     "rows": 72,
     "scenario_id": "pa1_v2_replacement_005",
     "schedule_id": "control_off",
     "source_config_file": "outputs\\seasonal_stress_preflight\\configs\\pa1_v2_replacement_005.yaml",
     "source_config_hash": "a74854888373dd88d3998f89b6eeb1f2f73fa641f0e001b90d3cdead4e145983",
-    "source_type": "synthetic_targeted_intervention_v1",
+    "source_type": "synthetic_targeted_intervention_v1_pilot",
     "split": "TRAIN",
     "validation": {
       "canonical_control_reproduction": {
@@ -483,7 +483,7 @@
   },
   {
     "data_file": "outputs\\targeted_intervention_v1\\pilot\\train\\pa1_v2_replacement_005__train_humid_stress_2022__grow_light_multistrata_v1.csv",
-    "data_sha256": "ae343ac47b8e24a0e6c432fb353d2ff5cb80f8417809800a293b878fbe5ecb3e",
+    "data_sha256": "6a976706a229526527fda62e8d96791818c0188d41ea4b6326a0c1ebd07b19ca",
     "grow_light_on_rows": 10,
     "initial_state": {
       "soil_moisture_theta": 0.22238265610925245,
@@ -498,13 +498,13 @@
     "pair_id": "pa1_v2_replacement_005__train_humid_stress_2022",
     "parameter_set_id": "pa1_v2_replacement_005",
     "physics_file": "outputs\\targeted_intervention_v1\\pilot\\physics\\pa1_v2_replacement_005__train_humid_stress_2022__grow_light_multistrata_v1.csv",
-    "physics_sha256": "ab647ba1ef3a78a923533b3e232bc9199c453c4b50674c3e226e4058130b9bee",
+    "physics_sha256": "02030a4bb45875aed88289a29692d12752ec5a6baae1a45a77292d013b58effd",
     "rows": 72,
     "scenario_id": "pa1_v2_replacement_005",
     "schedule_id": "grow_light_multistrata_v1",
     "source_config_file": "outputs\\seasonal_stress_preflight\\configs\\pa1_v2_replacement_005.yaml",
     "source_config_hash": "a74854888373dd88d3998f89b6eeb1f2f73fa641f0e001b90d3cdead4e145983",
-    "source_type": "synthetic_targeted_intervention_v1",
+    "source_type": "synthetic_targeted_intervention_v1_pilot",
     "split": "TRAIN",
     "validation": {
       "causal_checks_status": "PASS",
@@ -523,7 +523,7 @@
   },
   {
     "data_file": "outputs\\targeted_intervention_v1\\pilot\\validation\\pa1_v2_replacement_005__validation_hot_solar_2024__control_off.csv",
-    "data_sha256": "ed2fc8fa438fe1c8ef9e5ff799f7e3df8051799fb4df336d3db5872aadadf5e1",
+    "data_sha256": "a3fcbc4749c4f4868dcaadeeb6a34f210f0d604c91ef1edf31d79fed239ca806",
     "grow_light_on_rows": 0,
     "initial_state": {
       "soil_moisture_theta": 0.19966600734106812,
@@ -538,13 +538,13 @@
     "pair_id": "pa1_v2_replacement_005__validation_hot_solar_2024",
     "parameter_set_id": "pa1_v2_replacement_005",
     "physics_file": "outputs\\targeted_intervention_v1\\pilot\\physics\\pa1_v2_replacement_005__validation_hot_solar_2024__control_off.csv",
-    "physics_sha256": "866fa9ac656371a874a33be77e4a1fdf3420e03f79b195539bc5fcfc126b35bb",
+    "physics_sha256": "64cd28d5b08470a0e7a232c2e32f03f350130afd617fda108fc48976beeb7b31",
     "rows": 72,
     "scenario_id": "pa1_v2_replacement_005",
     "schedule_id": "control_off",
     "source_config_file": "outputs\\seasonal_stress_preflight\\configs\\pa1_v2_replacement_005.yaml",
     "source_config_hash": "a74854888373dd88d3998f89b6eeb1f2f73fa641f0e001b90d3cdead4e145983",
-    "source_type": "synthetic_targeted_intervention_v1",
+    "source_type": "synthetic_targeted_intervention_v1_pilot",
     "split": "VALIDATION",
     "validation": {
       "canonical_control_reproduction": {
@@ -570,7 +570,7 @@
   },
   {
     "data_file": "outputs\\targeted_intervention_v1\\pilot\\validation\\pa1_v2_replacement_005__validation_hot_solar_2024__grow_light_multistrata_v1.csv",
-    "data_sha256": "42f84e13d4532d00ca9114b6f2641423b1786199f481b4dbdbc5e456207488e2",
+    "data_sha256": "8a55fa7405e10cfc70ad64871cc5a336c5b1c6e7203bf124ad22894dabd4368f",
     "grow_light_on_rows": 10,
     "initial_state": {
       "soil_moisture_theta": 0.19966600734106812,
@@ -585,13 +585,13 @@
     "pair_id": "pa1_v2_replacement_005__validation_hot_solar_2024",
     "parameter_set_id": "pa1_v2_replacement_005",
     "physics_file": "outputs\\targeted_intervention_v1\\pilot\\physics\\pa1_v2_replacement_005__validation_hot_solar_2024__grow_light_multistrata_v1.csv",
-    "physics_sha256": "165dd347b5fe05bf4f88ba17a624ec1e026923c6d15f19d06c5f20debcb07cdb",
+    "physics_sha256": "f8ff7d07e6bc3b23d72ababa35b19e419980cb892f971e0892d30c3b9e9e3c5a",
     "rows": 72,
     "scenario_id": "pa1_v2_replacement_005",
     "schedule_id": "grow_light_multistrata_v1",
     "source_config_file": "outputs\\seasonal_stress_preflight\\configs\\pa1_v2_replacement_005.yaml",
     "source_config_hash": "a74854888373dd88d3998f89b6eeb1f2f73fa641f0e001b90d3cdead4e145983",
-    "source_type": "synthetic_targeted_intervention_v1",
+    "source_type": "synthetic_targeted_intervention_v1_pilot",
     "split": "VALIDATION",
     "validation": {
       "causal_checks_status": "PASS",
@@ -610,7 +610,7 @@
   },
   {
     "data_file": "outputs\\targeted_intervention_v1\\pilot\\validation\\pa1_v2_replacement_005__validation_reference_june_2024__control_off.csv",
-    "data_sha256": "7b101fc25bdeb0e8846f896bb3506cda4c90babcfa921fad2411ed20c72f39e9",
+    "data_sha256": "48fe1bf6676878ea95a1da46b0f4fcd541070acc730180481dcd6c7f9b58e56b",
     "grow_light_on_rows": 0,
     "initial_state": {
       "soil_moisture_theta": 0.20918190970124778,
@@ -625,13 +625,13 @@
     "pair_id": "pa1_v2_replacement_005__validation_reference_june_2024",
     "parameter_set_id": "pa1_v2_replacement_005",
     "physics_file": "outputs\\targeted_intervention_v1\\pilot\\physics\\pa1_v2_replacement_005__validation_reference_june_2024__control_off.csv",
-    "physics_sha256": "6bcc087d728870c623933d6dcdb3cfc300a203a30cf671dfceb23cbc963bfa5c",
+    "physics_sha256": "3acb4ff3f6b5d4a19488e221efd845793d564f8440a95d75db412f3153b16751",
     "rows": 72,
     "scenario_id": "pa1_v2_replacement_005",
     "schedule_id": "control_off",
     "source_config_file": "outputs\\seasonal_stress_preflight\\configs\\pa1_v2_replacement_005.yaml",
     "source_config_hash": "a74854888373dd88d3998f89b6eeb1f2f73fa641f0e001b90d3cdead4e145983",
-    "source_type": "synthetic_targeted_intervention_v1",
+    "source_type": "synthetic_targeted_intervention_v1_pilot",
     "split": "VALIDATION",
     "validation": {
       "canonical_control_reproduction": {
@@ -657,7 +657,7 @@
   },
   {
     "data_file": "outputs\\targeted_intervention_v1\\pilot\\validation\\pa1_v2_replacement_005__validation_reference_june_2024__grow_light_multistrata_v1.csv",
-    "data_sha256": "b1f90e4f9ca02bf70edec66ebf6e1c8cc48759f2d99032b7720abcbacae24f2a",
+    "data_sha256": "10619b5c6b77b33f844edc41211e6061d785678eab7a8e0934dfdfafb271b2cf",
     "grow_light_on_rows": 10,
     "initial_state": {
       "soil_moisture_theta": 0.20918190970124778,
@@ -672,13 +672,13 @@
     "pair_id": "pa1_v2_replacement_005__validation_reference_june_2024",
     "parameter_set_id": "pa1_v2_replacement_005",
     "physics_file": "outputs\\targeted_intervention_v1\\pilot\\physics\\pa1_v2_replacement_005__validation_reference_june_2024__grow_light_multistrata_v1.csv",
-    "physics_sha256": "dea9e9789a4b2912303db6e26a593ae4b5f79f54b89740e96bab46cef66c402e",
+    "physics_sha256": "6bc85feca627c1aa5c1fc6d2815d6c089e8e1e8d24e38e141d614e2896342732",
     "rows": 72,
     "scenario_id": "pa1_v2_replacement_005",
     "schedule_id": "grow_light_multistrata_v1",
     "source_config_file": "outputs\\seasonal_stress_preflight\\configs\\pa1_v2_replacement_005.yaml",
     "source_config_hash": "a74854888373dd88d3998f89b6eeb1f2f73fa641f0e001b90d3cdead4e145983",
-    "source_type": "synthetic_targeted_intervention_v1",
+    "source_type": "synthetic_targeted_intervention_v1_pilot",
     "split": "VALIDATION",
     "validation": {
       "causal_checks_status": "PASS",

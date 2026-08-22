@@ -1,6 +1,7 @@
 {
   "schema_version": "1.0",
   "milestone": "TARGETED_ACTUATOR_INTERVENTION_DATASET_V1",
+  "dataset_stage": "PILOT",
   "seed": 20260816,
   "execution_scope": "BOUNDED_PILOT",
   "selected_development_scenarios": 2,

@@ -32,6 +32,7 @@ from physics.validation import conservation_audit, run_causal_tests, validate_ou
 
 ROOT = Path(__file__).resolve().parent
 CONFIG_PATH = ROOT / "targeted_intervention_v1.yaml"
+FINAL_CONFIG_PATH = ROOT / "targeted_intervention_v1_final.yaml"
 WEATHER_PATH = ROOT / "nha_trang_weather_2018_2025.csv"
 V2_MANIFEST_PATH = ROOT / "final_approved_parameter_sets_v2.csv"
 CANONICAL_INDEX_PATH = ROOT / "full_dataset_index.csv"
@@ -150,6 +151,7 @@ class Schedule:
 
 @dataclass(frozen=True)
 class PilotConfig:
+    dataset_stage: str
     seed: int
     internal_timestep_s: int
     output_interval_s: int
@@ -425,8 +427,14 @@ def verify_notebook05_full_evidence(
 
 def load_pilot_config(path: Path = CONFIG_PATH) -> PilotConfig:
     raw = load_json(path)
-    if raw.get("execution_scope") != "BOUNDED_PILOT":
-        raise TargetedInterventionError("Targeted local execution must be bounded pilot")
+    if raw.get("execution_scope") not in {
+        "BOUNDED_PILOT",
+        "BOUNDED_TARGETED_GENERATION",
+    }:
+        raise TargetedInterventionError("Targeted execution must remain bounded")
+    dataset_stage = str(raw.get("dataset_stage", "PILOT"))
+    if dataset_stage not in {"PILOT", "FINAL_TARGETED_DATASET"}:
+        raise TargetedInterventionError(f"Unsupported targeted dataset stage: {dataset_stage}")
     timestep = int(raw["internal_timestep_s"])
     output_interval = int(raw["output_interval_s"])
     if timestep <= 0 or output_interval % timestep != 0:
@@ -476,12 +484,18 @@ def load_pilot_config(path: Path = CONFIG_PATH) -> PilotConfig:
                 episodes=episodes,
             )
         )
-    if {schedule.schedule_id for schedule in schedules} != {
-        "control_off",
-        "grow_light_multistrata_v1",
-    }:
-        raise TargetedInterventionError("Pilot requires one control and one intervention")
+    schedule_ids = {schedule.schedule_id for schedule in schedules}
+    if "control_off" not in schedule_ids or len(schedule_ids) < 2:
+        raise TargetedInterventionError(
+            "Targeted generation requires one control and at least one intervention"
+        )
+    if any(
+        schedule.schedule_id != "control_off" and not schedule.episodes
+        for schedule in schedules
+    ):
+        raise TargetedInterventionError("Every intervention schedule needs episodes")
     return PilotConfig(
+        dataset_stage=dataset_stage,
         seed=int(raw["seed"]),
         internal_timestep_s=timestep,
         output_interval_s=output_interval,
@@ -589,10 +603,10 @@ def select_development_scenarios(
     development_ids: Sequence[str],
     count: int = 2,
 ) -> list[str]:
-    """Select a central development config and a deterministic farthest contrast."""
+    """Select a central config followed by deterministic maximin contrasts."""
 
-    if count != 2:
-        raise TargetedInterventionError("V1 pilot selection is locked to two scenarios")
+    if count < 2 or count > len(development_ids):
+        raise TargetedInterventionError("Scenario selection count is outside development set")
     held = {row["parameter_set_id"]: row for row in manifest_rows}
     rows = [held[identifier] for identifier in development_ids if identifier in held]
     if len(rows) != len(development_ids):
@@ -616,17 +630,25 @@ def select_development_scenarios(
             identifier,
         ),
     )
-    contrast = max(
-        (identifier for identifier in vectors if identifier != central),
-        key=lambda identifier: (
-            sum(
-                (left - right) ** 2
-                for left, right in zip(vectors[identifier], vectors[central])
+    selected = [central]
+    while len(selected) < count:
+        candidate = max(
+            (identifier for identifier in vectors if identifier not in selected),
+            key=lambda identifier: (
+                min(
+                    sum(
+                        (left - right) ** 2
+                        for left, right in zip(
+                            vectors[identifier], vectors[chosen]
+                        )
+                    )
+                    for chosen in selected
+                ),
+                identifier,
             ),
-            identifier,
-        ),
-    )
-    return [central, contrast]
+        )
+        selected.append(candidate)
+    return selected
 
 
 def resolve_config_path(value: str) -> Path:
@@ -838,14 +860,33 @@ def build_audit_frames(
     return frames
 
 
+def natural_light_overlap_frames(
+    frames: Mapping[tuple[str, str], pd.DataFrame], canopy_lux_gain: float
+) -> dict[tuple[str, str], pd.DataFrame]:
+    """Remove the contemporaneous grow-light lux gain for overlap diagnostics."""
+
+    adjusted: dict[tuple[str, str], pd.DataFrame] = {}
+    for key, frame in frames.items():
+        copy = frame.copy()
+        copy["light_lux"] = (
+            copy["light_lux"] - copy["grow_light_state"] * canopy_lux_gain
+        ).clip(lower=0.0)
+        adjusted[key] = copy
+    return adjusted
+
+
 def targeted_readiness(
     frames: Mapping[tuple[str, str], pd.DataFrame],
     events: pd.DataFrame,
+    overlap: pd.DataFrame,
     run_manifest: Sequence[Mapping[str, Any]],
     pair_reports: Sequence[Mapping[str, Any]],
+    schedules: Sequence[Schedule],
+    dataset_stage: str,
     heuristics: Mapping[str, Any],
 ) -> dict[str, Any]:
-    failures: list[str] = []
+    structural_failures: list[str] = []
+    final_failures: list[str] = []
     evidence: dict[str, Any] = {}
     for split in ("TRAIN", "VALIDATION"):
         split_frames = [frame for (name, _), frame in frames.items() if name == split]
@@ -865,38 +906,125 @@ def targeted_readiness(
             "clean_1h": clean_1h,
             "clean_3h": clean_3h,
         }
+        grow_overlap = overlap.loc[
+            (overlap["split"] == split)
+            & (overlap["actuator"] == "grow_light_state")
+        ]
+        if len(grow_overlap) != 1:
+            structural_failures.append(f"{split} grow-light overlap row is missing")
+            overlap_fraction = 0.0
+            weighted_overlap = 0.0
+        else:
+            overlap_fraction = float(grow_overlap.iloc[0]["overlap_fraction"])
+            weighted_overlap = float(
+                grow_overlap.iloc[0]["sample_weighted_overlap_fraction"]
+            )
+        evidence[split].update(
+            {
+                "overlap_fraction": overlap_fraction,
+                "sample_weighted_overlap_fraction": weighted_overlap,
+            }
+        )
         if min(on_count, off_on, on_off, clean_1h, clean_3h) <= 0:
-            failures.append(f"{split} lacks required grow-light structural support")
+            structural_failures.append(
+                f"{split} lacks required grow-light structural support"
+            )
     supported_scenarios = {
         str(row["scenario_id"])
         for row in run_manifest
-        if row["schedule_id"] == "grow_light_multistrata_v1"
+        if row["schedule_id"] != "control_off"
         and int(row["grow_light_on_rows"]) > 0
+    }
+    supported_windows = {
+        split: {
+            str(row["window_id"])
+            for row in run_manifest
+            if row["split"] == split and row["schedule_id"] != "control_off"
+        }
+        for split in ("TRAIN", "VALIDATION")
     }
     supported_strata = {
         episode.time_stratum
-        for schedule in load_pilot_config().schedules
+        for schedule in schedules
         for episode in schedule.episodes
     }
     if len(supported_scenarios) < int(
         heuristics["minimum_underlying_scenarios_with_support"]
     ):
-        failures.append("insufficient underlying scenario support")
+        structural_failures.append("insufficient underlying scenario support")
     if len(supported_strata) < int(heuristics["minimum_time_strata_with_support"]):
-        failures.append("insufficient time-of-day strata")
+        structural_failures.append("insufficient time-of-day strata")
     if any(report["status"] != "PASS" for report in pair_reports):
-        failures.append("one or more paired validations failed")
-    return {
-        "status": (
+        structural_failures.append("one or more paired validations failed")
+
+    if dataset_stage == "FINAL_TARGETED_DATASET":
+        minimum_windows = int(heuristics["minimum_windows_per_split"])
+        minimum_direction = int(
+            heuristics["minimum_direction_transitions_per_split"]
+        )
+        minimum_clean_1h = int(heuristics["minimum_clean_1h_events_per_split"])
+        minimum_clean_3h = int(heuristics["minimum_clean_3h_events_per_split"])
+        minimum_overlap = float(heuristics["minimum_overlap_fraction_per_split"])
+        minimum_weighted = float(
+            heuristics["minimum_sample_weighted_overlap_per_split"]
+        )
+        if len(pair_reports) < int(heuristics["minimum_intervention_pairs"]):
+            final_failures.append("insufficient paired intervention comparisons")
+        if sum(item["on_count"] for item in evidence.values()) < int(
+            heuristics["minimum_total_grow_light_on_rows"]
+        ):
+            final_failures.append("insufficient grow-light ON rows")
+        for split, values in evidence.items():
+            if len(supported_windows[split]) < minimum_windows:
+                final_failures.append(f"{split} has insufficient weather windows")
+            if min(values["off_to_on"], values["on_to_off"]) < minimum_direction:
+                final_failures.append(f"{split} has insufficient transition directions")
+            if values["clean_1h"] < minimum_clean_1h:
+                final_failures.append(f"{split} has insufficient clean +1h events")
+            if values["clean_3h"] < minimum_clean_3h:
+                final_failures.append(f"{split} has insufficient clean +3h events")
+            if values["overlap_fraction"] < minimum_overlap:
+                final_failures.append(f"{split} overlap fraction is below threshold")
+            if values["sample_weighted_overlap_fraction"] < minimum_weighted:
+                final_failures.append(
+                    f"{split} sample-weighted overlap is below threshold"
+                )
+
+    pilot_readiness = "PILOT_PASS" if not structural_failures else "PILOT_FAIL"
+    if dataset_stage == "PILOT":
+        final_status = "MORE_TARGETED_DATA_REQUIRED"
+        final_failures.append(
+            "bounded pilot is a pipeline/support proof, not the final targeted dataset"
+        )
+        status = pilot_readiness
+    else:
+        final_failures = structural_failures + final_failures
+        final_status = (
             "READY_FOR_ACTION_CONDITIONED_MODELING"
-            if not failures
+            if not final_failures
             else "MORE_TARGETED_DATA_REQUIRED"
-        ),
-        "scope": "TARGETED_INTERVENTION_V1_STRUCTURAL_READINESS",
-        "failures": failures,
+        )
+        status = final_status
+    return {
+        "status": status,
+        "dataset_stage": dataset_stage,
+        "scope": "TARGETED_INTERVENTION_V1_QUANTITATIVE_READINESS",
+        "pilot_readiness": pilot_readiness,
+        "final_targeted_dataset_readiness": final_status,
+        "structural_failures": structural_failures,
+        "final_readiness_failures": final_failures,
+        "readiness_heuristics": dict(heuristics),
         "grow_light_support": evidence,
         "underlying_scenarios_with_support": sorted(supported_scenarios),
+        "windows_with_support": {
+            split: sorted(values) for split, values in supported_windows.items()
+        },
+        "intervention_pairs": len(pair_reports),
         "time_strata_with_support": sorted(supported_strata),
+        "overlap_conditioning": (
+            "natural-light context removes contemporaneous grow-light lux gain; "
+            "hour-of-day remains audit-only"
+        ),
         "causal_claim": False,
         "model_training_executed": False,
         "final_tests_executed": False,
@@ -914,7 +1042,7 @@ def snapshot_canonical_inputs() -> dict[str, str]:
     return {str(path.relative_to(ROOT)): sha256_file(path) for path in paths}
 
 
-def run_pilot(
+def _run_targeted_experiment(
     *,
     output_root: Path = DEFAULT_OUTPUT_ROOT,
     config_path: Path = CONFIG_PATH,
@@ -937,12 +1065,21 @@ def run_pilot(
         raise TargetedInterventionError("Held-out scenario selected for pilot")
     rows_by_id = {row["parameter_set_id"]: row for row in manifest_rows}
     schedule_by_id = {schedule.schedule_id: schedule for schedule in config.schedules}
+    intervention_schedule_ids = sorted(
+        identifier for identifier in schedule_by_id if identifier != "control_off"
+    )
+    phase_directory = "pilot" if config.dataset_stage == "PILOT" else "final"
+    audit_leaf = "audit" if config.dataset_stage == "PILOT" else "final_audit"
+    manifest_leaf = (
+        "manifest" if config.dataset_stage == "PILOT" else "final_manifest"
+    )
     total_days = config.warmup_days + config.scored_days
     warmup_hours = config.warmup_days * 24
     expected_scored_rows = config.scored_days * 24
     all_rows: dict[str, list[dict[str, Any]]] = {}
     run_reports: list[dict[str, Any]] = []
     pair_reports: list[dict[str, Any]] = []
+    canopy_lux_gains: set[float] = set()
 
     for scenario_id in selected_ids:
         manifest_row = rows_by_id[scenario_id]
@@ -953,6 +1090,7 @@ def run_pilot(
             )
         source_config, source_config_hash = load_verified_parameters(manifest_row)
         base_parameters = source_config.to_model_parameters()
+        canopy_lux_gains.add(float(base_parameters.grow_light.canopy_lux_gain))
         required_timestamps = {
             (window.simulation_start + timedelta(hours=offset)).isoformat(
                 timespec="minutes"
@@ -970,7 +1108,7 @@ def run_pilot(
             initial_timestamp = window.simulation_start.isoformat(timespec="minutes")
             common_initial_state = canonical_state(canonical_reference[initial_timestamp])
             pair_runs: dict[str, tuple[list[dict[str, Any]], SimulationResult, dict[str, Any]]] = {}
-            for schedule_id in ("control_off", "grow_light_multistrata_v1"):
+            for schedule_id in ("control_off", *intervention_schedule_ids):
                 schedule = schedule_by_id[schedule_id]
                 intervention_id = f"{pair_id}__{schedule_id}"
                 parameters = replace(
@@ -1005,7 +1143,11 @@ def run_pilot(
                     "split": window.split,
                     "intervention_type": schedule.intervention_type,
                     "is_control": int(schedule_id == "control_off"),
-                    "source_type": "synthetic_targeted_intervention_v1",
+                    "source_type": (
+                        "synthetic_targeted_intervention_v1_pilot"
+                        if config.dataset_stage == "PILOT"
+                        else "synthetic_targeted_intervention_v1_final"
+                    ),
                 }
                 rows, debug_rows = targeted_rows(
                     result,
@@ -1029,9 +1171,14 @@ def run_pilot(
                     raise TargetedInterventionError(
                         f"Targeted run validation failed for {intervention_id}: {validation}"
                     )
-                split_dir = output_root / "pilot" / window.split.lower()
+                split_dir = output_root / phase_directory / window.split.lower()
                 data_path = split_dir / f"{intervention_id}.csv"
-                physics_path = output_root / "pilot" / "physics" / f"{intervention_id}.csv"
+                physics_path = (
+                    output_root
+                    / phase_directory
+                    / "physics"
+                    / f"{intervention_id}.csv"
+                )
                 write_csv_atomic(data_path, rows, TARGETED_COLUMNS)
                 write_csv_atomic(physics_path, debug_rows, tuple(debug_rows[0]))
                 report = {
@@ -1056,39 +1203,53 @@ def run_pilot(
                 pair_runs[schedule_id] = (rows, result, report)
 
             control_rows, control_result, control_report = pair_runs["control_off"]
-            intervention_rows, intervention_result, intervention_report = pair_runs[
-                "grow_light_multistrata_v1"
-            ]
-            pair_report = {
-                "pair_id": pair_id,
-                "scenario_id": scenario_id,
-                "window_id": window.window_id,
-                "split": window.split,
-                **validate_pair(
-                    control_rows,
-                    intervention_rows,
-                    control_result,
-                    intervention_result,
-                    control_report["weather_hash"],
-                    intervention_report["weather_hash"],
-                    control_report["source_config_hash"],
-                    intervention_report["source_config_hash"],
-                ),
-            }
-            if pair_report["status"] != "PASS":
-                raise TargetedInterventionError(
-                    f"Pair validation failed for {pair_id}: {pair_report}"
-                )
-            pair_reports.append(pair_report)
+            for schedule_id in intervention_schedule_ids:
+                intervention_rows, intervention_result, intervention_report = pair_runs[
+                    schedule_id
+                ]
+                comparison_id = f"{pair_id}__{schedule_id}"
+                pair_report = {
+                    "pair_id": comparison_id,
+                    "context_id": pair_id,
+                    "intervention_schedule_id": schedule_id,
+                    "scenario_id": scenario_id,
+                    "window_id": window.window_id,
+                    "split": window.split,
+                    **validate_pair(
+                        control_rows,
+                        intervention_rows,
+                        control_result,
+                        intervention_result,
+                        control_report["weather_hash"],
+                        intervention_report["weather_hash"],
+                        control_report["source_config_hash"],
+                        intervention_report["source_config_hash"],
+                    ),
+                }
+                if pair_report["status"] != "PASS":
+                    raise TargetedInterventionError(
+                        f"Pair validation failed for {comparison_id}: {pair_report}"
+                    )
+                pair_reports.append(pair_report)
 
     frames = build_audit_frames(all_rows)
+    if len(canopy_lux_gains) != 1:
+        raise TargetedInterventionError(
+            "Grow-light canopy lux gain changed across selected parameter configs"
+        )
+    overlap_frames = natural_light_overlap_frames(frames, canopy_lux_gains.pop())
     audit_config = actuator_audit.AuditConfig()
     usage = actuator_audit.actuator_usage_summary(frames)
     transitions = actuator_audit.actuator_transition_summary(frames)
     dwell, _ = actuator_audit.actuator_dwell_summary(frames)
     joint = actuator_audit.joint_action_coverage(frames)
-    overlap_edges = actuator_audit.derive_overlap_edges(frames, audit_config)
-    overlap = actuator_audit.state_conditioned_overlap(frames, overlap_edges)
+    overlap_edges = actuator_audit.derive_overlap_edges(overlap_frames, audit_config)
+    overlap = actuator_audit.state_conditioned_overlap(
+        overlap_frames, overlap_edges
+    )
+    overlap["conditioning_semantics"] = (
+        "NATURAL_LIGHT_CONTEXT_EXCLUDES_CONTEMPORANEOUS_GROW_LIGHT_GAIN"
+    )
     events = actuator_audit.build_transition_events(frames)
     responses = actuator_audit.aggregate_response(events)
     clean_responses = actuator_audit.aggregate_response(events, clean=True)
@@ -1099,11 +1260,14 @@ def run_pilot(
     readiness = targeted_readiness(
         frames,
         events,
+        overlap,
         run_reports,
         pair_reports,
+        config.schedules,
+        config.dataset_stage,
         config.readiness_heuristics,
     )
-    audit_dir = output_root / "audit"
+    audit_dir = output_root / audit_leaf
     metrics = {
         "actuator_usage_summary.csv": usage,
         "actuator_transition_summary.csv": transitions,
@@ -1123,15 +1287,19 @@ def run_pilot(
         )
     write_json_atomic(audit_dir / "targeted_readiness.json", readiness)
     write_json_atomic(audit_dir / "overlap_edges.json", overlap_edges)
-    write_json_atomic(output_root / "manifest" / "pair_validation.json", pair_reports)
-    write_json_atomic(output_root / "manifest" / "run_manifest.json", run_reports)
+    manifest_dir = output_root / manifest_leaf
+    write_json_atomic(manifest_dir / "pair_validation.json", pair_reports)
+    write_json_atomic(manifest_dir / "run_manifest.json", run_reports)
     canonical_after = snapshot_canonical_inputs()
     if canonical_after != canonical_before:
         raise TargetedInterventionError("Canonical V2 source files changed during pilot")
     summary = {
         "status": "PASS",
         "milestone": "TARGETED_ACTUATOR_INTERVENTION_DATASET_V1",
-        "execution_scope": "BOUNDED_PILOT",
+        "dataset_stage": config.dataset_stage,
+        "execution_scope": config.raw["execution_scope"],
+        "targeted_config_file": str(config_path.resolve().relative_to(ROOT)),
+        "targeted_config_sha256": sha256_file(config_path),
         "seed": config.seed,
         "selected_scenarios": selected_ids,
         "held_out_paths_resolved": False,
@@ -1173,13 +1341,52 @@ def run_pilot(
         "runtime_started": started.isoformat(timespec="seconds"),
         "runtime_finished": datetime.now().isoformat(timespec="seconds"),
     }
-    write_json_atomic(output_root / "manifest" / "targeted_intervention_v1_manifest.json", summary)
+    summary_name = (
+        "targeted_intervention_v1_pilot_manifest.json"
+        if config.dataset_stage == "PILOT"
+        else "targeted_intervention_v1_final_manifest.json"
+    )
+    write_json_atomic(manifest_dir / summary_name, summary)
+    if config.dataset_stage == "PILOT":
+        write_json_atomic(
+            manifest_dir / "targeted_intervention_v1_manifest.json", summary
+        )
     return summary
 
 
-def dry_run() -> dict[str, Any]:
+def run_pilot(
+    *,
+    output_root: Path = DEFAULT_OUTPUT_ROOT,
+    config_path: Path = CONFIG_PATH,
+) -> dict[str, Any]:
+    config = load_pilot_config(config_path)
+    if config.dataset_stage != "PILOT":
+        raise TargetedInterventionError("run_pilot requires the PILOT config")
+    return _run_targeted_experiment(
+        output_root=output_root,
+        config_path=config_path,
+    )
+
+
+def run_final_targeted_dataset(
+    *,
+    output_root: Path = DEFAULT_OUTPUT_ROOT,
+    config_path: Path = FINAL_CONFIG_PATH,
+) -> dict[str, Any]:
+    config = load_pilot_config(config_path)
+    if config.dataset_stage != "FINAL_TARGETED_DATASET":
+        raise TargetedInterventionError(
+            "run_final_targeted_dataset requires the final targeted config"
+        )
+    return _run_targeted_experiment(
+        output_root=output_root,
+        config_path=config_path,
+    )
+
+
+def dry_run(config_path: Path = CONFIG_PATH) -> dict[str, Any]:
     evidence = verify_notebook05_full_evidence()
-    config = load_pilot_config()
+    config = load_pilot_config(config_path)
     manifest_rows = read_v2_manifest()
     development_ids = load_json(
         FULL_AUDIT_DIR / "actuator_audit_manifest.json"
@@ -1190,10 +1397,13 @@ def dry_run() -> dict[str, Any]:
     return {
         "status": "PASS",
         "execution": "DRY_RUN",
+        "dataset_stage": config.dataset_stage,
         "notebook_05_evidence": evidence,
         "selected_scenarios": selected,
         "windows": [asdict(window) for window in config.windows],
-        "expected_pairs": len(selected) * len(config.windows),
+        "expected_pairs": (
+            len(selected) * len(config.windows) * (len(config.schedules) - 1)
+        ),
         "expected_runs": len(selected) * len(config.windows) * len(config.schedules),
         "expected_scored_rows": (
             len(selected)
@@ -1208,17 +1418,23 @@ def dry_run() -> dict[str, Any]:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--pilot", action="store_true")
-    parser.add_argument("--dry-run", action="store_true")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--pilot", action="store_true")
+    mode.add_argument("--final-targeted", action="store_true")
+    mode.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--final-config", action="store_true")
     parser.add_argument("--output-root", type=Path, default=DEFAULT_OUTPUT_ROOT)
     return parser.parse_args()
 
 
 def main() -> int:
     args = parse_args()
-    if args.pilot == args.dry_run:
-        raise SystemExit("Choose exactly one of --pilot or --dry-run")
-    result = run_pilot(output_root=args.output_root) if args.pilot else dry_run()
+    if args.pilot:
+        result = run_pilot(output_root=args.output_root)
+    elif args.final_targeted:
+        result = run_final_targeted_dataset(output_root=args.output_root)
+    else:
+        result = dry_run(FINAL_CONFIG_PATH if args.final_config else CONFIG_PATH)
     print(json.dumps(result, indent=2, default=str))
     return 0
 
