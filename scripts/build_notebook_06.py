@@ -62,10 +62,14 @@ NOTEBOOK_05_EVIDENCE""",
     (
         "02",
         "Configuration And Reproducibility",
-        """from targeted_intervention_generation import load_pilot_config
+        """from targeted_intervention_generation import FINAL_CONFIG_PATH, load_pilot_config
 
 PILOT_CONFIG = load_pilot_config(DATA_ROOT / "targeted_intervention_v1.yaml")
-PILOT_CONFIG.raw""",
+FINAL_CONFIG = load_pilot_config(DATA_ROOT / FINAL_CONFIG_PATH.name)
+{
+    "pilot": PILOT_CONFIG.raw,
+    "final_targeted_dataset": FINAL_CONFIG.raw,
+}""",
     ),
     (
         "03",
@@ -139,7 +143,9 @@ FUTURE_ACTION_PLAN""",
 
 FULL_AUDIT_MANIFEST = load_json(FULL_AUDIT_DIR / "actuator_audit_manifest.json")
 SELECTED_SCENARIOS = select_development_scenarios(
-    read_v2_manifest(), FULL_AUDIT_MANIFEST["development_scenario_ids"], 2
+    read_v2_manifest(),
+    FULL_AUDIT_MANIFEST["development_scenario_ids"],
+    FINAL_CONFIG.selected_development_scenarios,
 )
 assert not set(SELECTED_SCENARIOS).intersection(
     FULL_AUDIT_MANIFEST["held_out_scenario_ids_provenance_only"]
@@ -156,7 +162,7 @@ SELECTED_SCENARIOS""",
         "simulation_start": window.simulation_start,
         "score_start": window.score_start,
     }
-    for window in PILOT_CONFIG.windows
+    for window in FINAL_CONFIG.windows
 ]
 assert all(item["score_start"].year != 2025 for item in WINDOWS)
 WINDOWS""",
@@ -166,7 +172,7 @@ WINDOWS""",
         "Paired Intervention Schedules",
         """SCHEDULES = {
     schedule.schedule_id: [episode.__dict__ for episode in schedule.episodes]
-    for schedule in PILOT_CONFIG.schedules
+    for schedule in FINAL_CONFIG.schedules
 }
 SCHEDULES""",
     ),
@@ -191,38 +197,53 @@ PILOT_SUMMARY""",
         """import json
 
 TARGETED_MANIFEST = json.loads(
-    (TARGETED_OUTPUT_ROOT / "manifest" / "targeted_intervention_v1_manifest.json")
+    (TARGETED_OUTPUT_ROOT / "manifest" / "targeted_intervention_v1_pilot_manifest.json")
     .read_text(encoding="utf-8")
 )
 assert TARGETED_MANIFEST["rows"] == 1152
+PILOT_READINESS = TARGETED_MANIFEST["readiness"]["pilot_readiness"]
+assert PILOT_READINESS == "PILOT_PASS"
+assert TARGETED_MANIFEST["readiness"]["final_targeted_dataset_readiness"] == (
+    "MORE_TARGETED_DATA_REQUIRED"
+)
 TARGETED_MANIFEST""",
     ),
     (
         "13",
-        "Per-Run Validation",
-        """RUN_MANIFEST = json.loads(
-    (TARGETED_OUTPUT_ROOT / "manifest" / "run_manifest.json").read_text(encoding="utf-8")
+        "Final Targeted Dataset Execution",
+        """from targeted_intervention_generation import run_final_targeted_dataset
+
+FINAL_TARGETED_SUMMARY = run_final_targeted_dataset(
+    output_root=TARGETED_OUTPUT_ROOT,
+    config_path=DATA_ROOT / FINAL_CONFIG_PATH.name,
 )
-assert len(RUN_MANIFEST) == 16
-assert all(item["validation"]["status"] == "PASS" for item in RUN_MANIFEST)
-RUN_MANIFEST""",
+assert FINAL_TARGETED_SUMMARY["execution_scope"] == "BOUNDED_TARGETED_GENERATION"
+assert FINAL_TARGETED_SUMMARY["rows"] == 7776
+FINAL_TARGETED_SUMMARY""",
     ),
     (
         "14",
-        "Paired Validation",
-        """PAIR_VALIDATION = json.loads(
-    (TARGETED_OUTPUT_ROOT / "manifest" / "pair_validation.json").read_text(encoding="utf-8")
+        "Per-Run And Paired Validation",
+        """FINAL_RUN_MANIFEST = json.loads(
+    (TARGETED_OUTPUT_ROOT / "final_manifest" / "run_manifest.json")
+    .read_text(encoding="utf-8")
 )
-assert len(PAIR_VALIDATION) == 8
-assert all(item["status"] == "PASS" for item in PAIR_VALIDATION)
-PAIR_VALIDATION""",
+FINAL_PAIR_VALIDATION = json.loads(
+    (TARGETED_OUTPUT_ROOT / "final_manifest" / "pair_validation.json")
+    .read_text(encoding="utf-8")
+)
+assert len(FINAL_RUN_MANIFEST) == 108
+assert len(FINAL_PAIR_VALIDATION) == 72
+assert all(item["validation"]["status"] == "PASS" for item in FINAL_RUN_MANIFEST)
+assert all(item["status"] == "PASS" for item in FINAL_PAIR_VALIDATION)
+FINAL_PAIR_VALIDATION""",
     ),
     (
         "15",
         "Grow-Light Usage And Transitions",
         """import pandas as pd
 
-METRIC_ROOT = TARGETED_OUTPUT_ROOT / "audit" / "metrics"
+METRIC_ROOT = TARGETED_OUTPUT_ROOT / "final_audit" / "metrics"
 USAGE = pd.read_csv(METRIC_ROOT / "actuator_usage_summary.csv")
 TRANSITIONS = pd.read_csv(METRIC_ROOT / "actuator_transition_summary.csv")
 GROW_USAGE = USAGE.loc[USAGE["actuator"] == "grow_light_state"]
@@ -242,15 +263,18 @@ display(GROW_CLEAN_RESPONSES)""",
     ),
     (
         "17",
-        "State-Conditioned Overlap",
+        "Natural-Light-Conditioned Overlap",
         """OVERLAP = pd.read_csv(METRIC_ROOT / "state_conditioned_action_overlap.csv")
 GROW_OVERLAP = OVERLAP.loc[OVERLAP["actuator"] == "grow_light_state"]
+assert set(GROW_OVERLAP["conditioning_semantics"]) == {
+    "NATURAL_LIGHT_CONTEXT_EXCLUDES_CONTEMPORANEOUS_GROW_LIGHT_GAIN"
+}
 display(GROW_OVERLAP)""",
     ),
     (
         "18",
         "Physical Response Sanity",
-        """PHYSICAL_RESPONSE = pd.DataFrame(PAIR_VALIDATION)[[
+        """PHYSICAL_RESPONSE = pd.DataFrame(FINAL_PAIR_VALIDATION)[[
     "pair_id", "mean_light_lux_difference_during_on",
     "max_air_temperature_difference_c", "min_air_temperature_difference_c",
 ]]
@@ -259,22 +283,33 @@ display(PHYSICAL_RESPONSE)""",
     ),
     (
         "19",
-        "Targeted Readiness",
+        "Pilot Versus Final Readiness",
         """TARGETED_READINESS = json.loads(
-    (TARGETED_OUTPUT_ROOT / "audit" / "targeted_readiness.json").read_text(encoding="utf-8")
+    (TARGETED_OUTPUT_ROOT / "final_audit" / "targeted_readiness.json")
+    .read_text(encoding="utf-8")
 )
-TARGETED_INTERVENTION_V1_READINESS = TARGETED_READINESS["status"]
-TARGETED_READINESS""",
+FINAL_TARGETED_DATASET_READINESS = TARGETED_READINESS[
+    "final_targeted_dataset_readiness"
+]
+assert PILOT_READINESS == "PILOT_PASS"
+assert FINAL_TARGETED_DATASET_READINESS == "READY_FOR_ACTION_CONDITIONED_MODELING"
+{
+    "pilot_readiness": PILOT_READINESS,
+    "final_targeted_dataset_readiness": FINAL_TARGETED_DATASET_READINESS,
+    "quantitative_gate": TARGETED_READINESS["readiness_heuristics"],
+    "observed_support": TARGETED_READINESS["grow_light_support"],
+}""",
     ),
     (
         "20",
         "Final Protocol Summary",
         """CANONICAL_HASHES_AFTER = snapshot_canonical_inputs()
 FINAL_SUMMARY = {
-    "status": PILOT_SUMMARY["status"],
+    "status": FINAL_TARGETED_SUMMARY["status"],
     "notebook_05_execution_verified": NOTEBOOK_05_EVIDENCE["NOTEBOOK_05_EXECUTION_VERIFIED"],
     "notebook_05_artifact_consistency": NOTEBOOK_05_EVIDENCE["NOTEBOOK_05_ARTIFACT_CONSISTENCY"],
-    "targeted_intervention_v1_readiness": TARGETED_INTERVENTION_V1_READINESS,
+    "pilot_readiness": PILOT_READINESS,
+    "final_targeted_dataset_readiness": FINAL_TARGETED_DATASET_READINESS,
     "canonical_v2_unchanged": CANONICAL_HASHES_BEFORE == CANONICAL_HASHES_AFTER,
     "held_out_csv_loaded": False,
     "year_2025_used": False,
@@ -299,8 +334,9 @@ def build() -> Path:
     cells = [
         nbformat.v4.new_markdown_cell(
             "# Notebook 06 - Targeted Actuator Intervention Dataset V1\n\n"
-            "Bounded paired synthetic grow-light interventions and interval action "
-            "representation design. No model training or causal claim."
+            "Pilot-first, bounded targeted grow-light interventions and interval "
+            "action representation design. Pilot and final dataset readiness are "
+            "separate gates. No model training or causal claim."
         ),
         nbformat.v4.new_code_cell(textwrap.dedent(COLAB_BOOTSTRAP).strip()),
     ]

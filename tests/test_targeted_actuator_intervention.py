@@ -56,6 +56,7 @@ class TargetedActuatorInterventionTests(unittest.TestCase):
         )
         cls.initial_state = create_initial_state(cls.weather[0], cls.parameters)
         cls.config = targeted.load_pilot_config()
+        cls.final_config = targeted.load_pilot_config(targeted.FINAL_CONFIG_PATH)
         cls.v2_rows = targeted.read_v2_manifest()
         cls.full_manifest = targeted.load_json(
             targeted.FULL_AUDIT_DIR / "actuator_audit_manifest.json"
@@ -379,8 +380,10 @@ class TargetedActuatorInterventionTests(unittest.TestCase):
     def test_38_persisted_targeted_artifacts(self) -> None:
         result = notebook_validator.validate_artifacts()
         self.assertEqual(result["status"], "PASS")
-        self.assertEqual(result["rows"], 1152)
-        self.assertEqual(result["grow_light_on_rows"], 80)
+        self.assertEqual(result["pilot"]["rows"], 1152)
+        self.assertEqual(result["pilot"]["grow_light_on_rows"], 80)
+        self.assertEqual(result["final"]["rows"], 7776)
+        self.assertEqual(result["final"]["grow_light_on_rows"], 720)
 
     def test_39_persisted_transition_support(self) -> None:
         frame = pd.read_csv(
@@ -423,6 +426,94 @@ class TargetedActuatorInterventionTests(unittest.TestCase):
                 for item in controls
             )
         )
+
+    def test_43_pilot_and_final_readiness_are_distinct(self) -> None:
+        pilot = targeted.load_json(
+            targeted.DEFAULT_OUTPUT_ROOT / "audit" / "targeted_readiness.json"
+        )
+        final = targeted.load_json(
+            targeted.DEFAULT_OUTPUT_ROOT
+            / "final_audit"
+            / "targeted_readiness.json"
+        )
+        self.assertEqual(pilot["pilot_readiness"], "PILOT_PASS")
+        self.assertEqual(
+            pilot["final_targeted_dataset_readiness"],
+            "MORE_TARGETED_DATA_REQUIRED",
+        )
+        self.assertEqual(
+            final["final_targeted_dataset_readiness"],
+            "READY_FOR_ACTION_CONDITIONED_MODELING",
+        )
+
+    def test_44_final_targeted_scope_is_bounded_and_embargoed(self) -> None:
+        self.assertEqual(self.final_config.dataset_stage, "FINAL_TARGETED_DATASET")
+        self.assertEqual(self.final_config.selected_development_scenarios, 6)
+        self.assertEqual(len(self.final_config.windows), 6)
+        self.assertEqual(len(self.final_config.schedules), 3)
+        self.assertTrue(
+            all(window.score_start.year != 2025 for window in self.final_config.windows)
+        )
+        self.assertEqual(
+            {window.score_start.year for window in self.final_config.windows if window.split == "VALIDATION"},
+            {2024},
+        )
+
+    def test_45_final_dry_run_is_deterministic(self) -> None:
+        first = targeted.dry_run(targeted.FINAL_CONFIG_PATH)
+        second = targeted.dry_run(targeted.FINAL_CONFIG_PATH)
+        self.assertEqual(first, second)
+        self.assertEqual(first["expected_pairs"], 72)
+        self.assertEqual(first["expected_runs"], 108)
+        self.assertEqual(first["expected_scored_rows"], 7776)
+        self.assertFalse(first["full_generation_executed"])
+
+    def test_46_final_support_clears_predeclared_gate(self) -> None:
+        readiness = targeted.load_json(
+            targeted.DEFAULT_OUTPUT_ROOT
+            / "final_audit"
+            / "targeted_readiness.json"
+        )
+        gate = readiness["readiness_heuristics"]
+        self.assertFalse(readiness["final_readiness_failures"])
+        self.assertGreaterEqual(
+            readiness["intervention_pairs"], gate["minimum_intervention_pairs"]
+        )
+        for split in ("TRAIN", "VALIDATION"):
+            support = readiness["grow_light_support"][split]
+            self.assertGreaterEqual(
+                min(support["off_to_on"], support["on_to_off"]),
+                gate["minimum_direction_transitions_per_split"],
+            )
+            self.assertGreaterEqual(
+                support["sample_weighted_overlap_fraction"],
+                gate["minimum_sample_weighted_overlap_per_split"],
+            )
+
+    def test_47_final_overlap_uses_natural_light_context(self) -> None:
+        frame = pd.read_csv(
+            targeted.DEFAULT_OUTPUT_ROOT
+            / "final_audit"
+            / "metrics"
+            / "state_conditioned_action_overlap.csv"
+        )
+        self.assertEqual(
+            set(frame["conditioning_semantics"]),
+            {"NATURAL_LIGHT_CONTEXT_EXCLUDES_CONTEMPORANEOUS_GROW_LIGHT_GAIN"},
+        )
+
+    def test_48_final_selected_scenarios_are_development_only(self) -> None:
+        summary = targeted.load_json(
+            targeted.DEFAULT_OUTPUT_ROOT
+            / "final_manifest"
+            / "targeted_intervention_v1_final_manifest.json"
+        )
+        development = set(self.full_manifest["development_scenario_ids"])
+        held_out = set(self.full_manifest["held_out_scenario_ids_provenance_only"])
+        selected = set(summary["selected_scenarios"])
+        self.assertEqual(len(selected), 6)
+        self.assertTrue(selected <= development)
+        self.assertFalse(selected & held_out)
 
 
 def json_load(path: Path):

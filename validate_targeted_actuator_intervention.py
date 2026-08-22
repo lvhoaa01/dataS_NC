@@ -77,6 +77,9 @@ def validate_static_protocol(notebook: nbformat.NotebookNode) -> dict[str, Any]:
     required = (
         "verify_notebook05_full_evidence()",
         "run_pilot(",
+        "run_final_targeted_dataset(",
+        '"pilot_readiness"',
+        '"final_targeted_dataset_readiness"',
         '"shape": "[B,3,3]"',
         '"locked_8_feature_contract_changed": False',
         "MODEL_TRAINING_EXECUTED = False",
@@ -123,32 +126,58 @@ def _load_json(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def validate_artifacts(root: Path = DEFAULT_ARTIFACT_ROOT) -> dict[str, Any]:
-    manifest = _load_json(root / "manifest" / "targeted_intervention_v1_manifest.json")
-    runs = _load_json(root / "manifest" / "run_manifest.json")
-    pairs = _load_json(root / "manifest" / "pair_validation.json")
-    readiness = _load_json(root / "audit" / "targeted_readiness.json")
+def _validate_dataset_stage(
+    *,
+    root: Path,
+    manifest_leaf: str,
+    audit_leaf: str,
+    manifest_name: str,
+    expected_scope: str,
+    expected_stage: str,
+    expected_counts: dict[str, int],
+    expected_grow_on_rows: int,
+    expected_status: str,
+    expected_final_readiness: str,
+    config_path: Path,
+) -> dict[str, Any]:
+    manifest_root = root / manifest_leaf
+    manifest = _load_json(manifest_root / manifest_name)
+    runs = _load_json(manifest_root / "run_manifest.json")
+    pairs = _load_json(manifest_root / "pair_validation.json")
+    readiness = _load_json(root / audit_leaf / "targeted_readiness.json")
     failures: list[str] = []
-    if manifest.get("status") != "PASS" or manifest.get("execution_scope") != "BOUNDED_PILOT":
-        failures.append("pilot manifest is not bounded PASS")
-    expected_counts = {
-        "runs": 16,
-        "pairs": 8,
-        "rows": 1152,
-        "train_rows": 576,
-        "validation_rows": 576,
-    }
+    if manifest.get("status") != "PASS":
+        failures.append(f"{expected_stage} manifest status is not PASS")
+    if manifest.get("execution_scope") != expected_scope:
+        failures.append(f"{expected_stage} execution scope is incorrect")
+    if manifest.get("dataset_stage") != expected_stage:
+        failures.append(f"{expected_stage} dataset-stage marker is incorrect")
+    if manifest.get("targeted_config_sha256") != targeted.sha256_file(config_path):
+        failures.append(f"{expected_stage} targeted config hash is incorrect")
     for field, expected in expected_counts.items():
         if int(manifest.get(field, -1)) != expected:
             failures.append(f"{field} expected {expected}, found {manifest.get(field)}")
-    if len(runs) != 16 or len(pairs) != 8:
+    if len(runs) != expected_counts["runs"] or len(pairs) != expected_counts["pairs"]:
         failures.append("run/pair manifest lengths are incorrect")
     if any(item["validation"]["status"] != "PASS" for item in runs):
         failures.append("one or more targeted runs failed validation")
     if any(item["status"] != "PASS" for item in pairs):
         failures.append("one or more targeted pairs failed validation")
-    if readiness.get("status") != "READY_FOR_ACTION_CONDITIONED_MODELING":
-        failures.append("targeted intervention structural readiness is not READY")
+    if readiness.get("status") != expected_status:
+        failures.append(
+            f"{expected_stage} status expected {expected_status}, "
+            f"found {readiness.get('status')}"
+        )
+    if readiness.get("pilot_readiness") != "PILOT_PASS":
+        failures.append(f"{expected_stage} pilot structural gate is not PILOT_PASS")
+    if (
+        readiness.get("final_targeted_dataset_readiness")
+        != expected_final_readiness
+    ):
+        failures.append(
+            f"{expected_stage} final readiness expected {expected_final_readiness}, "
+            f"found {readiness.get('final_targeted_dataset_readiness')}"
+        )
     evidence = manifest.get("notebook_05_evidence", {})
     if evidence.get("NOTEBOOK_05_EXECUTION_VERIFIED") != "YES":
         failures.append("Notebook 05 execution is not verified")
@@ -188,7 +217,7 @@ def validate_artifacts(root: Path = DEFAULT_ARTIFACT_ROOT) -> dict[str, Any]:
                 if not 0.0 <= float(row[name]) <= 1.0:
                     failures.append(f"duty bound failure: {name}")
             grow_on_rows += int(float(row["grow_light_on_seconds"]) > 0.0)
-    if row_count != 1152 or grow_on_rows != 80:
+    if row_count != expected_counts["rows"] or grow_on_rows != expected_grow_on_rows:
         failures.append(
             f"targeted row/support mismatch: rows={row_count}, grow_on={grow_on_rows}"
         )
@@ -199,8 +228,67 @@ def validate_artifacts(root: Path = DEFAULT_ARTIFACT_ROOT) -> dict[str, Any]:
         "pairs": len(pairs),
         "rows": row_count,
         "grow_light_on_rows": grow_on_rows,
+        "dataset_stage": expected_stage,
         "readiness": readiness.get("status"),
+        "pilot_readiness": readiness.get("pilot_readiness"),
+        "final_targeted_dataset_readiness": readiness.get(
+            "final_targeted_dataset_readiness"
+        ),
         "canonical_v2_unchanged": hashes.get("before") == hashes.get("after"),
+    }
+
+
+def validate_artifacts(root: Path = DEFAULT_ARTIFACT_ROOT) -> dict[str, Any]:
+    pilot = _validate_dataset_stage(
+        root=root,
+        manifest_leaf="manifest",
+        audit_leaf="audit",
+        manifest_name="targeted_intervention_v1_pilot_manifest.json",
+        expected_scope="BOUNDED_PILOT",
+        expected_stage="PILOT",
+        expected_counts={
+            "runs": 16,
+            "pairs": 8,
+            "rows": 1152,
+            "train_rows": 576,
+            "validation_rows": 576,
+        },
+        expected_grow_on_rows=80,
+        expected_status="PILOT_PASS",
+        expected_final_readiness="MORE_TARGETED_DATA_REQUIRED",
+        config_path=targeted.CONFIG_PATH,
+    )
+    final = _validate_dataset_stage(
+        root=root,
+        manifest_leaf="final_manifest",
+        audit_leaf="final_audit",
+        manifest_name="targeted_intervention_v1_final_manifest.json",
+        expected_scope="BOUNDED_TARGETED_GENERATION",
+        expected_stage="FINAL_TARGETED_DATASET",
+        expected_counts={
+            "runs": 108,
+            "pairs": 72,
+            "rows": 7776,
+            "train_rows": 3888,
+            "validation_rows": 3888,
+        },
+        expected_grow_on_rows=720,
+        expected_status="READY_FOR_ACTION_CONDITIONED_MODELING",
+        expected_final_readiness="READY_FOR_ACTION_CONDITIONED_MODELING",
+        config_path=targeted.FINAL_CONFIG_PATH,
+    )
+    failures = [
+        *(f"pilot: {item}" for item in pilot["failures"]),
+        *(f"final: {item}" for item in final["failures"]),
+    ]
+    return {
+        "status": "PASS" if not failures else "FAIL",
+        "failures": failures,
+        "pilot": pilot,
+        "final": final,
+        "canonical_v2_unchanged": (
+            pilot["canonical_v2_unchanged"] and final["canonical_v2_unchanged"]
+        ),
     }
 
 

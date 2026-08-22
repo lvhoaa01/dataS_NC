@@ -6,8 +6,9 @@ và không tuyên bố quan hệ nhân quả ngoài simulator.
 
 ## Cell 00 - Milestone Scope
 
-Khóa phạm vi ở bounded intervention pilot. Các cờ model training, final test,
-LLM và MPC đều `False`.
+Khóa phạm vi ở pilot-first bounded targeted generation. Các cờ model training,
+final test, LLM và MPC đều `False`; pilot readiness và final dataset readiness
+là hai khái niệm riêng.
 
 ## Cell 01 - Notebook 05 FULL Evidence Gate
 
@@ -17,8 +18,9 @@ là `TARGETED_DATA_REQUIRED` do grow light thiếu intervention support.
 
 ## Cell 02 - Configuration And Reproducibility
 
-Đọc một config tập trung chứa seed, timestep, windows, warm-up, episode và
-readiness heuristics. Không có randomness ẩn.
+Đọc hai config tập trung: pilot nhỏ để kiểm chứng pipeline và final targeted set
+có gate định lượng khai báo trước. Cả hai khóa seed, timestep, windows, warm-up,
+episode và readiness heuristics; không có randomness ẩn.
 
 ## Cell 03 - Canonical V2 Immutability Snapshot
 
@@ -50,58 +52,66 @@ tố contract 8-feature của Notebook 01-05.
 
 ## Cell 08 - Development Scenario Selection
 
-Chọn deterministic một config gần tâm và một config tương phản xa nhất từ đúng
-20 development scenarios. Không resolve hay load bốn held-out CSV.
+Chọn deterministic sáu config từ đúng 20 development scenarios: một config gần
+tâm rồi maximin tuần tự để phủ không gian parameter. Pilot dùng hai config đầu.
+Không resolve hay load bốn held-out CSV.
 
 ## Cell 09 - TRAIN And VALIDATION Windows
 
-TRAIN dùng các đoạn dry-VPD 2019 và humid-stress 2022; VALIDATION dùng hot-solar
-và June-reference 2024. Mỗi đoạn có một ngày lead-in và ba ngày scored. Không
-dùng 2025.
+Final targeted set dùng ba TRAIN windows: dry-VPD 2019, transition-mixed 2019 và
+humid-stress 2022; ba VALIDATION windows: hot-solar, June-reference và
+humid-stress 2024. Mỗi đoạn có một ngày lead-in và ba ngày scored. Không dùng
+2025. Pilot vẫn chỉ dùng hai window mỗi split.
 
 ## Cell 10 - Paired Intervention Schedules
 
-Mỗi parameter/window có control grow-light OFF và schedule deterministic gồm
-episode early morning, daytime shoulder, evening/night và night. Daytime episode
-là probe system-identification ngắn, không phải khuyến nghị vận hành khi solar cao.
+Mỗi parameter/window có control grow-light OFF. Pilot có một schedule
+multistrata; final targeted set thêm một schedule bổ sung không trùng giờ để tăng
+support theo state/time-of-day. Daytime episode là probe system-identification
+ngắn, không phải khuyến nghị vận hành khi solar cao.
 
 ## Cell 11 - Bounded Pilot Execution
 
 Chạy 2 scenario x 4 windows x 2 schedules. Hai member của pair dùng cùng config,
 weather và canonical initial state; pump/fan giữ baseline controller. Grow-light
-assignment là policy axis duy nhất được chủ động đổi.
+assignment là policy axis duy nhất được chủ động đổi. Kết quả này chỉ thiết lập
+`PILOT_READINESS = PILOT_PASS`, chưa phải final targeted readiness.
 
 ## Cell 12 - Pilot Manifest
 
 Manifest lưu 16 run, 8 pair, 1.152 scored rows, hashes, restrictions và candidate
-future-action semantics.
+future-action semantics. Pilot có 80 grow-light ON rows nhưng final readiness là
+`MORE_TARGETED_DATA_REQUIRED` vì support còn hẹp ở hai scenario/bốn window.
 
-## Cell 13 - Per-Run Validation
+## Cell 13 - Final Targeted Dataset Execution
 
-Mỗi run phải có timestamp liên tục, finite state, binary legacy actions, bounded
-exposure/duty, conservation PASS, controlled physics PASS và không state explosion.
-Control còn phải tái lập đoạn canonical V2 trong tolerance.
+Sau khi pilot PASS, chạy bounded expansion nhỏ nhất có ý nghĩa: 6 development
+scenarios x 6 windows x 3 schedules, tổng 108 runs, 72 paired comparisons và
+7.776 scored rows. Đây không phải full 20-scenario audit hay 24x8-year generation.
 
-## Cell 14 - Paired Validation
+## Cell 14 - Per-Run And Paired Validation
 
-Initial state, weather hash và parameter hash phải giống nhau. Pump schedule phải
-giống; fan realized exposure có thể khác nội sinh vì grow-light làm đổi state.
-Điều này được report thay vì ngụy trang thành policy intervention thứ hai.
+Mỗi run phải có timestamp liên tục, finite state, bounded exposure/duty,
+conservation và physics PASS. Trong pair, initial state, weather hash và parameter
+hash phải giống nhau. Fan realized exposure có thể khác nội sinh vì grow-light
+làm đổi state; đây không phải policy intervention thứ hai.
 
 ## Cell 15 - Grow-Light Usage And Transitions
 
-Audit đo ON fraction cùng `00/01/10/11` counts riêng cho TRAIN và VALIDATION.
-Support mới không thay thế historical result của Notebook 05.
+Audit final set đo ON fraction cùng `00/01/10/11` counts riêng cho TRAIN và
+VALIDATION. Support mới không thay thế historical result của Notebook 05.
 
 ## Cell 16 - Clean +1h/+3h Response Support
 
 Transition event không vượt run/split boundary. Clean events yêu cầu các actuator
 còn lại ổn định theo Notebook 05 semantics và tồn tại ở cả horizon 1, 3 giờ.
 
-## Cell 17 - State-Conditioned Overlap
+## Cell 17 - Natural-Light-Conditioned Overlap
 
-Overlap chỉ mô tả empirical support trên light/hour strata. Nó không chứng minh
-causal positivity hay real-world identifiability.
+Overlap dùng natural-light context bằng cách loại phần 5.000-lux grow-light đương
+thời trước khi binning. Cách này tránh conditioning trực tiếp lên một hậu quả của
+action. Hour-of-day chỉ là audit stratum. Overlap không chứng minh causal
+positivity hay real-world identifiability.
 
 ## Cell 18 - Physical Response Sanity
 
@@ -109,13 +119,17 @@ Paired diagnostics kiểm tra grow-light ON tăng illuminance và report air, so
 humidity response đúng theo simulator hiện có. Không sửa physics để ép mọi target
 phải dịch chuyển.
 
-## Cell 19 - Targeted Readiness
+## Cell 19 - Pilot Versus Final Readiness
 
-Readiness mới thuộc riêng targeted V1 và có thể là `READY_FOR_ACTION_CONDITIONED_MODELING`,
-`PARTIAL`, `MORE_TARGETED_DATA_REQUIRED` hoặc `REVIEW_REQUIRED`. Historical
-Notebook 05 readiness vẫn giữ nguyên.
+Pilot đạt `PILOT_PASS` vì physics, pairing, schema và structural support hoạt động,
+nhưng tự nó vẫn là `MORE_TARGETED_DATA_REQUIRED`. Final targeted set chỉ đạt
+`READY_FOR_ACTION_CONDITIONED_MODELING` sau khi vượt gate khai báo trước về số
+scenario/window/pair, ON rows, transitions, clean events và natural-light overlap
+ở cả TRAIN/VALIDATION. Đây là gate cho milestone modeling kế tiếp, không phải
+deployment hay causal threshold. Historical Notebook 05 readiness vẫn giữ nguyên.
 
 ## Cell 20 - Final Protocol Summary
 
-Khóa lại canonical hashes và cờ embargo. Chỉ khi targeted readiness đạt READY thì
-milestone sau mới được cân nhắc action-conditioned LSTM; Notebook 06 không train.
+Khóa lại canonical hashes và cờ embargo, đồng thời xuất cả `PILOT_READINESS` và
+`FINAL_TARGETED_DATASET_READINESS`. Chỉ final readiness mới cho phép cân nhắc
+action-conditioned LSTM ở milestone sau; Notebook 06 không train.
