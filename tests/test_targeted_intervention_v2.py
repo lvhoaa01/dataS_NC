@@ -34,6 +34,8 @@ from targeted_intervention_generation_v2 import (
     parse_schedules,
     parse_windows,
     result_state_at,
+    select_stage_partitions,
+    select_stage_windows,
     snapshot_immutable_history,
     temporal_chain_validation,
 )
@@ -125,15 +127,73 @@ class ContractV2Tests(unittest.TestCase):
         self.assertIn("light_lux_end", END_OBSERVATION_COLUMNS)
         self.assertNotIn("light_lux_interval_mean", START_OBSERVATION_COLUMNS + END_OBSERVATION_COLUMNS)
 
-    def test_config_requires_48_hour_lead_in(self) -> None:
-        self.assertGreaterEqual(int(load_config()["lead_in_hours"]), 48)
-        self.assertLessEqual(int(load_config()["lead_in_hours"]), 72)
+    def test_config_uses_converged_21_day_lead_in(self) -> None:
+        self.assertEqual(int(load_config()["lead_in_hours"]), 21 * 24)
 
     def test_windows_obey_split_and_year_embargo(self) -> None:
         windows = parse_windows(load_config())
+        self.assertTrue(
+            all(window.score_start - window.simulation_start == timedelta(days=21) for window in windows)
+        )
         self.assertTrue(all(window.score_start.year <= 2024 for window in windows))
         self.assertTrue(all(window.score_start.year <= 2023 for window in windows if window.split == "TRAIN"))
         self.assertTrue(all(window.score_start.year == 2024 for window in windows if window.split == "VALIDATION"))
+
+    def test_pilot_predeclares_failing_and_passing_contexts(self) -> None:
+        config = load_config()
+        self.assertEqual(
+            config["pilot"]["scenario_ids_by_split"],
+            {
+                "TRAIN": ["pa1_full_012"],
+                "VALIDATION": ["pa1_v2_replacement_005"],
+            },
+        )
+        selected = select_stage_windows("pilot", config["pilot"], parse_windows(config))
+        self.assertEqual(
+            [window.window_id for window in selected["TRAIN"]],
+            ["train_humid_stress_2022", "train_dry_vpd_2019"],
+        )
+        self.assertEqual(
+            [window.window_id for window in selected["VALIDATION"]],
+            ["validation_hot_solar_2024", "validation_reference_june_2024"],
+        )
+
+    def test_full_scenario_membership_is_unchanged(self) -> None:
+        config = load_config()
+        audit = json.loads(
+            (ROOT / "artifacts" / "actuator_identifiability_audit" / "actuator_audit_manifest.json").read_text()
+        )
+        manifest = read_v2_manifest()
+        manifest_by_id = {row["parameter_set_id"]: row for row in manifest}
+        eligible = [
+            identifier
+            for identifier in audit["active_development_scenario_ids"]
+            if manifest_by_id[identifier]["seasonal_preflight_status"] == "SEASONAL_PREFLIGHT_PASS"
+        ]
+        selected = select_stage_partitions(
+            "full",
+            config["full"],
+            manifest,
+            eligible,
+            set(audit["held_out_scenario_ids_provenance_only"]),
+        )
+        self.assertEqual(
+            {split: set(identifiers) for split, identifiers in selected.items()},
+            {
+                "TRAIN": {
+                    "pa1_full_005",
+                    "pa1_full_012",
+                    "pa1_v2_replacement_004",
+                    "pa1_v2_replacement_006",
+                },
+                "VALIDATION": {
+                    "pa1_full_011",
+                    "pa1_full_017",
+                    "pa1_full_018",
+                    "pa1_v2_replacement_005",
+                },
+            },
+        )
 
     def test_schedule_duties_are_minute_aligned(self) -> None:
         self.assertTrue(all(schedule.duty_fraction * 3600 % 60 == 0 for schedule in parse_schedules(load_config()).values()))
@@ -196,7 +256,12 @@ class ContractV2Tests(unittest.TestCase):
     def test_release_manifest_ready(self) -> None:
         manifest = json.loads((RELEASE_ROOT / "DATASET_MANIFEST.json").read_text())
         self.assertEqual(manifest["dataset_status"], "READY_FOR_ACTION_CONDITIONED_MODELING")
+        self.assertEqual(manifest["DATA_TYPE"], "PHYSICS_INFORMED_SYNTHETIC")
+        self.assertEqual(manifest["WEATHER_FORCING"], "HISTORICAL_NHA_TRANG_2018_2025")
+        self.assertEqual(manifest["SENSOR_OBSERVATION_MODEL"], "NOT_APPLIED")
         self.assertEqual(manifest["candidate_model_interface"]["realized_exposure_future_feature_count"], 0)
+        self.assertTrue((RELEASE_ROOT / "README.md").is_file())
+        self.assertTrue((RELEASE_ROOT / "DATA_DICTIONARY.md").is_file())
 
     @unittest.skipUnless((RELEASE_ROOT / "all.parquet").is_file(), "release not generated yet")
     def test_release_parquet_schema(self) -> None:
