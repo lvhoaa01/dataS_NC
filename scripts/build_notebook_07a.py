@@ -20,7 +20,7 @@ SECTIONS = [
     ("Audit pump intervention semantics", "Verify explicit minute-aligned pump duty."),
     ("Define pilot thresholds", "Display thresholds frozen before bounded generation."),
     ("Select scenarios and windows", "Show development-only, disjoint TRAIN/VALIDATION selection."),
-    ("Generate persisted lead-in", "Confirm 72 lead-in rows are present per run."),
+    ("Generate persisted lead-in", "Confirm 504 lead-in rows are present per run under the Milestone 07B convergence rule."),
     ("Run control and intervention pairs", "Summarize pair identities and isolation checks."),
     ("Test current-action timing", "Check U_t cannot alter S_t-minus."),
     ("Test next-action timing", "Check U_t+1 cannot alter S_t+1-minus."),
@@ -30,11 +30,11 @@ SECTIONS = [
     ("Audit per-actuator support", "Display actuator support by split."),
     ("Audit transitions and clean events", "Display direction and +1h/+3h counts."),
     ("Audit overlap and confounding", "Display pre-action-context overlap."),
-    ("Audit physics validity", "Summarize unchanged physics guards and failures."),
+    ("Audit physics validity", "Confirm all 288 post-remediation run physics validations pass, including the unchanged RH guard."),
     ("Audit train-validation comparability", "Compare disjoint split support."),
-    ("Decide whether more targeted data is needed", "Apply the full readiness gate."),
-    ("Build release artifacts", "Explain why release Parquet is gated and was not published."),
-    ("Final summary", "Report pilot PASS and final MORE_TARGETED_DATA_REQUIRED."),
+    ("Decide whether more targeted data is needed", "Apply the full readiness gate and expose the TRAIN fan clean-3h support shortfall."),
+    ("Build release artifacts", "Confirm release Parquet remains unpublished because support is 85 clean fan +3h events versus 96 required."),
+    ("Final summary", "Report pilot PASS, resolved RH failures, one full attempt, and final MORE_TARGETED_DATA_REQUIRED."),
 ]
 
 

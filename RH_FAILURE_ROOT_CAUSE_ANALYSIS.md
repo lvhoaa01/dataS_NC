@@ -417,3 +417,36 @@ or full run is allowed. If it passes, exactly one full regeneration may use the
 identical rule. Release is permitted only if all scientific and artifact gates
 pass. Model training, sensor-noise work, LLM control, and MPC remain outside
 Milestone 07B.
+
+## 18. Post-remediation outcome
+
+This section records outcomes after the pre-implementation audit above; it does
+not alter the audit gate or its predeclared remediation rule.
+
+The bounded 24-run pilot passed every temporal, pair, support, overlap, physics,
+causality, and embargo gate. Its 24 scored RH-saturation fractions were all
+zero. The same committed configuration was then used for exactly one full
+regeneration.
+
+The full result contains 288 runs, 144 pairs, 158,976 total rows, and 13,824
+scored rows. All run physics validations, pair validations, temporal checks,
+and scored RH guards pass; all 288 RH-saturation fractions are zero, including
+the 14 previously failed run IDs.
+
+Release remains blocked because TRAIN fan support has 85 clean three-hour
+events against the predeclared minimum of 96. A matched
+intervention-minus-control calculation finds only 78 clean three-hour fan
+contrasts because the converged frozen baseline partly masks some scheduled fan
+overlays. This is a genuine targeted-support shortfall, not a reason to change
+the RH conclusion.
+
+```text
+FULL_REGENERATION_ATTEMPTS = 1
+FULL_STATUS = MORE_TARGETED_DATA_REQUIRED
+READY_RELEASE = NO
+EXACT_BLOCKER = TRAIN fan_state clean_3h 85 < 96
+```
+
+No threshold, scenario, window, action level, simulator equation, or persisted
+trajectory was changed after observing the full outcome, and no second full run
+was attempted.

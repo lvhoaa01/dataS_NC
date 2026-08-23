@@ -34,8 +34,10 @@ non-intervened actuator plans. The first changed `U_t` must not change `S_t^-`.
 
 ## Self-Contained Runs
 
-Each persisted run contains 72 lead-in hours (`is_scored=0`) and 48 scored
-hours (`is_scored=1`). Simulation initializes once and remains continuous.
+Each persisted run contains 504 lead-in hours (`is_scored=0`) and 48 scored
+hours (`is_scored=1`). Simulation initializes once and remains continuous. The
+uniform 21-day lead-in was selected as the shortest predeclared weekly candidate
+that converged to the existing 30-day preflight state under existing tolerances.
 
 ## Split and Embargo
 
@@ -45,18 +47,26 @@ are excluded.
 
 ## Readiness Interpretation
 
-The pilot passed. The bounded full candidate corpus passed schema, temporal,
-pair, support, overlap, conservation, causal, and root-zone guards, but 14 of
-288 runs exceeded the unchanged 5% RH-saturation guard in the 2022 humidity
-stress window. Therefore:
+At the historical 72-hour checkpoint, 14 of 288 runs exceeded the unchanged 5%
+RH-saturation guard. The Milestone 07B root-cause audit established insufficient
+initialization and selected the uniform convergence rule without changing the
+RH threshold, scenarios, windows, actions, or simulator equations.
+
+The post-remediation pilot passed all gates. The one full regeneration has
+288/288 passing run physics validations, 144/144 passing pairs, and zero scored
+RH-saturation fraction in every run. It is still blocked because TRAIN fan
+support provides 85 clean three-hour events against the predeclared minimum of
+96. Therefore:
 
 ```text
 PILOT_READINESS = PILOT_PASS
 FINAL_TARGETED_DATASET_READINESS = MORE_TARGETED_DATA_REQUIRED
 ```
 
-The persisted candidate outputs are scientific failure evidence, not a final
-training release. A non-zero action count is insufficient for readiness.
+The persisted candidate outputs are scientific support evidence, not a final
+training release. A non-zero action count and passing physics are insufficient
+when the predeclared clean-event support gate fails. No second full run was
+attempted.
 
 ## Calibration Caveats
 

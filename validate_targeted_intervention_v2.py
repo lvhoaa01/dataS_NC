@@ -50,8 +50,12 @@ def validate() -> dict[str, Any]:
     full = json.loads(full_path.read_text(encoding="utf-8"))
     if pilot.get("status") != "PILOT_PASS":
         failures.append("pilot status is not PILOT_PASS")
-    if full.get("status") != "READY_FOR_ACTION_CONDITIONED_MODELING":
-        failures.append("full status is not READY_FOR_ACTION_CONDITIONED_MODELING")
+    allowed_dataset_statuses = {
+        "READY_FOR_ACTION_CONDITIONED_MODELING",
+        "MORE_TARGETED_DATA_REQUIRED",
+    }
+    if full.get("status") not in allowed_dataset_statuses:
+        failures.append(f"unsupported full dataset status: {full.get('status')}")
 
     run_manifest = pd.read_csv(ARTIFACT_ROOT / "full" / "run_manifest.csv")
     pair_manifest = pd.read_csv(ARTIFACT_ROOT / "full" / "pair_manifest.csv")
@@ -60,8 +64,9 @@ def validate() -> dict[str, Any]:
         failures.append(f"expected {expected_runs} runs, found {len(run_manifest)}")
     if len(pair_manifest) != expected_pairs or not (pair_manifest["status"] == "PASS").all():
         failures.append("pair manifest is incomplete or contains failures")
-    if len(support) != 6 or not (support["status"] == "PASS").all():
-        failures.append("actuator/split support gate failed")
+    support_pass = len(support) == 6 and (support["status"] == "PASS").all()
+    if len(support) != 6:
+        failures.append("actuator/split support manifest is incomplete")
 
     frames: list[pd.DataFrame] = []
     hash_failures = 0
@@ -133,6 +138,27 @@ def validate() -> dict[str, Any]:
     history_matches = full["immutable_history_hashes"] == snapshot_immutable_history()
     if not history_matches:
         failures.append("canonical/V1 history changed after V2 generation")
+    failed_runs = int((run_manifest["status"] != "PASS").sum())
+    failed_pairs = int((pair_manifest["status"] != "PASS").sum())
+    readiness_blockers: list[str] = []
+    if failed_runs:
+        readiness_blockers.append(f"run_validation_fail={failed_runs}")
+    if failed_pairs:
+        readiness_blockers.append(f"pair_validation_fail={failed_pairs}")
+    if not support_pass:
+        for row in support.loc[support["status"] != "PASS"].to_dict(orient="records"):
+            readiness_blockers.append(
+                f"support:{row['split']}:{row['actuator']}:{row['failed_checks']}"
+            )
+    if full.get("contract_status") != "PASS":
+        readiness_blockers.append("contract")
+    if full.get("temporal_validation", {}).get("status") != "PASS":
+        readiness_blockers.append("temporal")
+    if full.get("status") == "READY_FOR_ACTION_CONDITIONED_MODELING" and readiness_blockers:
+        failures.append("ready status conflicts with scientific readiness blockers")
+    if full.get("status") == "MORE_TARGETED_DATA_REQUIRED" and not readiness_blockers:
+        failures.append("blocked status has no persisted scientific readiness blocker")
+
     required_release_names = {
         "train.parquet",
         "validation.parquet",
@@ -146,8 +172,13 @@ def validate() -> dict[str, Any]:
         name for name in required_release_names if not (RELEASE_ROOT / name).is_file()
     )
     release_exists = not missing_release
-    if missing_release:
+    present_release = sorted(
+        name for name in required_release_names if (RELEASE_ROOT / name).is_file()
+    )
+    if full.get("status") == "READY_FOR_ACTION_CONDITIONED_MODELING" and missing_release:
         failures.append(f"release is incomplete: {missing_release}")
+    if full.get("status") == "MORE_TARGETED_DATA_REQUIRED" and present_release:
+        failures.append(f"blocked corpus has release files: {present_release}")
     if release_exists:
         release_manifest = json.loads(
             (RELEASE_ROOT / "DATASET_MANIFEST.json").read_text(encoding="utf-8")
@@ -173,7 +204,6 @@ def validate() -> dict[str, Any]:
             if not release_file.is_file() or sha256_file(release_file) != expected_hash:
                 failures.append(f"release checksum mismatch: {name}")
 
-    failed_runs = int((run_manifest["status"] != "PASS").sum())
     result = {
         "validation_status": "PASS" if not failures else "FAIL",
         "dataset_status": full["status"],
@@ -186,6 +216,8 @@ def validate() -> dict[str, Any]:
         "run_validation_fail": failed_runs,
         "pairs": len(pair_manifest),
         "support_rows": len(support),
+        "support_status": "PASS" if support_pass else "FAIL",
+        "readiness_blockers": readiness_blockers,
         "schema_columns": len(frame.columns),
         "unique_run_timestamp": not frame.duplicated(["run_id", "timestamp_start"]).any(),
         "lead_in_hours": lead_in_hours,
