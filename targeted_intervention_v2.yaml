@@ -1,0 +1,159 @@
+schema_version: targeted_intervention_v2.0
+contract_version: action_conditioned_v2.0
+seed: 20260823
+interval_seconds: 3600
+internal_dt_seconds: 60
+lead_in_hours: 72
+scored_hours: 48
+observation_mode: physics_true_state
+sensor_noise_enabled: false
+held_out_csv_loaded: false
+year_2025_used: false
+model_training_executed: false
+final_tests_executed: false
+llm_used: false
+mpc_implemented: false
+
+reference_plan:
+  source: FROZEN_VALIDATED_CONTROLLER_TRAJECTORY
+  intervention_combination: elementwise_max
+  note: fallback daily plan is used only outside the persisted reference horizon
+  pump:
+    daily_pulses:
+      - hour: 6
+        duty_fraction: 0.016666666666666666
+      - hour: 18
+        duty_fraction: 0.016666666666666666
+  fan:
+    daily_blocks:
+      - start_hour: 10
+        end_hour: 16
+        duty_fraction: 1.0
+  grow_light:
+    duty_fraction: 0.0
+
+windows:
+  - window_id: train_dry_vpd_2019
+    split: TRAIN
+    simulation_start: "2019-06-14 00:00:00"
+    score_start: "2019-06-17 00:00:00"
+  - window_id: train_transition_mixed_2019
+    split: TRAIN
+    simulation_start: "2019-08-24 00:00:00"
+    score_start: "2019-08-27 00:00:00"
+  - window_id: train_humid_stress_2022
+    split: TRAIN
+    simulation_start: "2022-11-07 00:00:00"
+    score_start: "2022-11-10 00:00:00"
+  - window_id: validation_hot_solar_2024
+    split: VALIDATION
+    simulation_start: "2024-04-01 00:00:00"
+    score_start: "2024-04-04 00:00:00"
+  - window_id: validation_reference_june_2024
+    split: VALIDATION
+    simulation_start: "2024-05-29 00:00:00"
+    score_start: "2024-06-01 00:00:00"
+  - window_id: validation_humid_stress_2024
+    split: VALIDATION
+    simulation_start: "2024-10-07 00:00:00"
+    score_start: "2024-10-10 00:00:00"
+
+schedules:
+  pump_low:
+    actuator: pump_state
+    duty_fraction: 0.016666666666666666
+    episodes:
+      - {day_offset: 0, start_hour: 4, duration_hours: 3}
+      - {day_offset: 0, start_hour: 9, duration_hours: 3}
+      - {day_offset: 0, start_hour: 19, duration_hours: 3}
+      - {day_offset: 1, start_hour: 1, duration_hours: 3}
+  pump_high:
+    actuator: pump_state
+    duty_fraction: 0.03333333333333333
+    episodes:
+      - {day_offset: 0, start_hour: 0, duration_hours: 3}
+      - {day_offset: 1, start_hour: 5, duration_hours: 3}
+      - {day_offset: 1, start_hour: 13, duration_hours: 3}
+      - {day_offset: 1, start_hour: 18, duration_hours: 3}
+  fan_low:
+    actuator: fan_state
+    duty_fraction: 0.5
+    episodes:
+      - {day_offset: 0, start_hour: 4, duration_hours: 3}
+      - {day_offset: 0, start_hour: 9, duration_hours: 3}
+      - {day_offset: 0, start_hour: 19, duration_hours: 3}
+      - {day_offset: 1, start_hour: 1, duration_hours: 3}
+  fan_high:
+    actuator: fan_state
+    duty_fraction: 1.0
+    episodes:
+      - {day_offset: 0, start_hour: 0, duration_hours: 3}
+      - {day_offset: 1, start_hour: 5, duration_hours: 3}
+      - {day_offset: 1, start_hour: 13, duration_hours: 3}
+      - {day_offset: 1, start_hour: 18, duration_hours: 3}
+  grow_light_low:
+    actuator: grow_light_state
+    duty_fraction: 0.5
+    episodes:
+      - {day_offset: 0, start_hour: 4, duration_hours: 3}
+      - {day_offset: 0, start_hour: 9, duration_hours: 3}
+      - {day_offset: 0, start_hour: 19, duration_hours: 3}
+      - {day_offset: 1, start_hour: 1, duration_hours: 3}
+  grow_light_high:
+    actuator: grow_light_state
+    duty_fraction: 1.0
+    episodes:
+      - {day_offset: 0, start_hour: 0, duration_hours: 3}
+      - {day_offset: 1, start_hour: 5, duration_hours: 3}
+      - {day_offset: 1, start_hour: 13, duration_hours: 3}
+      - {day_offset: 1, start_hour: 18, duration_hours: 3}
+
+pilot:
+  scenarios_total: 2
+  scenarios_per_split: 1
+  windows_per_split: 2
+  schedule_ids: [pump_low, fan_low, grow_light_low]
+  thresholds:
+    minimum_lead_in_hours: 72
+    minimum_scenarios_per_actuator_split: 1
+    minimum_windows_per_actuator_split: 2
+    minimum_pairs_per_actuator_split: 2
+    minimum_positive_plan_rows_per_actuator_split: 24
+    minimum_direction_transition_count_per_actuator_split: 8
+    minimum_clean_event_count_per_horizon_split: 8
+    minimum_time_strata_per_actuator_split: 4
+    minimum_sample_weighted_overlap: 0.20
+
+full:
+  scenarios_total: 8
+  scenarios_per_split: 4
+  windows_per_split: 3
+  schedule_ids:
+    - pump_low
+    - pump_high
+    - fan_low
+    - fan_high
+    - grow_light_low
+    - grow_light_high
+  thresholds:
+    minimum_lead_in_hours: 72
+    minimum_scenarios_per_actuator_split: 4
+    minimum_windows_per_actuator_split: 3
+    minimum_pairs_per_actuator_split: 24
+    minimum_positive_plan_rows_per_actuator_split: 288
+    minimum_direction_transition_count_per_actuator_split: 96
+    minimum_clean_event_count_per_horizon_split: 96
+    minimum_time_strata_per_actuator_split: 4
+    minimum_sample_weighted_overlap: 0.20
+
+physics_guards:
+  maximum_rh_saturation_fraction: 0.05
+  maximum_soil_temperature_c: 40.0
+
+calibration_status:
+  assigned_duty_levels: SIMULATOR_INTERVENTION_PRIOR
+  pump_effective_delivery: TO_CALIBRATE
+  fan_effective_flow: TO_CALIBRATE
+  grow_light_heat_response: TO_MEASURE
+  grow_light_lux_response: TO_MEASURE
+  soil_sensor_percent_adapter: TO_CALIBRATE
