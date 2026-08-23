@@ -1,0 +1,21 @@
+{
+  "discarded_warmup_hours": 432,
+  "mode": "FULL",
+  "pair_membership_unchanged": true,
+  "pairs": 144,
+  "persisted_lead_in_hours": 72,
+  "physics_warmup_hours": 504,
+  "readiness_blockers": [
+    "SUPPORT:TRAIN:fan_state:clean_3h",
+    "HISTORICAL_SEASONAL_PREFLIGHT_SELECTION_BIAS_UNRESOLVED"
+  ],
+  "rows": 34560,
+  "run_membership_unchanged": true,
+  "runs": 288,
+  "scored_rows": 13824,
+  "scored_rows_unchanged": true,
+  "simulation_rerun": false,
+  "state_continuity_checks_pass": true,
+  "status": "REVIEW_REQUIRED",
+  "support_status": "FAIL"
+}

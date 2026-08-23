@@ -3,8 +3,13 @@
   "full_regeneration_attempts": 1,
   "selected_remediation": {
     "type": "INITIALIZATION_REMEDIATION",
-    "lead_in_hours": 504,
-    "rule": "UNIFORM_21_DAY_STATE_CONVERGENCE_REMEDIATION",
+    "physics_warmup_hours": 504,
+    "discarded_warmup_hours": 432,
+    "persisted_lead_in_hours": 72,
+    "maximum_model_lookback_hours": 24,
+    "simulator_state_reset_at_persistence_boundary": false,
+    "warmup_only_rows_in_ml_accounting": 0,
+    "rule": "UNIFORM_21_DAY_PHYSICS_WARMUP_72_HOUR_PERSISTENCE",
     "rh_guard_changed": false,
     "scenario_membership_changed": false,
     "scored_windows_changed": false,
@@ -15,17 +20,17 @@
     "status": "PILOT_PASS",
     "runs": 24,
     "pairs": 12,
-    "rows": 13248,
+    "rows": 2880,
     "scored_rows": 1152,
     "run_validation_pass": 24,
     "pair_validation_pass": 12,
     "maximum_scored_rh_saturation_fraction": 0.0
   },
   "full": {
-    "status": "MORE_TARGETED_DATA_REQUIRED",
+    "status": "REVIEW_REQUIRED",
     "runs": 288,
     "pairs": 144,
-    "rows": 158976,
+    "rows": 34560,
     "scored_rows": 13824,
     "run_validation_pass": 288,
     "run_validation_fail": 0,
@@ -38,15 +43,31 @@
       "0.0": 288
     }
   },
-  "remaining_blocker": {
-    "split": "TRAIN",
-    "actuator": "fan_state",
-    "check": "clean_3h",
-    "observed": 85,
-    "minimum": 96,
-    "matched_intervention_minus_control_clean_3h": 78,
-    "interpretation": "The converged frozen baseline partly masks scheduled fan overlays, leaving insufficient predeclared clean three-hour action support."
+  "persistence_reframe": {
+    "simulation_rerun": false,
+    "state_continuity_checks_pass": true,
+    "scored_rows_unchanged": true,
+    "run_membership_unchanged": true,
+    "pair_membership_unchanged": true
   },
+  "remaining_blockers": [
+    {
+      "type": "TARGETED_SUPPORT",
+      "split": "TRAIN",
+      "actuator": "fan_state",
+      "check": "clean_3h",
+      "observed": 85,
+      "minimum": 96,
+      "matched_intervention_minus_control_clean_3h": 78,
+      "interpretation": "The converged frozen baseline partly masks scheduled fan overlays, leaving insufficient predeclared clean three-hour action support."
+    },
+    {
+      "type": "SELECTION_BIAS_REVIEW",
+      "HISTORICAL_SEASONAL_PREFLIGHT_SELECTION_BIAS_RISK": "HIGH",
+      "SEASONAL_PREFLIGHT_INDEPENDENT_DOMAIN_QUALIFICATION_ESTABLISHED": false,
+      "interpretation": "Historical seasonal-preflight qualification used the downstream RH screen; physics PASS cannot imply READY until independent domain qualification is established."
+    }
+  ],
   "release": {
     "ready": false,
     "published": false

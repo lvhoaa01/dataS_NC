@@ -1,8 +1,12 @@
 {
+  "HISTORICAL_SEASONAL_PREFLIGHT_SELECTION_BIAS_RISK": "HIGH",
+  "SEASONAL_PREFLIGHT_INDEPENDENT_DOMAIN_QUALIFICATION_ESTABLISHED": false,
+  "SELECTION_BIAS_REVIEW_REQUIRED": true,
   "canonical_v2_unchanged": true,
-  "configuration_sha256": "b608e7e4bef8e133e4442709e7b6c205b26194116d2a9431ab0e1adf614f18e2",
+  "configuration_sha256": "ecdbebbbb7ef1bd04679210415fbc789afd17b918a2a00ce8a7fb0ec55a9c803",
   "contract_errors": [],
   "contract_status": "PASS",
+  "discarded_warmup_hours": 432,
   "final_tests_executed": false,
   "held_out_csv_loaded": false,
   "immutable_history_hashes": {
@@ -291,10 +295,10 @@
     "targeted_intervention_v1.yaml": "56da22b71e0ad23c447a718e6f232902b81b2e4d31219c8f7dba4b338dfc6ce7",
     "targeted_intervention_v1_final.yaml": "0ef23ff6ae843913422e0dcbe65e66b411e2a019ba3c256c0bbfa9fbe9457d99"
   },
-  "initialization_rule": "UNIFORM_21_DAY_STATE_CONVERGENCE_REMEDIATION",
-  "lead_in_hours": 504,
+  "initialization_rule": "UNIFORM_21_DAY_PHYSICS_WARMUP_72_HOUR_PERSISTENCE",
   "llm_used": false,
   "m07_v1_unchanged": true,
+  "maximum_model_lookback_hours": 24,
   "milestone": "TARGETED_INTERVENTION_DATASET_V2",
   "mode": "PILOT",
   "model_training_executed": false,
@@ -338,16 +342,23 @@
   },
   "pair_validation_pass": true,
   "pairs": 12,
+  "persisted_lead_in_hours": 72,
+  "physics_warmup_hours": 504,
+  "readiness_blockers": [
+    "HISTORICAL_SEASONAL_PREFLIGHT_SELECTION_BIAS_UNRESOLVED"
+  ],
   "reference_plan_source": "FROZEN_VALIDATED_CONTROLLER_TRAJECTORY",
-  "rows": 13248,
+  "rows": 2880,
   "run_validation_pass": true,
   "runs": 24,
-  "runtime_seconds": 158.69464570000127,
-  "scenario_eligibility_filter": "DEVELOPMENT_AND_SEASONAL_PREFLIGHT_PASS",
+  "runtime_seconds": 133.71473069999774,
+  "scenario_eligibility_filter": "DEVELOPMENT_AND_SEASONAL_PREFLIGHT_PASS_HISTORICAL_UNDER_REVIEW",
   "scenarios": 2,
+  "scientific_gates_pass": true,
   "scored_hours": 48,
   "scored_rows": 1152,
   "simulator_sha256": "cf3620664bd381a18e5a1993d9acb9f3aac4817d6958b17e673abe6692fabe33",
+  "simulator_state_reset_at_persistence_boundary": false,
   "split_scenarios": {
     "TRAIN": [
       "pa1_full_012"
@@ -503,6 +514,7 @@
     "future_realized_exposure_feature_count": 0,
     "status": "PASS"
   },
+  "warmup_only_rows_in_ml_accounting": 0,
   "windows": 4,
   "year_2025_used": false
 }

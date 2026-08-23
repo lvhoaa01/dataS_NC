@@ -7627,7 +7627,7 @@
   },
   "selected_remediation": {
     "option": "OPTION_D_INITIALIZATION_REMEDIATION",
-    "rule": "Use a uniform 21-day (504-hour) persisted self-contained lead-in for every pilot and full context.",
+    "rule": "Use a uniform 21-day (504-hour) continuous physics warm-up for every pilot and full context; without resetting state, persist only the final 72 historical hours followed by 48 scored hours.",
     "selection_basis": "Shortest predeclared weekly candidate within all existing state tolerances of the predeclared 30-day seasonal reference in all three failed contexts.",
     "unchanged": [
       "RH threshold",
@@ -7639,11 +7639,16 @@
     ],
     "why_not_cherry_picking": "The same initialization rule applies to every context and was selected from state convergence, not from a rerun RH outcome. No failed run or scenario is deleted or replaced.",
     "predicted_consequences": {
-      "lead_in_rows_per_run": 504,
+      "discarded_warmup_hours_per_run": 432,
+      "ml_storage": "remain 120 rows per run",
+      "persisted_lead_in_rows_per_run": 72,
+      "physics_warmup_hours_per_run": 504,
       "scored_rows_per_run": 48,
-      "predicted_full_rows": 158976,
+      "predicted_full_rows": 34560,
       "predicted_full_scored_rows": 13824,
-      "runtime_and_storage": "increase materially",
+      "runtime": "increase materially",
+      "simulator_state_reset_at_persistence_boundary": false,
+      "warmup_only_rows_in_ml_accounting": 0,
       "rh_outcome": "not assumed; must be tested once by bounded pilot"
     }
   }
