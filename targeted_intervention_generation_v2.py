@@ -67,6 +67,7 @@ ARTIFACT_ROOT = ROOT / "artifacts" / "targeted_intervention_v2"
 RELEASE_ROOT = ROOT / "dataset_release" / "targeted_intervention_v2"
 
 ACTUATORS = ("pump_state", "fan_state", "grow_light_state")
+M07B_LEAD_IN_HOURS = 21 * 24
 ACTUATOR_PREFIX = {
     "pump_state": "pump",
     "fan_state": "fan",
@@ -238,8 +239,18 @@ def load_config(path: Path = CONFIG_PATH) -> dict[str, Any]:
         raise TargetedInterventionError("V2 configuration must be a mapping")
     if payload.get("contract_version") != CONTRACT_VERSION:
         raise TargetedInterventionError("V2 contract/config version mismatch")
-    if int(payload["lead_in_hours"]) < 48:
-        raise TargetedInterventionError("V2 requires at least 48 persisted lead-in hours")
+    if int(payload["lead_in_hours"]) != M07B_LEAD_IN_HOURS:
+        raise TargetedInterventionError(
+            "Milestone 07B requires the uniform 504-hour convergence lead-in"
+        )
+    for stage_name in ("pilot", "full"):
+        configured_minimum = int(
+            payload[stage_name]["thresholds"]["minimum_lead_in_hours"]
+        )
+        if configured_minimum != M07B_LEAD_IN_HOURS:
+            raise TargetedInterventionError(
+                f"{stage_name} lead-in threshold does not match the remediation rule"
+            )
     if int(payload["internal_dt_seconds"]) != 60:
         raise TargetedInterventionError("Canonical integration timestep must remain 60 seconds")
     if payload.get("held_out_csv_loaded") or payload.get("year_2025_used"):
@@ -672,6 +683,13 @@ def write_frame_atomic(path: Path, frame: pd.DataFrame, *, parquet: bool = False
     temporary.replace(path)
 
 
+def write_text_atomic(path: Path, text: str, *, encoding: str = "utf-8") -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(text, encoding=encoding)
+    temporary.replace(path)
+
+
 def write_physics_atomic(path: Path, rows: Sequence[Mapping[str, Any]]) -> None:
     write_frame_atomic(path, pd.DataFrame(rows), parquet=False)
 
@@ -684,6 +702,146 @@ def _scenario_partition(selected: Sequence[str], per_split: int) -> dict[str, li
     if len(selected) != per_split * 2:
         raise TargetedInterventionError("Scenario partition does not match split allocation")
     return {"TRAIN": list(selected[:per_split]), "VALIDATION": list(selected[per_split:])}
+
+
+def select_stage_partitions(
+    mode: str,
+    stage: Mapping[str, Any],
+    manifest_rows: Sequence[Mapping[str, str]],
+    eligible_development_ids: Sequence[str],
+    heldout_ids: set[str],
+) -> dict[str, list[str]]:
+    explicit = stage.get("scenario_ids_by_split") if mode == "pilot" else None
+    if explicit is None:
+        selected = select_development_scenarios(
+            manifest_rows,
+            eligible_development_ids,
+            int(stage["scenarios_total"]),
+        )
+        partitions = _scenario_partition(selected, int(stage["scenarios_per_split"]))
+    else:
+        if set(explicit) != {"TRAIN", "VALIDATION"}:
+            raise TargetedInterventionError("Explicit pilot scenarios require TRAIN and VALIDATION")
+        partitions = {
+            split: [str(identifier) for identifier in explicit[split]]
+            for split in ("TRAIN", "VALIDATION")
+        }
+        expected_per_split = int(stage["scenarios_per_split"])
+        if any(len(partitions[split]) != expected_per_split for split in partitions):
+            raise TargetedInterventionError("Explicit pilot scenario split allocation mismatch")
+        flattened = partitions["TRAIN"] + partitions["VALIDATION"]
+        if len(flattened) != int(stage["scenarios_total"]) or len(set(flattened)) != len(flattened):
+            raise TargetedInterventionError("Explicit pilot scenarios are incomplete or duplicated")
+        ineligible = sorted(set(flattened) - set(eligible_development_ids))
+        if ineligible:
+            raise TargetedInterventionError(f"Explicit pilot scenarios are ineligible: {ineligible}")
+    if (set(partitions["TRAIN"]) | set(partitions["VALIDATION"])) & heldout_ids:
+        raise TargetedInterventionError("Held-out scenario selected")
+    return partitions
+
+
+def select_stage_windows(
+    mode: str,
+    stage: Mapping[str, Any],
+    windows: Sequence[WindowSpec],
+) -> dict[str, list[WindowSpec]]:
+    explicit = stage.get("window_ids_by_split") if mode == "pilot" else None
+    if explicit is None:
+        return {
+            split: [window for window in windows if window.split == split][
+                : int(stage["windows_per_split"])
+            ]
+            for split in ("TRAIN", "VALIDATION")
+        }
+    if set(explicit) != {"TRAIN", "VALIDATION"}:
+        raise TargetedInterventionError("Explicit pilot windows require TRAIN and VALIDATION")
+    by_id = {window.window_id: window for window in windows}
+    selected: dict[str, list[WindowSpec]] = {}
+    for split in ("TRAIN", "VALIDATION"):
+        identifiers = [str(identifier) for identifier in explicit[split]]
+        if len(identifiers) != int(stage["windows_per_split"]) or len(set(identifiers)) != len(identifiers):
+            raise TargetedInterventionError("Explicit pilot window split allocation mismatch")
+        missing = sorted(set(identifiers) - set(by_id))
+        if missing:
+            raise TargetedInterventionError(f"Explicit pilot windows are missing: {missing}")
+        selected[split] = [by_id[identifier] for identifier in identifiers]
+        if any(window.split != split for window in selected[split]):
+            raise TargetedInterventionError("Explicit pilot window assigned to the wrong split")
+    return selected
+
+
+def release_readme(summary: Mapping[str, Any]) -> str:
+    return f"""# Targeted Intervention Dataset V2
+
+This is a physics-informed synthetic, action-conditioned greenhouse transition
+dataset generated with historical Nha Trang weather forcing. Greenhouse state
+trajectories are simulator true state; they are not eight years of measured
+greenhouse sensor observations.
+
+- `DATA_TYPE`: `PHYSICS_INFORMED_SYNTHETIC`
+- `WEATHER_FORCING`: `HISTORICAL_NHA_TRANG_2018_2025`
+- `SENSOR_OBSERVATION_MODEL`: `NOT_APPLIED`
+- `OBSERVATION_MODE`: `physics_true_state`
+- `DATASET_STATUS`: `{summary['status']}`
+- Lead-in per run: {summary['lead_in_hours']} hours
+- Scored interval per run: {summary['scored_hours']} hours
+- Runs / pairs: {summary['runs']} / {summary['pairs']}
+- Total / scored rows: {summary['rows']} / {summary['scored_rows']}
+- Year 2025 used: NO
+- Held-out scenarios used: NO
+
+`train.parquet`, `validation.parquet`, and `all.parquet` are the authoritative
+tables. CSV copies are provided for inspection. The assigned future plan columns
+are the admissible future actions; realized exposure is retained for audit and
+must not be treated as a known future model input.
+
+Milestone 07B applies a uniform 504-hour initialization selected by state
+convergence to the pre-existing 30-day preflight reference. The 48-hour scored
+windows, scenario membership, action schedules, simulator equations, and 5% RH
+saturation guard are unchanged.
+"""
+
+
+def release_data_dictionary(frame: pd.DataFrame) -> str:
+    roles: dict[str, str] = {}
+    for column in REQUIRED_COLUMNS:
+        if column in START_OBSERVATION_COLUMNS:
+            role = "start-of-interval observable state"
+        elif column in END_OBSERVATION_COLUMNS:
+            role = "end-of-interval target state"
+        elif column in ASSIGNED_PLAN_COLUMNS:
+            role = "future-known assigned action"
+        elif column.endswith("_on_seconds") or column.endswith("_duty_fraction"):
+            role = "realized exposure (audit only)"
+        elif column.startswith("weather_"):
+            role = "realized weather (audit only)"
+        elif column in {"timestamp_start", "timestamp_end", "is_scored"}:
+            role = "temporal contract"
+        else:
+            role = "identity, provenance, or audit metadata"
+        roles[column] = role
+    rows = [
+        "# Targeted Intervention Dataset V2 — Data Dictionary",
+        "",
+        "All tables use the exact Action-Conditioned Data Contract V2 column order.",
+        "",
+        "| Column | Persisted dtype | Role |",
+        "|---|---|---|",
+    ]
+    rows.extend(
+        f"| `{column}` | `{frame[column].dtype}` | {roles[column]} |"
+        for column in REQUIRED_COLUMNS
+    )
+    rows.extend(
+        [
+            "",
+            "Only assigned-plan columns are admissible future actuator inputs. Realized",
+            "exposure, physics diagnostics, and realized weather are audit fields, not",
+            "future-known covariates.",
+            "",
+        ]
+    )
+    return "\n".join(rows)
 
 
 def generate(mode: str, *, write_release: bool = True) -> dict[str, Any]:
@@ -705,13 +863,11 @@ def generate(mode: str, *, write_release: bool = True) -> dict[str, Any]:
         if manifest_by_id[identifier]["seasonal_preflight_status"]
         == "SEASONAL_PREFLIGHT_PASS"
     ]
-    selected = select_development_scenarios(
-        manifest_rows, eligible_development_ids, int(stage["scenarios_total"])
+    partitions = select_stage_partitions(
+        mode, stage, manifest_rows, eligible_development_ids, heldout_ids
     )
-    if set(selected) & heldout_ids:
-        raise TargetedInterventionError("Held-out scenario selected")
-    partitions = _scenario_partition(selected, int(stage["scenarios_per_split"]))
     windows = parse_windows(config)
+    windows_by_split = select_stage_windows(mode, stage, windows)
     schedules = parse_schedules(config)
     schedule_ids = list(stage["schedule_ids"])
     schedules_by_actuator = {
@@ -739,7 +895,7 @@ def generate(mode: str, *, write_release: bool = True) -> dict[str, Any]:
 
     sim_hash = simulator_hash()
     weather_cache: dict[str, tuple[list[WeatherForcing], dict[str, Any], str]] = {}
-    for window in windows:
+    for window in windows_by_split["TRAIN"] + windows_by_split["VALIDATION"]:
         total_hours = int(config["lead_in_hours"]) + int(config["scored_hours"])
         weather, quality = load_and_validate_weather_window(
             WEATHER_PATH, window.simulation_start, total_hours // 24
@@ -752,9 +908,7 @@ def generate(mode: str, *, write_release: bool = True) -> dict[str, Any]:
     run_counter = 0
     pair_counter = 0
     for split in ("TRAIN", "VALIDATION"):
-        split_windows = [window for window in windows if window.split == split][
-            : int(stage["windows_per_split"])
-        ]
+        split_windows = windows_by_split[split]
         for scenario_id in partitions[split]:
             parameter_config, config_hash = load_verified_parameters(manifest_by_id[scenario_id])
             base_parameters = parameter_config.to_model_parameters()
@@ -977,6 +1131,8 @@ def generate(mode: str, *, write_release: bool = True) -> dict[str, Any]:
         "milestone": "TARGETED_INTERVENTION_DATASET_V2",
         "mode": mode.upper(),
         "status": readiness,
+        "lead_in_hours": int(config["lead_in_hours"]),
+        "scored_hours": int(config["scored_hours"]),
         "rows": len(frame),
         "scored_rows": int(frame["is_scored"].sum()),
         "runs": len(run_records),
@@ -985,6 +1141,12 @@ def generate(mode: str, *, write_release: bool = True) -> dict[str, Any]:
         "windows": frame["window_id"].nunique(),
         "split_scenarios": split_scenarios,
         "scenario_eligibility_filter": "DEVELOPMENT_AND_SEASONAL_PREFLIGHT_PASS",
+        "stage_selection_rule": (
+            "EXPLICIT_ROOT_CAUSE_PILOT_CONTEXTS"
+            if mode == "pilot"
+            else "DETERMINISTIC_MAXIMIN_UNCHANGED"
+        ),
+        "initialization_rule": "UNIFORM_21_DAY_STATE_CONVERGENCE_REMEDIATION",
         "split_scenarios_disjoint": split_disjoint,
         "contract_status": "PASS" if contract.passed else "FAIL",
         "contract_errors": list(contract.errors),
@@ -1030,10 +1192,18 @@ def generate(mode: str, *, write_release: bool = True) -> dict[str, Any]:
             write_frame_atomic(parquet_path, release_frame, parquet=True)
             write_frame_atomic(csv_path, release_frame)
             release_paths.extend((parquet_path, csv_path))
+        readme_path = RELEASE_ROOT / "README.md"
+        dictionary_path = RELEASE_ROOT / "DATA_DICTIONARY.md"
+        write_text_atomic(readme_path, release_readme(summary))
+        write_text_atomic(dictionary_path, release_data_dictionary(frame))
+        release_paths.extend((readme_path, dictionary_path))
         hashes = dataset_hashes(release_paths)
         manifest = {
             **summary,
             "dataset_status": readiness,
+            "DATA_TYPE": "PHYSICS_INFORMED_SYNTHETIC",
+            "WEATHER_FORCING": "HISTORICAL_NHA_TRANG_2018_2025",
+            "SENSOR_OBSERVATION_MODEL": "NOT_APPLIED",
             "contract_version": CONTRACT_VERSION,
             "schema_columns": list(REQUIRED_COLUMNS),
             "schema_dtypes": {column: str(frame[column].dtype) for column in REQUIRED_COLUMNS},

@@ -94,11 +94,13 @@ the declared intervention.
 
 ## Self-Contained Episodes
 
-Every released run contains 72 lead-in rows followed by 48 scored rows. Lead-in
+Every released run contains 504 lead-in rows followed by 48 scored rows. Lead-in
 rows are persisted with `is_scored = 0`; scored rows use `is_scored = 1`.
 Simulation initializes once at the beginning of lead-in and remains continuous
 through the scored window. No hidden state is inherited from canonical CSV
-files.
+files. The uniform 21-day initialization is the shortest predeclared weekly
+candidate that converged to the existing 30-day preflight reference under the
+existing state tolerances; it applies to every pilot and full context.
 
 ## Split and Embargo Policy
 
@@ -142,7 +144,7 @@ root-zone VWC to ES-SM-TH-01 moisture percent remain `TO_CALIBRATE` or
 
 The release may be marked `READY_FOR_ACTION_CONDITIONED_MODELING` only if schema,
 dtypes, uniqueness, complete boundary observations, temporal causality, assigned
-plan availability, pair isolation, 48-hour persisted lead-in, split/embargo,
+plan availability, pair isolation, 504-hour persisted lead-in, split/embargo,
 all-actuator intervention support in both splits, physics validation, hashes,
 and artifact checks all pass. Otherwise the status must be `PARTIAL`,
 `MORE_TARGETED_DATA_REQUIRED`, or `REVIEW_REQUIRED` with explicit blockers.

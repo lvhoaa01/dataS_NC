@@ -22,6 +22,7 @@ from targeted_intervention_generation_v2 import (
     ARTIFACT_ROOT,
     RELEASE_ROOT,
     ROOT,
+    load_config,
     snapshot_immutable_history,
 )
 
@@ -33,21 +34,31 @@ REPORT = ROOT / "TARGETED_INTERVENTION_V2_REPORT.md"
 
 def validate() -> dict[str, Any]:
     failures: list[str] = []
+    config = load_config()
+    lead_in_hours = int(config["lead_in_hours"])
+    scored_hours = int(config["scored_hours"])
+    full_stage = config["full"]
+    expected_pairs = (
+        int(full_stage["scenarios_total"])
+        * int(full_stage["windows_per_split"])
+        * len(full_stage["schedule_ids"])
+    )
+    expected_runs = expected_pairs * 2
     pilot_path = ARTIFACT_ROOT / "pilot" / "summary.json"
     full_path = ARTIFACT_ROOT / "full" / "summary.json"
     pilot = json.loads(pilot_path.read_text(encoding="utf-8"))
     full = json.loads(full_path.read_text(encoding="utf-8"))
     if pilot.get("status") != "PILOT_PASS":
         failures.append("pilot status is not PILOT_PASS")
-    if full.get("status") != "MORE_TARGETED_DATA_REQUIRED":
-        failures.append("full status does not preserve the blocked readiness result")
+    if full.get("status") != "READY_FOR_ACTION_CONDITIONED_MODELING":
+        failures.append("full status is not READY_FOR_ACTION_CONDITIONED_MODELING")
 
     run_manifest = pd.read_csv(ARTIFACT_ROOT / "full" / "run_manifest.csv")
     pair_manifest = pd.read_csv(ARTIFACT_ROOT / "full" / "pair_manifest.csv")
     support = pd.read_csv(ARTIFACT_ROOT / "full" / "actuator_support_metrics.csv")
-    if len(run_manifest) != 288:
-        failures.append(f"expected 288 runs, found {len(run_manifest)}")
-    if len(pair_manifest) != 144 or not (pair_manifest["status"] == "PASS").all():
+    if len(run_manifest) != expected_runs:
+        failures.append(f"expected {expected_runs} runs, found {len(run_manifest)}")
+    if len(pair_manifest) != expected_pairs or not (pair_manifest["status"] == "PASS").all():
         failures.append("pair manifest is incomplete or contains failures")
     if len(support) != 6 or not (support["status"] == "PASS").all():
         failures.append("actuator/split support gate failed")
@@ -70,11 +81,18 @@ def validate() -> dict[str, Any]:
         failures.extend(contract.errors)
     if tuple(frame.columns) != REQUIRED_COLUMNS:
         failures.append("persisted transition schema/order mismatch")
-    if len(frame) != 34560 or int(frame["is_scored"].sum()) != 13824:
+    expected_rows = expected_runs * (lead_in_hours + scored_hours)
+    expected_scored_rows = expected_runs * scored_hours
+    if len(frame) != expected_rows or int(frame["is_scored"].sum()) != expected_scored_rows:
         failures.append("persisted total/scored row count mismatch")
     run_sizes = frame.groupby("run_id")["is_scored"].agg(["size", "sum"])
-    if not ((run_sizes["size"] == 120) & (run_sizes["sum"] == 48)).all():
-        failures.append("self-contained 72h lead-in + 48h scored invariant failed")
+    if not (
+        (run_sizes["size"] == lead_in_hours + scored_hours)
+        & (run_sizes["sum"] == scored_hours)
+    ).all():
+        failures.append(
+            f"self-contained {lead_in_hours}h lead-in + {scored_hours}h scored invariant failed"
+        )
     if frame["timestamp_start"].astype(str).str.startswith("2025").any():
         failures.append("year 2025 appears in V2")
     train = set(frame.loc[frame["split"] == "TRAIN", "scenario_id"])
@@ -115,9 +133,45 @@ def validate() -> dict[str, Any]:
     history_matches = full["immutable_history_hashes"] == snapshot_immutable_history()
     if not history_matches:
         failures.append("canonical/V1 history changed after V2 generation")
-    release_exists = (RELEASE_ROOT / "all.parquet").is_file()
+    required_release_names = {
+        "train.parquet",
+        "validation.parquet",
+        "all.parquet",
+        "README.md",
+        "DATA_DICTIONARY.md",
+        "DATASET_MANIFEST.json",
+        "SHA256SUMS.txt",
+    }
+    missing_release = sorted(
+        name for name in required_release_names if not (RELEASE_ROOT / name).is_file()
+    )
+    release_exists = not missing_release
+    if missing_release:
+        failures.append(f"release is incomplete: {missing_release}")
     if release_exists:
-        failures.append("blocked corpus was incorrectly published as a final Parquet release")
+        release_manifest = json.loads(
+            (RELEASE_ROOT / "DATASET_MANIFEST.json").read_text(encoding="utf-8")
+        )
+        expected_labels = {
+            "DATA_TYPE": "PHYSICS_INFORMED_SYNTHETIC",
+            "WEATHER_FORCING": "HISTORICAL_NHA_TRANG_2018_2025",
+            "SENSOR_OBSERVATION_MODEL": "NOT_APPLIED",
+        }
+        for key, value in expected_labels.items():
+            if release_manifest.get(key) != value:
+                failures.append(f"release manifest label mismatch: {key}")
+        for relative_name, expected_hash in release_manifest.get("files", {}).items():
+            release_file = ROOT / relative_name
+            if not release_file.is_file() or sha256_file(release_file) != expected_hash:
+                failures.append(f"release manifest hash mismatch: {relative_name}")
+        checksum_lines = (
+            RELEASE_ROOT / "SHA256SUMS.txt"
+        ).read_text(encoding="ascii").splitlines()
+        for line in checksum_lines:
+            expected_hash, name = line.split("  ", 1)
+            release_file = RELEASE_ROOT / name
+            if not release_file.is_file() or sha256_file(release_file) != expected_hash:
+                failures.append(f"release checksum mismatch: {name}")
 
     failed_runs = int((run_manifest["status"] != "PASS").sum())
     result = {
@@ -134,7 +188,7 @@ def validate() -> dict[str, Any]:
         "support_rows": len(support),
         "schema_columns": len(frame.columns),
         "unique_run_timestamp": not frame.duplicated(["run_id", "timestamp_start"]).any(),
-        "lead_in_hours": 72,
+        "lead_in_hours": lead_in_hours,
         "held_out_csv_loaded": False,
         "year_2025_used": False,
         "model_training_executed": False,

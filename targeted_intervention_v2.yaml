@@ -3,7 +3,7 @@ contract_version: action_conditioned_v2.0
 seed: 20260823
 interval_seconds: 3600
 internal_dt_seconds: 60
-lead_in_hours: 72
+lead_in_hours: 504
 scored_hours: 48
 observation_mode: physics_true_state
 sensor_noise_enabled: false
@@ -35,27 +35,27 @@ reference_plan:
 windows:
   - window_id: train_dry_vpd_2019
     split: TRAIN
-    simulation_start: "2019-06-14 00:00:00"
+    simulation_start: "2019-05-27 00:00:00"
     score_start: "2019-06-17 00:00:00"
   - window_id: train_transition_mixed_2019
     split: TRAIN
-    simulation_start: "2019-08-24 00:00:00"
+    simulation_start: "2019-08-06 00:00:00"
     score_start: "2019-08-27 00:00:00"
   - window_id: train_humid_stress_2022
     split: TRAIN
-    simulation_start: "2022-11-07 00:00:00"
+    simulation_start: "2022-10-20 00:00:00"
     score_start: "2022-11-10 00:00:00"
   - window_id: validation_hot_solar_2024
     split: VALIDATION
-    simulation_start: "2024-04-01 00:00:00"
+    simulation_start: "2024-03-14 00:00:00"
     score_start: "2024-04-04 00:00:00"
   - window_id: validation_reference_june_2024
     split: VALIDATION
-    simulation_start: "2024-05-29 00:00:00"
+    simulation_start: "2024-05-11 00:00:00"
     score_start: "2024-06-01 00:00:00"
   - window_id: validation_humid_stress_2024
     split: VALIDATION
-    simulation_start: "2024-10-07 00:00:00"
+    simulation_start: "2024-09-19 00:00:00"
     score_start: "2024-10-10 00:00:00"
 
 schedules:
@@ -112,9 +112,15 @@ pilot:
   scenarios_total: 2
   scenarios_per_split: 1
   windows_per_split: 2
+  scenario_ids_by_split:
+    TRAIN: [pa1_full_012]
+    VALIDATION: [pa1_v2_replacement_005]
+  window_ids_by_split:
+    TRAIN: [train_humid_stress_2022, train_dry_vpd_2019]
+    VALIDATION: [validation_hot_solar_2024, validation_reference_june_2024]
   schedule_ids: [pump_low, fan_low, grow_light_low]
   thresholds:
-    minimum_lead_in_hours: 72
+    minimum_lead_in_hours: 504
     minimum_scenarios_per_actuator_split: 1
     minimum_windows_per_actuator_split: 2
     minimum_pairs_per_actuator_split: 2
@@ -136,7 +142,7 @@ full:
     - grow_light_low
     - grow_light_high
   thresholds:
-    minimum_lead_in_hours: 72
+    minimum_lead_in_hours: 504
     minimum_scenarios_per_actuator_split: 4
     minimum_windows_per_actuator_split: 3
     minimum_pairs_per_actuator_split: 24
