@@ -34,10 +34,17 @@ non-intervened actuator plans. The first changed `U_t` must not change `S_t^-`.
 
 ## Self-Contained Runs
 
-Each persisted run contains 504 lead-in hours (`is_scored=0`) and 48 scored
-hours (`is_scored=1`). Simulation initializes once and remains continuous. The
-uniform 21-day lead-in was selected as the shortest predeclared weekly candidate
-that converged to the existing 30-day preflight state under existing tolerances.
+Physics evolves continuously for 504 warm-up hours before the 48 scored hours.
+The first 432 warm-up-only intervals are discarded; each ML run persists only
+the final 72 causally contiguous historical hours (`is_scored=0`) and 48 scored
+hours (`is_scored=1`). There is no state reset at the persistence boundary. The
+uniform 21-day physics warm-up was selected as the shortest predeclared weekly
+candidate that converged to the existing 30-day preflight state under existing
+tolerances. The 72-hour persisted history remains self-contained for
+`LOOKBACK=24`.
+
+Warm-up-only rows do not enter support, overlap, action-identifiability,
+scored-row, release, or future ML accounting.
 
 ## Split and Embargo
 
@@ -60,13 +67,19 @@ support provides 85 clean three-hour events against the predeclared minimum of
 
 ```text
 PILOT_READINESS = PILOT_PASS
-FINAL_TARGETED_DATASET_READINESS = MORE_TARGETED_DATA_REQUIRED
+FINAL_TARGETED_DATASET_READINESS = REVIEW_REQUIRED
 ```
 
 The persisted candidate outputs are scientific support evidence, not a final
 training release. A non-zero action count and passing physics are insufficient
 when the predeclared clean-event support gate fails. No second full run was
 attempted.
+
+Separately, historical seasonal-preflight scenario qualification used the RH
+screen. `HISTORICAL_SEASONAL_PREFLIGHT_SELECTION_BIAS_RISK = HIGH` remains an
+independent blocker. Even a future 288/288 physics PASS cannot imply READY until
+seasonal qualification is established as a predeclared independent domain rule;
+otherwise dataset readiness remains `REVIEW_REQUIRED`.
 
 ## Calibration Caveats
 

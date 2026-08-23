@@ -3,8 +3,10 @@ contract_version: action_conditioned_v2.0
 seed: 20260823
 interval_seconds: 3600
 internal_dt_seconds: 60
-lead_in_hours: 504
+physics_warmup_hours: 504
+persisted_lead_in_hours: 72
 scored_hours: 48
+maximum_model_lookback_hours: 24
 observation_mode: physics_true_state
 sensor_noise_enabled: false
 held_out_csv_loaded: false
@@ -13,6 +15,8 @@ model_training_executed: false
 final_tests_executed: false
 llm_used: false
 mpc_implemented: false
+historical_seasonal_preflight_selection_bias_risk: HIGH
+seasonal_preflight_independent_domain_qualification_established: false
 
 reference_plan:
   source: FROZEN_VALIDATED_CONTROLLER_TRAJECTORY
@@ -120,7 +124,8 @@ pilot:
     VALIDATION: [validation_hot_solar_2024, validation_reference_june_2024]
   schedule_ids: [pump_low, fan_low, grow_light_low]
   thresholds:
-    minimum_lead_in_hours: 504
+    minimum_physics_warmup_hours: 504
+    minimum_persisted_lead_in_hours: 72
     minimum_scenarios_per_actuator_split: 1
     minimum_windows_per_actuator_split: 2
     minimum_pairs_per_actuator_split: 2
@@ -142,7 +147,8 @@ full:
     - grow_light_low
     - grow_light_high
   thresholds:
-    minimum_lead_in_hours: 504
+    minimum_physics_warmup_hours: 504
+    minimum_persisted_lead_in_hours: 72
     minimum_scenarios_per_actuator_split: 4
     minimum_windows_per_actuator_split: 3
     minimum_pairs_per_actuator_split: 24

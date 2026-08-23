@@ -5,21 +5,28 @@
 ```text
 RH_ROOT_CAUSE_STATUS = ESTABLISHED
 PILOT_READINESS = PILOT_PASS
-FINAL_TARGETED_DATASET_READINESS = MORE_TARGETED_DATA_REQUIRED
+FINAL_TARGETED_DATASET_READINESS = REVIEW_REQUIRED
 READY_RELEASE = NO
 ```
 
 The 14 Milestone 07A RH failures were traced to an insufficient 72-hour
-initialization. A uniform 504-hour lead-in, selected by state convergence to the
+initialization. A uniform 504-hour physics warm-up, selected by state convergence to the
 pre-existing 30-day seasonal-preflight reference, removed the RH failure class
 without changing the RH guard, scenarios, scored windows, action intensities,
 or simulator equations.
 
+The physics warm-up and ML persistence horizons are now explicitly separate:
+the simulator evolves continuously for 504 warm-up hours, without reset, while
+only the final 72 historical hours and 48 scored hours are persisted. The first
+432 warm-up-only intervals do not enter ML or support accounting.
+
 The one permitted full regeneration is nevertheless not ready for release. All
 288 run physics validations and all 144 pair validations pass, but the
 predeclared TRAIN fan support gate now finds only 85 clean three-hour events
-against its minimum of 96. The run stopped before release and was not retuned or
-repeated.
+against its minimum of 96. Independently, historical seasonal-preflight
+qualification retains `SELECTION_BIAS_RISK = HIGH` and has not been established
+as a predeclared independent simulation-domain rule. The run stopped before
+release and was not retuned or repeated.
 
 The complete root-cause evidence and audit gate are in
 `RH_FAILURE_ROOT_CAUSE_ANALYSIS.md` and
@@ -39,10 +46,11 @@ and interval-mean lux are historical diagnostics only. Exact minute-level
 controller traces are frozen before paired simulations and replayed open-loop;
 there is no state-dependent override during a pair.
 
-Every current run contains 504 persisted lead-in hours and 48 scored hours. The
-lead-in applies uniformly to every context and is stored with `is_scored=0`.
-Observation mode remains `physics_true_state`; no sensor observation model is
-applied.
+Every simulation contains a continuous 504-hour physics warm-up and 48 scored
+hours. Only the final 72 warm-up hours are persisted with `is_scored=0`, followed
+by the 48 scored rows. There is no state reset between discarded warm-up and
+persisted history. `LOOKBACK=24` remains self-contained. Observation mode
+remains `physics_true_state`; no sensor observation model is applied.
 
 ## Milestone 07B Bounded Pilot
 
@@ -52,7 +60,7 @@ actions, a passing dry TRAIN context, and two passing VALIDATION contexts.
 
 | Metric | Result |
 |---|---:|
-| Total rows | 13,248 |
+| Total persisted rows | 2,880 |
 | Scored rows | 1,152 |
 | Runs | 24/24 PASS |
 | Pairs | 12/12 PASS |
@@ -72,14 +80,14 @@ three windows per split, two schedules per actuator, 144 pairs, and 288 runs.
 
 | Metric | Result |
 |---|---:|
-| Total persisted rows | 158,976 |
+| Total persisted rows | 34,560 |
 | Scored rows | 13,824 |
 | Runs | 288/288 PASS |
 | Pairs | 144/144 PASS |
 | Contract / temporal | PASS |
 | Support rows | 5/6 PASS |
 | RH saturation distribution | 288 runs at 0.0 |
-| Final readiness | `MORE_TARGETED_DATA_REQUIRED` |
+| Final readiness | `REVIEW_REQUIRED` |
 
 All 14 previously failed run IDs now have scored RH-saturation fraction 0.0.
 This supports the audit's initialization root cause; it is not evidence that
@@ -103,7 +111,9 @@ intervention-minus-control calculation finds 78 clean three-hour action
 contrasts, confirming that the failure is not merely a row-count typo.
 
 The threshold is unchanged. No second full run, action retuning, scenario
-replacement, or outcome-based deletion was performed.
+replacement, or outcome-based deletion was performed. The already-generated
+trajectories were uniformly reframed to retain only their final 72 warm-up
+hours; scored physics and support outcomes were not recomputed by simulation.
 
 ## Historical Milestone 07A Checkpoint — Preserved
 
@@ -172,8 +182,15 @@ No `train.parquet`, `validation.parquet`, or `all.parquet` release was
 published. Persisted V2 run outputs are audit/candidate evidence, not a frozen
 training release.
 
-The exact remaining blocker is insufficient clean three-hour TRAIN fan support
-under the converged frozen baseline: 85 observed versus 96 required. A future
-milestone must predeclare and audit fan intervention timing relative to the
-frozen baseline, then run a new bounded pilot before any new full generation.
-It must not lower the threshold post hoc or rerun the current full corpus.
+Two independent blockers remain:
+
+1. insufficient clean three-hour TRAIN fan support under the converged frozen
+   baseline: 85 observed versus 96 required; and
+2. unresolved historical seasonal-preflight selection bias. A 288/288 physics
+   PASS cannot erase that issue or imply READY.
+
+A future milestone must predeclare and audit fan intervention timing relative
+to the frozen baseline. It must also establish seasonal qualification as a
+predeclared independent simulation-domain rule or retain `REVIEW_REQUIRED`.
+Any new generation must start with a bounded pilot; it must not lower thresholds
+post hoc or rerun the current full corpus merely to obtain a green result.

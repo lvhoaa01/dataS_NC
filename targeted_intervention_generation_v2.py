@@ -67,7 +67,9 @@ ARTIFACT_ROOT = ROOT / "artifacts" / "targeted_intervention_v2"
 RELEASE_ROOT = ROOT / "dataset_release" / "targeted_intervention_v2"
 
 ACTUATORS = ("pump_state", "fan_state", "grow_light_state")
-M07B_LEAD_IN_HOURS = 21 * 24
+M07B_PHYSICS_WARMUP_HOURS = 21 * 24
+M07B_PERSISTED_LEAD_IN_HOURS = 72
+M07B_MAXIMUM_MODEL_LOOKBACK_HOURS = 24
 ACTUATOR_PREFIX = {
     "pump_state": "pump",
     "fan_state": "fan",
@@ -239,22 +241,45 @@ def load_config(path: Path = CONFIG_PATH) -> dict[str, Any]:
         raise TargetedInterventionError("V2 configuration must be a mapping")
     if payload.get("contract_version") != CONTRACT_VERSION:
         raise TargetedInterventionError("V2 contract/config version mismatch")
-    if int(payload["lead_in_hours"]) != M07B_LEAD_IN_HOURS:
+    if int(payload["physics_warmup_hours"]) != M07B_PHYSICS_WARMUP_HOURS:
         raise TargetedInterventionError(
-            "Milestone 07B requires the uniform 504-hour convergence lead-in"
+            "Milestone 07B requires the uniform 504-hour physics warm-up"
         )
+    if int(payload["persisted_lead_in_hours"]) != M07B_PERSISTED_LEAD_IN_HOURS:
+        raise TargetedInterventionError(
+            "Milestone 07B requires the causally contiguous 72-hour persisted lead-in"
+        )
+    if int(payload["maximum_model_lookback_hours"]) != M07B_MAXIMUM_MODEL_LOOKBACK_HOURS:
+        raise TargetedInterventionError("Milestone 07B locks the self-contained 24-hour lookback")
+    if int(payload["persisted_lead_in_hours"]) < int(payload["maximum_model_lookback_hours"]):
+        raise TargetedInterventionError("Persisted lead-in is shorter than the model lookback")
+    if int(payload["physics_warmup_hours"]) < int(payload["persisted_lead_in_hours"]):
+        raise TargetedInterventionError("Physics warm-up cannot be shorter than persisted lead-in")
     for stage_name in ("pilot", "full"):
-        configured_minimum = int(
-            payload[stage_name]["thresholds"]["minimum_lead_in_hours"]
-        )
-        if configured_minimum != M07B_LEAD_IN_HOURS:
+        thresholds = payload[stage_name]["thresholds"]
+        if int(thresholds["minimum_physics_warmup_hours"]) != M07B_PHYSICS_WARMUP_HOURS:
             raise TargetedInterventionError(
-                f"{stage_name} lead-in threshold does not match the remediation rule"
+                f"{stage_name} physics warm-up threshold does not match the remediation rule"
+            )
+        if int(thresholds["minimum_persisted_lead_in_hours"]) != M07B_PERSISTED_LEAD_IN_HOURS:
+            raise TargetedInterventionError(
+                f"{stage_name} persisted lead-in threshold does not match the data contract"
             )
     if int(payload["internal_dt_seconds"]) != 60:
         raise TargetedInterventionError("Canonical integration timestep must remain 60 seconds")
     if payload.get("held_out_csv_loaded") or payload.get("year_2025_used"):
         raise TargetedInterventionError("Held-out scenarios and year 2025 are embargoed")
+    if payload.get("historical_seasonal_preflight_selection_bias_risk") != "HIGH":
+        raise TargetedInterventionError(
+            "Historical seasonal-preflight selection-bias risk must remain HIGH"
+        )
+    if not isinstance(
+        payload.get("seasonal_preflight_independent_domain_qualification_established"),
+        bool,
+    ):
+        raise TargetedInterventionError(
+            "Independent seasonal-preflight domain qualification flag must be boolean"
+        )
     return payload
 
 
@@ -268,7 +293,7 @@ def parse_windows(config: Mapping[str, Any]) -> tuple[WindowSpec, ...]:
         )
         for item in config["windows"]
     )
-    lead = timedelta(hours=int(config["lead_in_hours"]))
+    lead = timedelta(hours=int(config["physics_warmup_hours"]))
     for window in windows:
         if window.score_start - window.simulation_start != lead:
             raise TargetedInterventionError(f"Lead-in mismatch for {window.window_id}")
@@ -410,6 +435,7 @@ def transition_rows(
     policy: AssignedDutyPolicy,
     parameters: ModelParameters,
     metadata: Mapping[str, Any],
+    persisted_start: datetime,
     score_start: datetime,
     sim_hash: str,
 ) -> list[dict[str, Any]]:
@@ -420,6 +446,8 @@ def transition_rows(
         zip(result.rows, result.interval_actuator_exposures, strict=True)
     ):
         start = datetime.fromisoformat(str(physics_row["timestamp"]))
+        if start < persisted_start:
+            continue
         end = start + timedelta(hours=1)
         start_state = result_state_at(result, index)
         end_state = result_state_at(result, index + 1)
@@ -783,7 +811,9 @@ greenhouse sensor observations.
 - `SENSOR_OBSERVATION_MODEL`: `NOT_APPLIED`
 - `OBSERVATION_MODE`: `physics_true_state`
 - `DATASET_STATUS`: `{summary['status']}`
-- Lead-in per run: {summary['lead_in_hours']} hours
+- Continuous physics warm-up per run: {summary['physics_warmup_hours']} hours
+- Persisted lead-in per run: {summary['persisted_lead_in_hours']} hours
+- Discarded warm-up-only interval: {summary['discarded_warmup_hours']} hours
 - Scored interval per run: {summary['scored_hours']} hours
 - Runs / pairs: {summary['runs']} / {summary['pairs']}
 - Total / scored rows: {summary['rows']} / {summary['scored_rows']}
@@ -795,10 +825,17 @@ tables. CSV copies are provided for inspection. The assigned future plan columns
 are the admissible future actions; realized exposure is retained for audit and
 must not be treated as a known future model input.
 
-Milestone 07B applies a uniform 504-hour initialization selected by state
-convergence to the pre-existing 30-day preflight reference. The 48-hour scored
-windows, scenario membership, action schedules, simulator equations, and 5% RH
-saturation guard are unchanged.
+Milestone 07B applies a uniform 504-hour continuous physics warm-up selected by
+state convergence to the pre-existing 30-day preflight reference. Only the final
+72 causally contiguous historical hours are persisted before the 48-hour scored
+region; there is no state reset. Warm-up-only rows are excluded from ML,
+support, overlap, and scored-row accounting. The scored windows, scenario
+membership, action schedules, simulator equations, and 5% RH saturation guard
+are unchanged.
+
+Historical seasonal-preflight selection-bias risk remains HIGH. A release is
+not READY unless seasonal qualification is independently established as a
+predeclared simulation-domain rule.
 """
 
 
@@ -844,12 +881,41 @@ def release_data_dictionary(frame: pd.DataFrame) -> str:
     return "\n".join(rows)
 
 
+def seasonal_preflight_review_required(config: Mapping[str, Any]) -> bool:
+    return (
+        str(config["historical_seasonal_preflight_selection_bias_risk"]) == "HIGH"
+        and not bool(
+            config["seasonal_preflight_independent_domain_qualification_established"]
+        )
+    )
+
+
+def dataset_readiness_status(
+    mode: str,
+    scientific_gates_pass: bool,
+    config: Mapping[str, Any],
+) -> str:
+    if mode == "pilot":
+        return "PILOT_PASS" if scientific_gates_pass else "MORE_TARGETED_DATA_REQUIRED"
+    if seasonal_preflight_review_required(config):
+        return "REVIEW_REQUIRED"
+    return (
+        "READY_FOR_ACTION_CONDITIONED_MODELING"
+        if scientific_gates_pass
+        else "MORE_TARGETED_DATA_REQUIRED"
+    )
+
+
 def generate(mode: str, *, write_release: bool = True) -> dict[str, Any]:
     if mode not in {"pilot", "full"}:
         raise ValueError("mode must be pilot or full")
     started = time.perf_counter()
     config = load_config()
     stage = config[mode]
+    physics_warmup_hours = int(config["physics_warmup_hours"])
+    persisted_lead_in_hours = int(config["persisted_lead_in_hours"])
+    scored_hours = int(config["scored_hours"])
+    discarded_warmup_hours = physics_warmup_hours - persisted_lead_in_hours
     history_before = snapshot_immutable_history()
     evidence = verify_notebook05_full_evidence()
     audit_manifest = json.loads(AUDIT_MANIFEST_PATH.read_text(encoding="utf-8"))
@@ -896,7 +962,7 @@ def generate(mode: str, *, write_release: bool = True) -> dict[str, Any]:
     sim_hash = simulator_hash()
     weather_cache: dict[str, tuple[list[WeatherForcing], dict[str, Any], str]] = {}
     for window in windows_by_split["TRAIN"] + windows_by_split["VALIDATION"]:
-        total_hours = int(config["lead_in_hours"]) + int(config["scored_hours"])
+        total_hours = physics_warmup_hours + scored_hours
         weather, quality = load_and_validate_weather_window(
             WEATHER_PATH, window.simulation_start, total_hours // 24
         )
@@ -916,11 +982,14 @@ def generate(mode: str, *, write_release: bool = True) -> dict[str, Any]:
                 base_parameters,
                 simulation=replace(
                     base_parameters.simulation,
-                    duration_days=(int(config["lead_in_hours"]) + int(config["scored_hours"])) // 24,
+                    duration_days=(physics_warmup_hours + scored_hours) // 24,
                     internal_timestep_s=int(config["internal_dt_seconds"]),
                 ),
             )
             for window in split_windows:
+                persisted_start = window.score_start - timedelta(
+                    hours=persisted_lead_in_hours
+                )
                 weather, quality, weather_hash = weather_cache[window.window_id]
                 trace_policy = ControllerTracePolicy()
                 reference_result = run_simulation(
@@ -962,6 +1031,7 @@ def generate(mode: str, *, write_release: bool = True) -> dict[str, Any]:
                                 for key in reference_steps
                             }
                         )
+                        if datetime.fromisoformat(timestamp) >= persisted_start
                         for duties in [
                             reference_policy.assigned_duties(
                                 datetime.fromisoformat(timestamp)
@@ -1025,10 +1095,20 @@ def generate(mode: str, *, write_release: bool = True) -> dict[str, Any]:
                                 policy,
                                 run_parameters,
                                 metadata,
+                                persisted_start,
                                 window.score_start,
                                 sim_hash,
                             )
                             frame = cast_contract_dtypes(pd.DataFrame(rows).loc[:, REQUIRED_COLUMNS])
+                            expected_persisted_rows = persisted_lead_in_hours + scored_hours
+                            if len(frame) != expected_persisted_rows:
+                                raise TargetedInterventionError(
+                                    f"Persisted horizon mismatch for {run_id}: {len(frame)}"
+                                )
+                            if int(frame["is_scored"].sum()) != scored_hours:
+                                raise TargetedInterventionError(
+                                    f"Scored horizon mismatch for {run_id}"
+                                )
                             contract = validate_contract_frame(frame)
                             physics = physics_validation(
                                 result,
@@ -1041,12 +1121,23 @@ def generate(mode: str, *, write_release: bool = True) -> dict[str, Any]:
                                 "status": "PASS" if contract.passed and physics["status"] == "PASS" else "FAIL",
                                 "contract_errors": list(contract.errors),
                                 "physics": physics,
+                                "data_lifecycle": {
+                                    "physics_warmup_hours": physics_warmup_hours,
+                                    "discarded_warmup_hours": discarded_warmup_hours,
+                                    "persisted_lead_in_hours": persisted_lead_in_hours,
+                                    "scored_hours": scored_hours,
+                                    "simulator_state_reset_at_persistence_boundary": False,
+                                    "warmup_only_rows_in_ml_accounting": 0,
+                                },
                             }
                             transition_path = transitions_dir / f"{run_id}.csv"
                             physics_path = physics_dir / f"{run_id}.csv"
                             validation_path = validation_dir / f"{run_id}.json"
                             write_frame_atomic(transition_path, frame)
-                            write_physics_atomic(physics_path, result.rows)
+                            write_physics_atomic(
+                                physics_path,
+                                result.rows[-expected_persisted_rows:],
+                            )
                             write_json_atomic(validation_path, validation)
                             run_records.append(
                                 {
@@ -1060,6 +1151,9 @@ def generate(mode: str, *, write_release: bool = True) -> dict[str, Any]:
                                     "schedule_id": schedule.schedule_id,
                                     "rows": len(frame),
                                     "scored_rows": int(frame["is_scored"].sum()),
+                                    "physics_warmup_hours": physics_warmup_hours,
+                                    "discarded_warmup_hours": discarded_warmup_hours,
+                                    "persisted_lead_in_hours": persisted_lead_in_hours,
                                     "status": validation["status"],
                                     "runtime_seconds": result.runtime_seconds,
                                     "transition_file": transition_path.relative_to(ROOT).as_posix(),
@@ -1105,7 +1199,7 @@ def generate(mode: str, *, write_release: bool = True) -> dict[str, Any]:
     pair_status = all(record["status"] == "PASS" for record in pair_records)
     run_status = all(record["status"] == "PASS" for record in run_records)
     no_2025 = not frame["timestamp_start"].str.startswith("2025").any()
-    readiness_pass = all(
+    scientific_gates_pass = all(
         (
             contract.passed,
             temporal["status"] == "PASS",
@@ -1116,13 +1210,35 @@ def generate(mode: str, *, write_release: bool = True) -> dict[str, Any]:
             no_2025,
         )
     )
-    readiness = (
-        "PILOT_PASS"
-        if mode == "pilot" and readiness_pass
-        else "READY_FOR_ACTION_CONDITIONED_MODELING"
-        if mode == "full" and readiness_pass
-        else "MORE_TARGETED_DATA_REQUIRED"
+    selection_bias_review_required = seasonal_preflight_review_required(config)
+    readiness = dataset_readiness_status(
+        mode,
+        scientific_gates_pass,
+        config,
     )
+    readiness_blockers: list[str] = []
+    if not contract.passed:
+        readiness_blockers.append("CONTRACT")
+    if temporal["status"] != "PASS":
+        readiness_blockers.append("TEMPORAL")
+    if support["status"] != "PASS":
+        readiness_blockers.extend(
+            f"SUPPORT:{row['split']}:{row['actuator']}:{row['failed_checks']}"
+            for row in support["rows"]
+            if row["status"] != "PASS"
+        )
+    if not split_disjoint:
+        readiness_blockers.append("SPLIT_SCENARIO_OVERLAP")
+    if not pair_status:
+        readiness_blockers.append("PAIR_VALIDATION")
+    if not run_status:
+        readiness_blockers.append("RUN_PHYSICS_VALIDATION")
+    if not no_2025:
+        readiness_blockers.append("YEAR_2025")
+    if selection_bias_review_required:
+        readiness_blockers.append(
+            "HISTORICAL_SEASONAL_PREFLIGHT_SELECTION_BIAS_UNRESOLVED"
+        )
 
     write_frame_atomic(mode_artifact / "actuator_support_metrics.csv", metrics)
     write_frame_atomic(mode_artifact / "run_manifest.csv", pd.DataFrame(run_records))
@@ -1131,8 +1247,13 @@ def generate(mode: str, *, write_release: bool = True) -> dict[str, Any]:
         "milestone": "TARGETED_INTERVENTION_DATASET_V2",
         "mode": mode.upper(),
         "status": readiness,
-        "lead_in_hours": int(config["lead_in_hours"]),
-        "scored_hours": int(config["scored_hours"]),
+        "physics_warmup_hours": physics_warmup_hours,
+        "discarded_warmup_hours": discarded_warmup_hours,
+        "persisted_lead_in_hours": persisted_lead_in_hours,
+        "scored_hours": scored_hours,
+        "maximum_model_lookback_hours": int(config["maximum_model_lookback_hours"]),
+        "simulator_state_reset_at_persistence_boundary": False,
+        "warmup_only_rows_in_ml_accounting": 0,
         "rows": len(frame),
         "scored_rows": int(frame["is_scored"].sum()),
         "runs": len(run_records),
@@ -1140,13 +1261,22 @@ def generate(mode: str, *, write_release: bool = True) -> dict[str, Any]:
         "scenarios": len(set(frame["scenario_id"])),
         "windows": frame["window_id"].nunique(),
         "split_scenarios": split_scenarios,
-        "scenario_eligibility_filter": "DEVELOPMENT_AND_SEASONAL_PREFLIGHT_PASS",
+        "scenario_eligibility_filter": "DEVELOPMENT_AND_SEASONAL_PREFLIGHT_PASS_HISTORICAL_UNDER_REVIEW",
         "stage_selection_rule": (
             "EXPLICIT_ROOT_CAUSE_PILOT_CONTEXTS"
             if mode == "pilot"
             else "DETERMINISTIC_MAXIMIN_UNCHANGED"
         ),
-        "initialization_rule": "UNIFORM_21_DAY_STATE_CONVERGENCE_REMEDIATION",
+        "initialization_rule": "UNIFORM_21_DAY_PHYSICS_WARMUP_72_HOUR_PERSISTENCE",
+        "scientific_gates_pass": scientific_gates_pass,
+        "readiness_blockers": readiness_blockers,
+        "HISTORICAL_SEASONAL_PREFLIGHT_SELECTION_BIAS_RISK": str(
+            config["historical_seasonal_preflight_selection_bias_risk"]
+        ),
+        "SEASONAL_PREFLIGHT_INDEPENDENT_DOMAIN_QUALIFICATION_ESTABLISHED": bool(
+            config["seasonal_preflight_independent_domain_qualification_established"]
+        ),
+        "SELECTION_BIAS_REVIEW_REQUIRED": selection_bias_review_required,
         "split_scenarios_disjoint": split_disjoint,
         "contract_status": "PASS" if contract.passed else "FAIL",
         "contract_errors": list(contract.errors),
@@ -1176,7 +1306,7 @@ def generate(mode: str, *, write_release: bool = True) -> dict[str, Any]:
         pilot_summary = json.loads((ARTIFACT_ROOT / "pilot" / "summary.json").read_text(encoding="utf-8"))
         if pilot_summary.get("status") != "PILOT_PASS":
             raise TargetedInterventionError("Full generation is blocked until pilot passes")
-        if not readiness_pass:
+        if readiness != "READY_FOR_ACTION_CONDITIONED_MODELING":
             raise TargetedInterventionError(f"Full V2 readiness gates failed: {summary}")
         RELEASE_ROOT.mkdir(parents=True, exist_ok=True)
         train = frame.loc[frame["split"] == "TRAIN"].reset_index(drop=True)

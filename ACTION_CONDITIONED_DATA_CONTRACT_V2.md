@@ -92,15 +92,35 @@ single `pair_id`, `control_run_id`, and `intervention_run_id`; paired runs share
 scenario, weather window, initialization, parameter hash, and all plans except
 the declared intervention.
 
-## Self-Contained Episodes
+## Physics Warm-up and Persisted Self-Contained Episodes
 
-Every released run contains 504 lead-in rows followed by 48 scored rows. Lead-in
-rows are persisted with `is_scored = 0`; scored rows use `is_scored = 1`.
-Simulation initializes once at the beginning of lead-in and remains continuous
-through the scored window. No hidden state is inherited from canonical CSV
-files. The uniform 21-day initialization is the shortest predeclared weekly
-candidate that converged to the existing 30-day preflight reference under the
-existing state tolerances; it applies to every pilot and full context.
+`PHYSICS_WARMUP_HOURS` and `PERSISTED_LEAD_IN_HOURS` are distinct quantities:
+
+```text
+PHYSICS_WARMUP_HOURS       = 504
+PERSISTED_LEAD_IN_HOURS    = 72
+SCORED_HOURS               = 48
+MAXIMUM_MODEL_LOOKBACK     = 24
+DISCARDED_WARMUP_HOURS     = 432
+```
+
+The simulator initializes once 504 hours before the scored region and evolves
+continuously through all 504 warm-up hours and the 48 scored hours. There is no
+state reset at the boundary where persistence begins. Serialization discards
+the first 432 warm-up-only hourly intervals and persists only the final 72
+causally contiguous historical rows (`is_scored = 0`) followed by 48 scored
+rows (`is_scored = 1`). No hidden state is inherited from canonical CSV files.
+
+The 504-hour physics warm-up is the shortest predeclared weekly candidate that
+converged to the existing 30-day preflight reference under existing state
+tolerances. That evidence does not require all 504 hours to be ML rows. The
+persisted 72-hour history is three times the 24-hour maximum model lookback and
+is therefore self-contained for `LOOKBACK=24`.
+
+Warm-up-only rows must not enter transition tables, release tables, scored-row
+counts, actuator support, overlap, action-identifiability, or future ML feature
+accounting. Full-warm-up state evolution may be used internally for physics and
+conservation validation.
 
 ## Split and Embargo Policy
 
@@ -144,10 +164,23 @@ root-zone VWC to ES-SM-TH-01 moisture percent remain `TO_CALIBRATE` or
 
 The release may be marked `READY_FOR_ACTION_CONDITIONED_MODELING` only if schema,
 dtypes, uniqueness, complete boundary observations, temporal causality, assigned
-plan availability, pair isolation, 504-hour persisted lead-in, split/embargo,
+plan availability, pair isolation, 504-hour continuous physics warm-up, 72-hour
+persisted lead-in, no state reset, zero warm-up-only ML rows, split/embargo,
 all-actuator intervention support in both splits, physics validation, hashes,
-and artifact checks all pass. Otherwise the status must be `PARTIAL`,
-`MORE_TARGETED_DATA_REQUIRED`, or `REVIEW_REQUIRED` with explicit blockers.
+and artifact checks all pass.
+
+In addition, historical seasonal-preflight qualification used the downstream RH
+screen. Therefore:
+
+```text
+HISTORICAL_SEASONAL_PREFLIGHT_SELECTION_BIAS_RISK = HIGH
+```
+
+A physics PASS, including 288/288 passing trajectories, cannot by itself imply
+READY. Before release, seasonal qualification must be established as a
+predeclared, independent simulation-domain rule. Until that evidence exists,
+dataset readiness is `REVIEW_REQUIRED` and the selection-bias blocker must
+remain explicit.
 
 ## Immutable History
 

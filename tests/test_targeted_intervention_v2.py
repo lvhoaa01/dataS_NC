@@ -30,6 +30,7 @@ from targeted_intervention_generation_v2 import (
     RELEASE_ROOT,
     AssignedDutyPolicy,
     boundary_lux,
+    dataset_readiness_status,
     load_config,
     parse_schedules,
     parse_windows,
@@ -127,8 +128,15 @@ class ContractV2Tests(unittest.TestCase):
         self.assertIn("light_lux_end", END_OBSERVATION_COLUMNS)
         self.assertNotIn("light_lux_interval_mean", START_OBSERVATION_COLUMNS + END_OBSERVATION_COLUMNS)
 
-    def test_config_uses_converged_21_day_lead_in(self) -> None:
-        self.assertEqual(int(load_config()["lead_in_hours"]), 21 * 24)
+    def test_config_separates_physics_warmup_from_persisted_lead_in(self) -> None:
+        config = load_config()
+        self.assertEqual(int(config["physics_warmup_hours"]), 21 * 24)
+        self.assertEqual(int(config["persisted_lead_in_hours"]), 72)
+        self.assertEqual(int(config["maximum_model_lookback_hours"]), 24)
+        self.assertGreaterEqual(
+            int(config["persisted_lead_in_hours"]),
+            int(config["maximum_model_lookback_hours"]),
+        )
 
     def test_windows_obey_split_and_year_embargo(self) -> None:
         windows = parse_windows(load_config())
@@ -138,6 +146,21 @@ class ContractV2Tests(unittest.TestCase):
         self.assertTrue(all(window.score_start.year <= 2024 for window in windows))
         self.assertTrue(all(window.score_start.year <= 2023 for window in windows if window.split == "TRAIN"))
         self.assertTrue(all(window.score_start.year == 2024 for window in windows if window.split == "VALIDATION"))
+
+    def test_unresolved_seasonal_preflight_bias_forces_review_required(self) -> None:
+        config = load_config()
+        self.assertEqual(
+            config["historical_seasonal_preflight_selection_bias_risk"],
+            "HIGH",
+        )
+        self.assertFalse(
+            config["seasonal_preflight_independent_domain_qualification_established"]
+        )
+        self.assertEqual(
+            dataset_readiness_status("full", True, config),
+            "REVIEW_REQUIRED",
+        )
+        self.assertEqual(dataset_readiness_status("pilot", True, config), "PILOT_PASS")
 
     def test_pilot_predeclares_failing_and_passing_contexts(self) -> None:
         config = load_config()
@@ -251,6 +274,30 @@ class ContractV2Tests(unittest.TestCase):
     def test_pilot_gate_passes(self) -> None:
         summary = json.loads((ARTIFACT_ROOT / "pilot" / "summary.json").read_text())
         self.assertEqual(summary["status"], "PILOT_PASS")
+        self.assertEqual(summary["physics_warmup_hours"], 504)
+        self.assertEqual(summary["persisted_lead_in_hours"], 72)
+        self.assertEqual(summary["warmup_only_rows_in_ml_accounting"], 0)
+        self.assertFalse(summary["simulator_state_reset_at_persistence_boundary"])
+        runs = pd.read_csv(ARTIFACT_ROOT / "pilot" / "run_manifest.csv")
+        self.assertTrue((runs["rows"] == 120).all())
+        self.assertTrue((runs["scored_rows"] == 48).all())
+
+    @unittest.skipUnless((ARTIFACT_ROOT / "full" / "summary.json").is_file(), "full evidence not generated yet")
+    def test_full_readiness_preserves_selection_bias_review(self) -> None:
+        summary = json.loads((ARTIFACT_ROOT / "full" / "summary.json").read_text())
+        self.assertEqual(summary["status"], "REVIEW_REQUIRED")
+        self.assertEqual(
+            summary["HISTORICAL_SEASONAL_PREFLIGHT_SELECTION_BIAS_RISK"],
+            "HIGH",
+        )
+        self.assertFalse(
+            summary["SEASONAL_PREFLIGHT_INDEPENDENT_DOMAIN_QUALIFICATION_ESTABLISHED"]
+        )
+        self.assertIn(
+            "HISTORICAL_SEASONAL_PREFLIGHT_SELECTION_BIAS_UNRESOLVED",
+            summary["readiness_blockers"],
+        )
+        self.assertEqual(summary["rows"], 288 * 120)
 
     @unittest.skipUnless((RELEASE_ROOT / "DATASET_MANIFEST.json").is_file(), "release not generated yet")
     def test_release_manifest_ready(self) -> None:

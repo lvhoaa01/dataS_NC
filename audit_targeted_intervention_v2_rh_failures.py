@@ -923,8 +923,9 @@ def build() -> dict[str, Any]:
         "selected_remediation": {
             "option": "OPTION_D_INITIALIZATION_REMEDIATION",
             "rule": (
-                "Use a uniform 21-day (504-hour) persisted self-contained lead-in for "
-                "every pilot and full context."
+                "Use a uniform 21-day (504-hour) continuous physics warm-up for every "
+                "pilot and full context; without resetting state, persist only the final "
+                "72 historical hours followed by 48 scored hours."
             ),
             "selection_basis": (
                 "Shortest predeclared weekly candidate within all existing state tolerances "
@@ -944,11 +945,16 @@ def build() -> dict[str, Any]:
                 "scenario is deleted or replaced."
             ),
             "predicted_consequences": {
-                "lead_in_rows_per_run": 504,
+                "physics_warmup_hours_per_run": 504,
+                "discarded_warmup_hours_per_run": 432,
+                "persisted_lead_in_rows_per_run": 72,
                 "scored_rows_per_run": 48,
-                "predicted_full_rows": 288 * (504 + 48),
+                "predicted_full_rows": 288 * (72 + 48),
                 "predicted_full_scored_rows": 288 * 48,
-                "runtime_and_storage": "increase materially",
+                "runtime": "increase materially",
+                "ml_storage": "remain 120 rows per run",
+                "simulator_state_reset_at_persistence_boundary": False,
+                "warmup_only_rows_in_ml_accounting": 0,
                 "rh_outcome": "not assumed; must be tested once by bounded pilot",
             },
         },

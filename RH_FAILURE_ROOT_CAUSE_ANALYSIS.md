@@ -99,7 +99,7 @@ and strong fan/light interventions reduce it to a passing count.
 ## 4. Failure timing
 
 All first saturated scored samples occur at `2022-11-10T08:00:00`, after the
-72-hour lead-in. Every failed intervention starts its assigned action before
+historical 72-hour physics warm-up. Every failed intervention starts its assigned action before
 that observation: low schedules first act at 04:00 and high schedules at 00:00.
 The correct causal interpretation differs by context:
 
@@ -257,7 +257,7 @@ coefficient is copied into PA1.
 |---|---|---|
 | Frozen controller baseline as future-known open-loop plan | **JUSTIFIED** | Prevents state-dependent future action leakage while preserving a realistic baseline plan. |
 | Exact minute-level replay | **JUSTIFIED** | Source semantics are open-loop and pair-identical; all persisted hourly exposure audits pass. Persisting minute-level traces would improve independent auditability. |
-| 72-hour lead-in | **UNJUSTIFIED** | No state-convergence criterion supported 72 h, and the current audit directly shows material departure from the project's 30-day reference state. |
+| Historical 72-hour physics warm-up | **UNJUSTIFIED** | No state-convergence criterion supported initializing physics for only 72 h, and the audit directly shows material departure from the project's 30-day reference state. This does not preclude persisting the final 72 h after a longer continuous warm-up. |
 | Seasonal-preflight qualification | **QUESTIONABLE** | Weather-window selection is weather-only, but scenario qualification explicitly requires passing the same downstream 5% RH guard. |
 
 `SELECTION_BIAS_RISK = HIGH` for the historical seasonal-preflight scenario
@@ -317,8 +317,8 @@ the downstream RH pass/fail result.
 
 `RH_ROOT_CAUSE_STATUS = ESTABLISHED`
 
-Primary classification: **INITIALIZATION_PROBLEM**. The Targeted V2 72-hour
-lead-in does not reproduce the equilibrated soil-water and soil-temperature
+Primary classification: **INITIALIZATION_PROBLEM**. The historical Targeted V2
+72-hour physics warm-up does not reproduce the equilibrated soil-water and soil-temperature
 state assumed by the project's own 30-day seasonal qualification. That wet
 transient places controls on or immediately across a discrete RH heuristic and
 makes pump interventions sustain additional ET and vapor.
@@ -348,12 +348,19 @@ conservation failure, or arbitrary parameter corruption as the primary cause.
 
 ## 14. Selected smallest remediation
 
-Apply one uniform initialization rule:
+Apply one uniform initialization and persistence rule:
 
-> Use a 21-day (504-hour) persisted, self-contained lead-in for every Targeted
+> Run a continuous 21-day (504-hour) physics warm-up for every Targeted
 > Intervention V2 pilot and full context, selected as the shortest predeclared
 > weekly candidate converged to the existing 30-day reference under existing
-> state tolerances.
+> state tolerances. Without resetting state, discard the first 432 warm-up-only
+> intervals and persist the final 72 historical hours followed by 48 scored
+> hours.
+
+The convergence evidence justifies the physics initialization duration, not
+persisting all 504 hours as ML history. Seventy-two persisted hours remain
+self-contained for the declared 24-hour lookback. Warm-up-only rows are excluded
+from support, overlap, identifiability, scored-row, and future ML accounting.
 
 Keep unchanged:
 
@@ -387,9 +394,10 @@ not reused or hidden by this remediation.
 
 ## 16. Predicted consequences
 
-- Each run grows from 120 to 552 hourly rows (504 lead-in + 48 scored).
-- A 288-run full dataset is predicted to contain 158,976 total rows while
-  retaining 13,824 scored rows and 144 matched pairs.
+- Each ML run remains 120 hourly rows (72 persisted lead-in + 48 scored), after
+  432 earlier physics-only warm-up intervals are discarded.
+- A 288-run full dataset contains 34,560 persisted rows, 13,824 scored rows, and
+  144 matched pairs; physics still evolves continuously for 552 hours per run.
 - Score-start soil and thermal states should be consistent with the established
   preflight regime rather than a wet 72-hour transient.
 - Pump RH effects may remain physically meaningful; zero saturation is neither
@@ -428,8 +436,11 @@ causality, and embargo gate. Its 24 scored RH-saturation fractions were all
 zero. The same committed configuration was then used for exactly one full
 regeneration.
 
-The full result contains 288 runs, 144 pairs, 158,976 total rows, and 13,824
-scored rows. All run physics validations, pair validations, temporal checks,
+The full physics result contains 288 runs and 144 pairs. Following the explicit
+warm-up/persistence design correction, it contains 34,560 persisted transition
+rows and 13,824 scored rows: 504 continuous physics warm-up hours, the first 432
+discarded, the final 72 persisted, and no state reset. All run physics
+validations, pair validations, temporal checks,
 and scored RH guards pass; all 288 RH-saturation fractions are zero, including
 the 14 previously failed run IDs.
 
@@ -438,15 +449,21 @@ events against the predeclared minimum of 96. A matched
 intervention-minus-control calculation finds only 78 clean three-hour fan
 contrasts because the converged frozen baseline partly masks some scheduled fan
 overlays. This is a genuine targeted-support shortfall, not a reason to change
-the RH conclusion.
+the RH conclusion. Independently,
+`HISTORICAL_SEASONAL_PREFLIGHT_SELECTION_BIAS_RISK = HIGH` remains unresolved;
+seasonal qualification has not been established as a predeclared independent
+simulation-domain rule.
 
 ```text
 FULL_REGENERATION_ATTEMPTS = 1
-FULL_STATUS = MORE_TARGETED_DATA_REQUIRED
+FULL_STATUS = REVIEW_REQUIRED
 READY_RELEASE = NO
-EXACT_BLOCKER = TRAIN fan_state clean_3h 85 < 96
+BLOCKER_1 = TRAIN fan_state clean_3h 85 < 96
+BLOCKER_2 = HISTORICAL_SEASONAL_PREFLIGHT_SELECTION_BIAS_UNRESOLVED
 ```
 
-No threshold, scenario, window, action level, simulator equation, or persisted
+No threshold, scenario, window, action level, simulator equation, or scored
 trajectory was changed after observing the full outcome, and no second full run
-was attempted.
+was attempted. The already-generated continuous trajectories were uniformly
+reframed without simulation: state continuity, scored-row identity, and
+run/pair membership all passed explicit checks.

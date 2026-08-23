@@ -35,8 +35,11 @@ REPORT = ROOT / "TARGETED_INTERVENTION_V2_REPORT.md"
 def validate() -> dict[str, Any]:
     failures: list[str] = []
     config = load_config()
-    lead_in_hours = int(config["lead_in_hours"])
+    physics_warmup_hours = int(config["physics_warmup_hours"])
+    persisted_lead_in_hours = int(config["persisted_lead_in_hours"])
     scored_hours = int(config["scored_hours"])
+    maximum_model_lookback_hours = int(config["maximum_model_lookback_hours"])
+    discarded_warmup_hours = physics_warmup_hours - persisted_lead_in_hours
     full_stage = config["full"]
     expected_pairs = (
         int(full_stage["scenarios_total"])
@@ -53,6 +56,7 @@ def validate() -> dict[str, Any]:
     allowed_dataset_statuses = {
         "READY_FOR_ACTION_CONDITIONED_MODELING",
         "MORE_TARGETED_DATA_REQUIRED",
+        "REVIEW_REQUIRED",
     }
     if full.get("status") not in allowed_dataset_statuses:
         failures.append(f"unsupported full dataset status: {full.get('status')}")
@@ -86,18 +90,35 @@ def validate() -> dict[str, Any]:
         failures.extend(contract.errors)
     if tuple(frame.columns) != REQUIRED_COLUMNS:
         failures.append("persisted transition schema/order mismatch")
-    expected_rows = expected_runs * (lead_in_hours + scored_hours)
+    expected_rows = expected_runs * (persisted_lead_in_hours + scored_hours)
     expected_scored_rows = expected_runs * scored_hours
     if len(frame) != expected_rows or int(frame["is_scored"].sum()) != expected_scored_rows:
         failures.append("persisted total/scored row count mismatch")
     run_sizes = frame.groupby("run_id")["is_scored"].agg(["size", "sum"])
     if not (
-        (run_sizes["size"] == lead_in_hours + scored_hours)
+        (run_sizes["size"] == persisted_lead_in_hours + scored_hours)
         & (run_sizes["sum"] == scored_hours)
     ).all():
         failures.append(
-            f"self-contained {lead_in_hours}h lead-in + {scored_hours}h scored invariant failed"
+            f"self-contained {persisted_lead_in_hours}h lead-in + {scored_hours}h scored invariant failed"
         )
+    required_lifecycle_columns = {
+        "physics_warmup_hours",
+        "discarded_warmup_hours",
+        "persisted_lead_in_hours",
+    }
+    if not required_lifecycle_columns.issubset(run_manifest.columns):
+        failures.append("run manifest lacks warm-up/persistence lifecycle columns")
+    else:
+        lifecycle_ok = (
+            (run_manifest["physics_warmup_hours"] == physics_warmup_hours)
+            & (run_manifest["discarded_warmup_hours"] == discarded_warmup_hours)
+            & (run_manifest["persisted_lead_in_hours"] == persisted_lead_in_hours)
+        ).all()
+        if not lifecycle_ok:
+            failures.append("run manifest warm-up/persistence lifecycle mismatch")
+    if persisted_lead_in_hours < maximum_model_lookback_hours:
+        failures.append("persisted lead-in does not contain the configured lookback")
     if frame["timestamp_start"].astype(str).str.startswith("2025").any():
         failures.append("year 2025 appears in V2")
     train = set(frame.loc[frame["split"] == "TRAIN", "scenario_id"])
@@ -154,10 +175,32 @@ def validate() -> dict[str, Any]:
         readiness_blockers.append("contract")
     if full.get("temporal_validation", {}).get("status") != "PASS":
         readiness_blockers.append("temporal")
+    selection_bias_unresolved = (
+        str(config["historical_seasonal_preflight_selection_bias_risk"]) == "HIGH"
+        and not bool(
+            config["seasonal_preflight_independent_domain_qualification_established"]
+        )
+    )
+    if selection_bias_unresolved:
+        readiness_blockers.append(
+            "HISTORICAL_SEASONAL_PREFLIGHT_SELECTION_BIAS_UNRESOLVED"
+        )
+    if full.get("HISTORICAL_SEASONAL_PREFLIGHT_SELECTION_BIAS_RISK") != "HIGH":
+        failures.append("full summary does not preserve historical selection-bias risk")
+    if full.get("physics_warmup_hours") != physics_warmup_hours:
+        failures.append("full summary physics warm-up mismatch")
+    if full.get("persisted_lead_in_hours") != persisted_lead_in_hours:
+        failures.append("full summary persisted lead-in mismatch")
+    if full.get("warmup_only_rows_in_ml_accounting") != 0:
+        failures.append("warm-up-only rows entered ML accounting")
+    if full.get("simulator_state_reset_at_persistence_boundary") is not False:
+        failures.append("simulator state reset at persistence boundary")
     if full.get("status") == "READY_FOR_ACTION_CONDITIONED_MODELING" and readiness_blockers:
         failures.append("ready status conflicts with scientific readiness blockers")
     if full.get("status") == "MORE_TARGETED_DATA_REQUIRED" and not readiness_blockers:
         failures.append("blocked status has no persisted scientific readiness blocker")
+    if selection_bias_unresolved and full.get("status") != "REVIEW_REQUIRED":
+        failures.append("unresolved seasonal-preflight selection bias requires REVIEW_REQUIRED")
 
     required_release_names = {
         "train.parquet",
@@ -177,7 +220,7 @@ def validate() -> dict[str, Any]:
     )
     if full.get("status") == "READY_FOR_ACTION_CONDITIONED_MODELING" and missing_release:
         failures.append(f"release is incomplete: {missing_release}")
-    if full.get("status") == "MORE_TARGETED_DATA_REQUIRED" and present_release:
+    if full.get("status") != "READY_FOR_ACTION_CONDITIONED_MODELING" and present_release:
         failures.append(f"blocked corpus has release files: {present_release}")
     if release_exists:
         release_manifest = json.loads(
@@ -220,7 +263,14 @@ def validate() -> dict[str, Any]:
         "readiness_blockers": readiness_blockers,
         "schema_columns": len(frame.columns),
         "unique_run_timestamp": not frame.duplicated(["run_id", "timestamp_start"]).any(),
-        "lead_in_hours": lead_in_hours,
+        "physics_warmup_hours": physics_warmup_hours,
+        "discarded_warmup_hours": discarded_warmup_hours,
+        "persisted_lead_in_hours": persisted_lead_in_hours,
+        "maximum_model_lookback_hours": maximum_model_lookback_hours,
+        "warmup_only_rows_in_ml_accounting": 0,
+        "simulator_state_reset_at_persistence_boundary": False,
+        "HISTORICAL_SEASONAL_PREFLIGHT_SELECTION_BIAS_RISK": "HIGH",
+        "SEASONAL_PREFLIGHT_INDEPENDENT_DOMAIN_QUALIFICATION_ESTABLISHED": not selection_bias_unresolved,
         "held_out_csv_loaded": False,
         "year_2025_used": False,
         "model_training_executed": False,
