@@ -1,0 +1,56 @@
+{
+  "manifest_version": "approved_scenario_membership_v2.0",
+  "status": "APPROVED_NOT_ACTIVE",
+  "rule_version": "scenario_selection_rule_v2.0",
+  "rule_hash": "fe678ac33adb68cddf92c34b928602f716f1c2bb488b4e7c2f60fea8ca2371ee",
+  "rule_commit": "b053756fd066126f576eb21aff8ecdddb4843fed",
+  "candidate_universe_version": "final_approved_parameter_sets_v2.csv@sha256:b619270408e95eeef350e3a1686d3c8691cf01d5b25428981e5116122f69131a",
+  "approved_scenario_ids": [
+    "pa1_v2_replacement_002",
+    "pa1_v2_replacement_005",
+    "pa1_full_004",
+    "pa1_full_002",
+    "pa1_full_003",
+    "pa1_full_018",
+    "pa1_full_005",
+    "pa1_full_021"
+  ],
+  "train_ids": [
+    "pa1_full_002",
+    "pa1_full_004",
+    "pa1_full_018",
+    "pa1_full_021"
+  ],
+  "validation_ids": [
+    "pa1_full_003",
+    "pa1_full_005",
+    "pa1_v2_replacement_002",
+    "pa1_v2_replacement_005"
+  ],
+  "membership_source": "LOCKED_07C_A_CASE_C_PARAMETER_ONLY_SELECTOR_PROPOSAL_APPROVED_AFTER_07C_B1_U1",
+  "split_source": "LOCKED_07C_A_PARAMETER_SPACE_BALANCE_PROPOSAL_APPROVED_WITHOUT_REOPTIMIZATION",
+  "upstream_provenance_status": "ACCEPT_WITH_LIMITATION",
+  "upstream_provenance_blocker": "RESOLVED_FOR_CURRENT_LEVEL_3_CLAIM",
+  "limitations": [
+    "The five parameter bounds are engineering/literature/hardware priors partly qualified by simulator outcomes; they are not calibrated population distributions.",
+    "Ten of 24 final V2 parameter sets were obtained by an outcome-dependent generate-until-seasonal-PASS replacement process.",
+    "All 18 simulated replacement rejections were caused by the project 5% RH saturation guard; the guard is a project heuristic, not a physical invariant.",
+    "The final universe is not a random or statistically representative sample of real greenhouses or of a true PA1 parameter distribution.",
+    "The independent selector removes outcome dependence only from the 8-of-20 membership decision, not from upstream construction of the 24-set universe.",
+    "The approved independent eight have not yet been simulated under the final targeted intervention design."
+  ],
+  "heldout_ids": [
+    "pa1_full_000_baseline",
+    "pa1_full_001",
+    "pa1_v2_replacement_003",
+    "pa1_v2_replacement_008"
+  ],
+  "heldout_loaded": false,
+  "heldout_trajectory_loaded": false,
+  "heldout_parameter_metadata_used_for_approved_24_audit": true,
+  "year_2025_used": false,
+  "active_generation_yaml_modified": false,
+  "simulation_authorized_by_this_manifest": false,
+  "dataset_status_recommendation": "MORE_TARGETED_DATA_REQUIRED",
+  "ready_release": false
+}
