@@ -1460,7 +1460,7 @@ def markdown_report(audit: Mapping[str, Any]) -> str:
             "- A: redesign envelope bằng rule chung chỉ sau hardware/domain predeclaration; không giảm riêng ba run.",
             "- B: audit/justify RH readiness semantics mà không tự nới 5%.",
             "- C: mở rộng near-saturation condensation physics nếu claim cần fidelity tại saturation.",
-            "- D: giới hạn declared domain chỉ khi có rule độc lập, không được định nghĩa là ‘run fail RH’. ",
+            "- D: giới hạn declared domain chỉ khi có rule độc lập, không được định nghĩa là ‘run fail RH’.",
             "- E: giữ flagged extremes chỉ khi contract/readiness methodology được phê duyệt trước.",
             "- F: staged decision B/C trước, rồi mới chọn A hoặc physics extension. Đây là lựa chọn khuyến nghị.",
             "",
