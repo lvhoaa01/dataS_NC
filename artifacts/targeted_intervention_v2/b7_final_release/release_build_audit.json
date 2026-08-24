@@ -1,0 +1,75 @@
+{
+  "build_audit_version": "targeted_v2_b7_release_build_v1.0",
+  "milestone": "07C-B7",
+  "created_at_utc": "2026-08-24T11:32:03+00:00",
+  "release_name": "TARGETED_INTERVENTION_DATASET_V2",
+  "release_version": "1.0.0",
+  "package_path": "TARGETED_INTERVENTION_DATASET_V2",
+  "package_file_count": 8,
+  "source_freeze_manifest_hash": "19771f432f8b136a6fbc1173afbaf263b23cc3ca38dbf1ae1aa4bcc2ea3b2676",
+  "schema_fingerprint": "be75548ae798ad86acd402cbf9695de0db9747c7633c0a5b28828fa25a2bad20",
+  "counts": {
+    "run_count": 168,
+    "pair_count": 144,
+    "persisted_row_count": 20160,
+    "scored_row_count": 8064,
+    "train_row_count": 10080,
+    "validation_row_count": 10080,
+    "train_scored_row_count": 4032,
+    "validation_scored_row_count": 4032,
+    "column_count": 51
+  },
+  "frame_validation": {
+    "rows": 20160,
+    "runs": 168,
+    "scored_rows": 8064,
+    "warning_rows": 23,
+    "warning_runs": 8,
+    "persistent_warning_runs": 3,
+    "years": [
+      2019,
+      2022,
+      2024
+    ]
+  },
+  "annotation_join": {
+    "relationship": "1:1",
+    "covered_rows": 20160,
+    "missing_rows": 0,
+    "attached_columns": [
+      "rh_target_at_saturation_cap",
+      "humidity_target_limited_fidelity",
+      "near_saturation_domain_warning",
+      "hard_scientific_validity_pass",
+      "required_pair_integrity_pass",
+      "training_target_eligible",
+      "training_ineligibility_reason",
+      "default_model_feature"
+    ],
+    "pair_annotations_flattened": false
+  },
+  "internal_pre_release_checks": {
+    "package_structure": "PASS",
+    "checksum_validation": "PASS",
+    "split_union": "PASS",
+    "csv_parquet_exact_round_trip": "PASS"
+  },
+  "package_hashes": {
+    "01_train.parquet": "4adb9aa3fb07a4c8a8bbe4c1131a6af34b6fe1968fbe7663fba0964bd4fcb714",
+    "02_validation.parquet": "9b7133038cc75495af3833374d25cabb009b4fc1a20df109dd3834192143afad",
+    "03_all.parquet": "11b4edd45d232ba0a752cecef8b14751c4e1f3ee53ac049a6e3e49de3ba0c45e",
+    "04_all.csv": "e51a862f01c7ad1a201e35a3f1d1781a738c9a41d8a12a1b161fe04efd543ab4",
+    "05_README.md": "91c1967469bbe4e124ab92e639793c01563cc6dc07d82f8029ec0f0c10940b1e",
+    "06_DATA_DICTIONARY.md": "01f9487b12ec8bf53c6e43f939e24e6c9a017a336d2853fae2317e8f937ee40b",
+    "07_DATASET_MANIFEST.json": "eaa852bc37efcc9c264ba252c65506d19813323de0e1f60565dcee103a1dc0c7",
+    "08_SHA256SUMS.txt": "7988188f9f3c533f20d8cae0b57ac9390c7c8f51d59cb79ade9f8e442d51c49a"
+  },
+  "package_promoted": true,
+  "independent_release_validation": "PENDING",
+  "heldout_included": false,
+  "year_2025_included": false,
+  "simulation_executed": false,
+  "dataset_regenerated": false,
+  "scientific_values_modified": false,
+  "status": "PACKAGE_BUILT_PENDING_INDEPENDENT_VALIDATION"
+}
