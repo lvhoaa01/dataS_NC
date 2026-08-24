@@ -1,0 +1,48 @@
+{
+  "control_reuse_policy": "ONE_UNIQUE_CONTROL_PER_SCENARIO_WINDOW_SHARED_BY_SIX_PAIRS",
+  "derived_from_active_config": true,
+  "expectation_version": "targeted_v2_b3_full_design_expectation_v1.0",
+  "expected_contexts_by_split": {
+    "TRAIN": 12,
+    "VALIDATION": 12
+  },
+  "expected_control_context_count": 24,
+  "expected_fan_events_train": 96,
+  "expected_fan_events_validation": 96,
+  "expected_intervention_run_count": 144,
+  "expected_pair_count": 144,
+  "expected_persisted_rows": 20160,
+  "expected_persisted_rows_per_run": 120,
+  "expected_scenario_count": 8,
+  "expected_scored_rows": 8064,
+  "expected_scored_rows_per_run": 48,
+  "expected_support_events_per_actuator_split": 96,
+  "expected_train_scenarios": 4,
+  "expected_unique_run_count": 168,
+  "expected_validation_scenarios": 4,
+  "expected_weather_context_count": 24,
+  "lifecycle": {
+    "discarded_warmup_hours": 432,
+    "maximum_model_lookback_hours": 24,
+    "persisted_lead_in_hours": 72,
+    "physics_warmup_hours": 504,
+    "scored_hours": 48,
+    "simulator_state_reset_at_persistence_boundary": false,
+    "warmup_only_rows_in_ml_accounting": 0
+  },
+  "schedule_ids": [
+    "pump_low",
+    "pump_high",
+    "fan_low",
+    "fan_high",
+    "grow_light_low",
+    "grow_light_high"
+  ],
+  "schedules_per_actuator": {
+    "fan_state": 2,
+    "grow_light_state": 2,
+    "pump_state": 2
+  },
+  "scientific_design_change_allowed_after_freeze": false,
+  "status": "PRE_RUN_FROZEN_EXPECTATION"
+}
