@@ -1,0 +1,170 @@
+{
+  "manifest_version": "targeted_v2_b5_input_evidence_v1.0",
+  "created_at_utc": "2026-08-24T10:05:42+00:00",
+  "source_b4_commit": "d3762638eec1de2abb489e17008fe81771f2e15e",
+  "source_b3_commit": "0b1ac252237a4a49dcc8d8bc9f480ee0e798dc26",
+  "decision_framework": {
+    "path": "RH_READINESS_DECISION_FRAMEWORK_V2.md",
+    "version": "rh_readiness_decision_framework_v2.0",
+    "commit": "6026365ae234e861cfc014706a781fec9c17e883",
+    "sha256": "566e132a1d85701fcb0f325f2f8dfc0a1ab1b410de3ef8c5db6a943e14586ef7",
+    "committed_before_decision_artifact": true
+  },
+  "b4_root_cause_artifact": {
+    "path": "artifacts/targeted_intervention_v2/b4_pump_rh_audit/pump_rh_root_cause_audit.json",
+    "sha256": "f029abfbb11fe69e5c29829ea1d0092f88176e5f1f504bbfea36d16ec502941e"
+  },
+  "b3_final_readiness_artifact": {
+    "path": "artifacts/targeted_intervention_v2/b3_full_candidate/final_readiness_audit.json",
+    "sha256": "de4252e90def5f2790cb0d16ffe67c26043f4fdf3b902b72bfe5d0623863380b"
+  },
+  "rh_validator_sha256": {
+    "targeted_intervention_generation_v2.py": "9c529965ecc1f5e5225e00d5c1f9645222963fd426ef122698fba384465021fc",
+    "validate_targeted_intervention_v2.py": "7e49fdf871e28d017673599ed22e871ae48e122a25fb94662c6519389ae36ae3"
+  },
+  "humidity_condensation_physics_sha256": {
+    "physics/atmosphere.py": "14c4f3e8e9d2574445473ca651c0b61ee6245a1a9bdb46022d04c9dc111fbea2",
+    "physics/greenhouse.py": "73f3b11e18e5bfc8834f7448771eb86a4b121aa8f078d662b04bd62d3dfeb41a",
+    "physics/simulator.py": "f3ac5a19cf556916d8925b282d2512507fe3b6897fbcf328b8d7e3c275f8ae93"
+  },
+  "physics_bundle_sha256": "cf3620664bd381a18e5a1993d9acb9f3aac4817d6958b17e673abe6692fabe33",
+  "physics_all_sources_match_b3_freeze": true,
+  "contract": {
+    "path": "ACTION_CONDITIONED_DATA_CONTRACT_V2.md",
+    "sha256": "ec929c1359f0e55b35ab563a9e657324dbf71c4e0f167f38211132d494ae61d9"
+  },
+  "config": {
+    "path": "targeted_intervention_v2.yaml",
+    "sha256": "058090c60f7723e174311b349711b7b5b92e8e606c97cde22512ed1b1e64c610",
+    "b3_locked_sha256": "058090c60f7723e174311b349711b7b5b92e8e606c97cde22512ed1b1e64c610",
+    "unchanged": true
+  },
+  "membership": {
+    "path": "artifacts/targeted_intervention_v2/approved_scenario_membership_v2.json",
+    "sha256": "301e11576b611e1a51445a9f7e1b073d1de60bf6f87d42be858b0b7f472e3d08",
+    "b3_locked_sha256": "301e11576b611e1a51445a9f7e1b073d1de60bf6f87d42be858b0b7f472e3d08",
+    "unchanged": true
+  },
+  "pump_schedules": {
+    "definition": {
+      "pump_low": {
+        "actuator": "pump_state",
+        "duty_fraction": 0.016666666666666666,
+        "episodes": [
+          {
+            "day_offset": 0,
+            "start_hour": 4,
+            "duration_hours": 3
+          },
+          {
+            "day_offset": 0,
+            "start_hour": 9,
+            "duration_hours": 3
+          },
+          {
+            "day_offset": 0,
+            "start_hour": 19,
+            "duration_hours": 3
+          },
+          {
+            "day_offset": 1,
+            "start_hour": 1,
+            "duration_hours": 3
+          }
+        ]
+      },
+      "pump_high": {
+        "actuator": "pump_state",
+        "duty_fraction": 0.03333333333333333,
+        "episodes": [
+          {
+            "day_offset": 0,
+            "start_hour": 0,
+            "duration_hours": 3
+          },
+          {
+            "day_offset": 1,
+            "start_hour": 5,
+            "duration_hours": 3
+          },
+          {
+            "day_offset": 1,
+            "start_hour": 13,
+            "duration_hours": 3
+          },
+          {
+            "day_offset": 1,
+            "start_hour": 18,
+            "duration_hours": 3
+          }
+        ]
+      }
+    },
+    "canonical_sha256": "44d69a19f3e4a0d76e689918f378fecf8ff9f039043b5badd037604d1de87c2a",
+    "unchanged": true
+  },
+  "rh_guard_value": 0.05,
+  "saturated_run_ids_for_latent_audit": [
+    "b3_run_0015_intervention",
+    "b3_run_0016_intervention",
+    "b3_run_0036_intervention",
+    "b3_run_0037_intervention",
+    "b3_run_0057_intervention",
+    "b3_run_0093_intervention",
+    "b3_run_0099_intervention",
+    "b3_run_0100_intervention"
+  ],
+  "relevant_file_hashes": {
+    "ACTION_CONDITIONED_DATA_CONTRACT_V2.md": "ec929c1359f0e55b35ab563a9e657324dbf71c4e0f167f38211132d494ae61d9",
+    "action_conditioned_data_contract_v2.py": "1eeecbd15c2d430ea3094aba4c61cdc8accac579deb80130139d3fe351066816",
+    "action_conditioned_lstm_v1.py": "b7c57ef2c3deb24ab2f28e78d075c7d915809a1253e6816a46f4477207231efe",
+    "artifacts/targeted_intervention_v2/approved_scenario_membership_v2.json": "301e11576b611e1a51445a9f7e1b073d1de60bf6f87d42be858b0b7f472e3d08",
+    "artifacts/targeted_intervention_v2/b3_full_candidate/final_readiness_audit.json": "de4252e90def5f2790cb0d16ffe67c26043f4fdf3b902b72bfe5d0623863380b",
+    "artifacts/targeted_intervention_v2/b3_full_candidate/full_candidate_summary.json": "cf2cab633c77902a317ed6628f60078eb87e671f37bd2ea5c5232734a27a27b0",
+    "artifacts/targeted_intervention_v2/b3_full_candidate/pair_manifest.csv": "60e8d539ab4c6ca8764eace2b66bb3c590c12a795947e2c8d18f5b2c64207672",
+    "artifacts/targeted_intervention_v2/b3_full_candidate/pre_run_freeze_manifest.json": "a5112ed5cfc09833f7df6e44a68a91a98f3c4dfb1c99e4388ae137354365bc62",
+    "artifacts/targeted_intervention_v2/b3_full_candidate/run_manifest.csv": "147baeb67d77254243d5389abf838540ea45de6c43c12ccc018161e50219d01d",
+    "artifacts/targeted_intervention_v2/b4_pump_rh_audit/failed_pair_event_timeline.csv": "8a4075d0ea64ec8145df96e941a183c82da5259dc89340d23c10bcb539125612",
+    "artifacts/targeted_intervention_v2/b4_pump_rh_audit/input_evidence_manifest.json": "ac868c481804958859d046a4f0d8f01e491bada771704ddb231970468cb0fde5",
+    "artifacts/targeted_intervention_v2/b4_pump_rh_audit/pump_matched_support_breakdown.csv": "a9091b43cfee8e9395ae193459ff0d5fc6d6e0efa9a08b5205dd34b006472eb5",
+    "artifacts/targeted_intervention_v2/b4_pump_rh_audit/pump_rh_root_cause_audit.json": "f029abfbb11fe69e5c29829ea1d0092f88176e5f1f504bbfea36d16ec502941e",
+    "artifacts/targeted_intervention_v2/b4_pump_rh_audit/pump_run_comparison.csv": "ca27d25695e0b205bd56b85b5294e82f2b2c484e4b1f74ebc6dcd18c7f3ecb4f",
+    "artifacts/targeted_intervention_v2/b4_pump_rh_audit/pump_saturation_distribution.csv": "4fab94702ed04edd9c01727846cf95b577d141d940aa4896793b6946622d7b4f",
+    "artifacts/targeted_intervention_v2/membership_activation_v2.json": "bb7aa741119a99c303ad61e012c3bc3025768213d89f7f1005b18245687d5cac",
+    "outputs/targeted_intervention_v2/b3_full_candidate/all_transitions.csv": "0d2dbd3dbfa8a7b078455f84b609456754fddd63eb8b19e4cd1191059d5f7cd8",
+    "outputs/targeted_intervention_v2/b3_full_candidate/physics/b3_run_0015_intervention.csv": "02dba383d0f5a6735b5fc238c7dcc641fe5efd333a63087a619d2333b8c5a028",
+    "outputs/targeted_intervention_v2/b3_full_candidate/physics/b3_run_0016_intervention.csv": "67b1172a92bec1c8681604e306f8587629b5a6dc4458e8d319e5836ce74b7ac2",
+    "outputs/targeted_intervention_v2/b3_full_candidate/physics/b3_run_0036_intervention.csv": "09a6ea0ef212b095aa57c3c6babac1bde1fd1bc442953988f7a512c1ad1628b8",
+    "outputs/targeted_intervention_v2/b3_full_candidate/physics/b3_run_0037_intervention.csv": "f7ac957aeaf4fe6a4ead7a8b6dd2279819c205b3e2150801e2624d47677a1d32",
+    "outputs/targeted_intervention_v2/b3_full_candidate/physics/b3_run_0057_intervention.csv": "76d6a7d84341158a51ee635256354d9a7aa6871c0bab579478561e5afce84887",
+    "outputs/targeted_intervention_v2/b3_full_candidate/physics/b3_run_0093_intervention.csv": "d31846e4c2512db3d7fcad6a969ee521a4aba4a63182c4f56ea574ae6298bf5d",
+    "outputs/targeted_intervention_v2/b3_full_candidate/physics/b3_run_0099_intervention.csv": "9b068ebaead695ca00bdbd7e22744ea507a367addd22fc407bd0d96ffcbcc76b",
+    "outputs/targeted_intervention_v2/b3_full_candidate/physics/b3_run_0100_intervention.csv": "2936592708c5a7f90ebf7e237692470b1ddaf2f2282255bc508daa93059b7495",
+    "outputs/targeted_intervention_v2/b3_full_candidate/validation/b3_run_0015_intervention.json": "15cd664804fefb80bac0a7ad139d7056ed4e7ab3ff1ed7453bf677248f3e20a8",
+    "outputs/targeted_intervention_v2/b3_full_candidate/validation/b3_run_0016_intervention.json": "ecafe64e41922e56c00945fc9e538fb417365e894422abe663ba84042ca9be23",
+    "outputs/targeted_intervention_v2/b3_full_candidate/validation/b3_run_0036_intervention.json": "115d608ebe09a5b5dccec92d31796a3013764548b31cf79b3dd2d6ab36eeda8c",
+    "outputs/targeted_intervention_v2/b3_full_candidate/validation/b3_run_0037_intervention.json": "187da9ca40f6c47eaa15c35de3ef7462df4a2e46e89d85df636134e427acf2d0",
+    "outputs/targeted_intervention_v2/b3_full_candidate/validation/b3_run_0057_intervention.json": "f75789656ba7d7971937993ea71844958f76dfa9ae6a8ead2217f66260e95c02",
+    "outputs/targeted_intervention_v2/b3_full_candidate/validation/b3_run_0093_intervention.json": "242bc5af4d0eaff78f374f08cbb64c8e07046137b6c2a6bb5273eed838c8f1a6",
+    "outputs/targeted_intervention_v2/b3_full_candidate/validation/b3_run_0099_intervention.json": "1fc2a3f52781af0cab4a9cc025a097bc858afc894d9e0a0cb058ce3423ee98fd",
+    "outputs/targeted_intervention_v2/b3_full_candidate/validation/b3_run_0100_intervention.json": "ed60fb3d7bb0143624856fe9c8a8e48d75b3ddc07e4689f659c15b79614fbf2c",
+    "PARAMETER_UNIVERSE_PROVENANCE_AUDIT.md": "ae8f231a1beda3d4f9caf7bb46d11f76085e7efd115a38f4f09ecfcc0c8b12f6",
+    "physics/atmosphere.py": "14c4f3e8e9d2574445473ca651c0b61ee6245a1a9bdb46022d04c9dc111fbea2",
+    "physics/greenhouse.py": "73f3b11e18e5bfc8834f7448771eb86a4b121aa8f078d662b04bd62d3dfeb41a",
+    "physics/simulator.py": "f3ac5a19cf556916d8925b282d2512507fe3b6897fbcf328b8d7e3c275f8ae93",
+    "PUMP_RH_FAILURE_ROOT_CAUSE_AUDIT.md": "4a80aae0321f18d3c3701af4a645a7eae268e7148ecc8fd162a450d3d70866fb",
+    "RH_FAILURE_ROOT_CAUSE_ANALYSIS.md": "3539b85065fd5905273dcb9635c22a0f682d2461698a62c824155a6300441607",
+    "RH_READINESS_DECISION_FRAMEWORK_V2.md": "566e132a1d85701fcb0f325f2f8dfc0a1ab1b410de3ef8c5db6a943e14586ef7",
+    "targeted_intervention_generation_v2.py": "9c529965ecc1f5e5225e00d5c1f9645222963fd426ef122698fba384465021fc",
+    "targeted_intervention_v2.yaml": "058090c60f7723e174311b349711b7b5b92e8e606c97cde22512ed1b1e64c610",
+    "TARGETED_INTERVENTION_V2_B2_PILOT_REPORT.md": "1d258601bb1db6280d1b94ecfc90212cc85635770a6cfd2879f6021b2380e773",
+    "TARGETED_INTERVENTION_V2_FINAL_READINESS_AUDIT.md": "97addc864f2c03378154eec160242bd9f639bed1d20929a6c0c82dc02b537dc7",
+    "TARGETED_V2_SCENARIO_MEMBERSHIP.md": "7d52390ac27cfeb97fc6e2b1ad106d2069cb9c7ce9a487e59f57e9f10f2dcb5d",
+    "validate_targeted_intervention_v2.py": "7e49fdf871e28d017673599ed22e871ae48e122a25fb94662c6519389ae36ae3"
+  },
+  "input_inventory_sha256": "e103d70174d5a5ca2deb2678fc7d32866bc1d9368c558456e4a03ec85f50483b",
+  "simulation_executed": false,
+  "dataset_modified": false,
+  "heldout_loaded": false,
+  "year_2025_used": false
+}
