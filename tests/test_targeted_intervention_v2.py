@@ -147,7 +147,7 @@ class ContractV2Tests(unittest.TestCase):
         self.assertTrue(all(window.score_start.year <= 2023 for window in windows if window.split == "TRAIN"))
         self.assertTrue(all(window.score_start.year == 2024 for window in windows if window.split == "VALIDATION"))
 
-    def test_unresolved_seasonal_preflight_bias_forces_review_required(self) -> None:
+    def test_historical_bias_is_preserved_but_locked_membership_is_independent(self) -> None:
         config = load_config()
         self.assertEqual(
             config["historical_seasonal_preflight_selection_bias_risk"],
@@ -157,18 +157,32 @@ class ContractV2Tests(unittest.TestCase):
             config["seasonal_preflight_independent_domain_qualification_established"]
         )
         self.assertEqual(
+            config["active_scenario_membership"]["scenario_selection_blocker"],
+            "RESOLVED_FOR_DECLARED_SYNTHETIC_DOMAIN",
+        )
+        self.assertEqual(
             dataset_readiness_status("full", True, config),
-            "REVIEW_REQUIRED",
+            "MORE_TARGETED_DATA_REQUIRED",
         )
         self.assertEqual(dataset_readiness_status("pilot", True, config), "PILOT_PASS")
 
-    def test_pilot_predeclares_failing_and_passing_contexts(self) -> None:
+    def test_pilot_uses_exact_approved_membership(self) -> None:
         config = load_config()
         self.assertEqual(
             config["pilot"]["scenario_ids_by_split"],
             {
-                "TRAIN": ["pa1_full_012"],
-                "VALIDATION": ["pa1_v2_replacement_005"],
+                "TRAIN": [
+                    "pa1_full_002",
+                    "pa1_full_004",
+                    "pa1_full_018",
+                    "pa1_full_021",
+                ],
+                "VALIDATION": [
+                    "pa1_full_003",
+                    "pa1_full_005",
+                    "pa1_v2_replacement_002",
+                    "pa1_v2_replacement_005",
+                ],
             },
         )
         selected = select_stage_windows("pilot", config["pilot"], parse_windows(config))
@@ -181,42 +195,41 @@ class ContractV2Tests(unittest.TestCase):
             ["validation_hot_solar_2024", "validation_reference_june_2024"],
         )
 
-    def test_full_scenario_membership_is_unchanged(self) -> None:
+    def test_full_scenario_membership_matches_locked_approval(self) -> None:
         config = load_config()
         audit = json.loads(
             (ROOT / "artifacts" / "actuator_identifiability_audit" / "actuator_audit_manifest.json").read_text()
         )
         manifest = read_v2_manifest()
-        manifest_by_id = {row["parameter_set_id"]: row for row in manifest}
-        eligible = [
-            identifier
-            for identifier in audit["active_development_scenario_ids"]
-            if manifest_by_id[identifier]["seasonal_preflight_status"] == "SEASONAL_PREFLIGHT_PASS"
-        ]
         selected = select_stage_partitions(
             "full",
             config["full"],
             manifest,
-            eligible,
+            audit["active_development_scenario_ids"],
             set(audit["held_out_scenario_ids_provenance_only"]),
         )
         self.assertEqual(
             {split: set(identifiers) for split, identifiers in selected.items()},
             {
                 "TRAIN": {
-                    "pa1_full_005",
-                    "pa1_full_012",
-                    "pa1_v2_replacement_004",
-                    "pa1_v2_replacement_006",
+                    "pa1_full_002",
+                    "pa1_full_004",
+                    "pa1_full_018",
+                    "pa1_full_021",
                 },
                 "VALIDATION": {
-                    "pa1_full_011",
-                    "pa1_full_017",
-                    "pa1_full_018",
+                    "pa1_full_003",
+                    "pa1_full_005",
+                    "pa1_v2_replacement_002",
                     "pa1_v2_replacement_005",
                 },
             },
         )
+
+    def test_full_generation_is_disabled_during_b2(self) -> None:
+        config = load_config()
+        self.assertFalse(config["full_generation_execution_enabled"])
+        self.assertEqual(config["dataset_status"], "MORE_TARGETED_DATA_REQUIRED")
 
     def test_schedule_duties_are_minute_aligned(self) -> None:
         self.assertTrue(all(schedule.duty_fraction * 3600 % 60 == 0 for schedule in parse_schedules(load_config()).values()))
