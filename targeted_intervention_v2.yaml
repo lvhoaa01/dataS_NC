@@ -15,8 +15,30 @@ model_training_executed: false
 final_tests_executed: false
 llm_used: false
 mpc_implemented: false
+full_generation_execution_enabled: false
+dataset_status: MORE_TARGETED_DATA_REQUIRED
 historical_seasonal_preflight_selection_bias_risk: HIGH
 seasonal_preflight_independent_domain_qualification_established: false
+
+active_scenario_membership:
+  status: ACTIVE_LOCKED_07C_B2
+  source: artifacts/targeted_intervention_v2/approved_scenario_membership_v2.json
+  rule_version: scenario_selection_rule_v2.0
+  rule_hash: fe678ac33adb68cddf92c34b928602f716f1c2bb488b4e7c2f60fea8ca2371ee
+  candidate_universe_version: final_approved_parameter_sets_v2.csv@sha256:b619270408e95eeef350e3a1686d3c8691cf01d5b25428981e5116122f69131a
+  upstream_provenance_status: ACCEPT_WITH_LIMITATION
+  scenario_selection_blocker: RESOLVED_FOR_DECLARED_SYNTHETIC_DOMAIN
+  scenario_ids_by_split:
+    TRAIN:
+      - pa1_full_002
+      - pa1_full_004
+      - pa1_full_018
+      - pa1_full_021
+    VALIDATION:
+      - pa1_full_003
+      - pa1_full_005
+      - pa1_v2_replacement_002
+      - pa1_v2_replacement_005
 
 reference_plan:
   source: FROZEN_VALIDATED_CONTROLLER_TRAJECTORY
@@ -113,12 +135,12 @@ schedules:
       - {day_offset: 1, start_hour: 18, duration_hours: 3}
 
 pilot:
-  scenarios_total: 2
-  scenarios_per_split: 1
+  scenarios_total: 8
+  scenarios_per_split: 4
   windows_per_split: 2
   scenario_ids_by_split:
-    TRAIN: [pa1_full_012]
-    VALIDATION: [pa1_v2_replacement_005]
+    TRAIN: [pa1_full_002, pa1_full_004, pa1_full_018, pa1_full_021]
+    VALIDATION: [pa1_full_003, pa1_full_005, pa1_v2_replacement_002, pa1_v2_replacement_005]
   window_ids_by_split:
     TRAIN: [train_humid_stress_2022, train_dry_vpd_2019]
     VALIDATION: [validation_hot_solar_2024, validation_reference_june_2024]
@@ -139,6 +161,9 @@ full:
   scenarios_total: 8
   scenarios_per_split: 4
   windows_per_split: 3
+  scenario_ids_by_split:
+    TRAIN: [pa1_full_002, pa1_full_004, pa1_full_018, pa1_full_021]
+    VALIDATION: [pa1_full_003, pa1_full_005, pa1_v2_replacement_002, pa1_v2_replacement_005]
   schedule_ids:
     - pump_low
     - pump_high

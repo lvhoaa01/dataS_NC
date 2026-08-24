@@ -50,7 +50,6 @@ from targeted_intervention_generation import (
     forcing_hash,
     load_verified_parameters,
     read_v2_manifest,
-    select_development_scenarios,
     sha256_file,
     verify_notebook05_full_evidence,
     write_json_atomic,
@@ -280,6 +279,34 @@ def load_config(path: Path = CONFIG_PATH) -> dict[str, Any]:
         raise TargetedInterventionError(
             "Independent seasonal-preflight domain qualification flag must be boolean"
         )
+    active = payload.get("active_scenario_membership")
+    if not isinstance(active, dict) or active.get("status") != "ACTIVE_LOCKED_07C_B2":
+        raise TargetedInterventionError("Targeted V2 membership is not actively locked")
+    if active.get("scenario_selection_blocker") != "RESOLVED_FOR_DECLARED_SYNTHETIC_DOMAIN":
+        raise TargetedInterventionError("Scenario-selection governance status is invalid")
+    approved = json.loads(
+        (ARTIFACT_ROOT / "approved_scenario_membership_v2.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    expected = {
+        "TRAIN": approved["train_ids"],
+        "VALIDATION": approved["validation_ids"],
+    }
+    if active.get("rule_hash") != approved.get("rule_hash"):
+        raise TargetedInterventionError("Active scenario-selection rule hash mismatch")
+    if active.get("scenario_ids_by_split") != expected:
+        raise TargetedInterventionError("Active membership differs from approved membership")
+    for stage_name in ("pilot", "full"):
+        stage = payload[stage_name]
+        if stage.get("scenario_ids_by_split") != expected:
+            raise TargetedInterventionError(
+                f"{stage_name} membership differs from the active locked membership"
+            )
+        if int(stage["scenarios_total"]) != 8 or int(stage["scenarios_per_split"]) != 4:
+            raise TargetedInterventionError(
+                f"{stage_name} scenario allocation differs from the approved 4/4 split"
+            )
     return payload
 
 
@@ -726,43 +753,38 @@ def dataset_hashes(paths: Iterable[Path]) -> dict[str, str]:
     return {path.relative_to(ROOT).as_posix(): sha256_file(path) for path in paths}
 
 
-def _scenario_partition(selected: Sequence[str], per_split: int) -> dict[str, list[str]]:
-    if len(selected) != per_split * 2:
-        raise TargetedInterventionError("Scenario partition does not match split allocation")
-    return {"TRAIN": list(selected[:per_split]), "VALIDATION": list(selected[per_split:])}
-
-
 def select_stage_partitions(
     mode: str,
     stage: Mapping[str, Any],
     manifest_rows: Sequence[Mapping[str, str]],
-    eligible_development_ids: Sequence[str],
+    approved_development_ids: Sequence[str],
     heldout_ids: set[str],
 ) -> dict[str, list[str]]:
-    explicit = stage.get("scenario_ids_by_split") if mode == "pilot" else None
-    if explicit is None:
-        selected = select_development_scenarios(
-            manifest_rows,
-            eligible_development_ids,
-            int(stage["scenarios_total"]),
+    del mode
+    explicit = stage.get("scenario_ids_by_split")
+    if not isinstance(explicit, Mapping) or set(explicit) != {"TRAIN", "VALIDATION"}:
+        raise TargetedInterventionError(
+            "Every Targeted V2 stage requires the explicit locked TRAIN/VALIDATION membership"
         )
-        partitions = _scenario_partition(selected, int(stage["scenarios_per_split"]))
-    else:
-        if set(explicit) != {"TRAIN", "VALIDATION"}:
-            raise TargetedInterventionError("Explicit pilot scenarios require TRAIN and VALIDATION")
-        partitions = {
-            split: [str(identifier) for identifier in explicit[split]]
-            for split in ("TRAIN", "VALIDATION")
-        }
-        expected_per_split = int(stage["scenarios_per_split"])
-        if any(len(partitions[split]) != expected_per_split for split in partitions):
-            raise TargetedInterventionError("Explicit pilot scenario split allocation mismatch")
-        flattened = partitions["TRAIN"] + partitions["VALIDATION"]
-        if len(flattened) != int(stage["scenarios_total"]) or len(set(flattened)) != len(flattened):
-            raise TargetedInterventionError("Explicit pilot scenarios are incomplete or duplicated")
-        ineligible = sorted(set(flattened) - set(eligible_development_ids))
-        if ineligible:
-            raise TargetedInterventionError(f"Explicit pilot scenarios are ineligible: {ineligible}")
+    partitions = {
+        split: [str(identifier) for identifier in explicit[split]]
+        for split in ("TRAIN", "VALIDATION")
+    }
+    expected_per_split = int(stage["scenarios_per_split"])
+    if any(len(partitions[split]) != expected_per_split for split in partitions):
+        raise TargetedInterventionError("Locked scenario split allocation mismatch")
+    flattened = partitions["TRAIN"] + partitions["VALIDATION"]
+    if len(flattened) != int(stage["scenarios_total"]) or len(set(flattened)) != len(flattened):
+        raise TargetedInterventionError("Locked scenarios are incomplete or duplicated")
+    manifest_ids = {str(row["parameter_set_id"]) for row in manifest_rows}
+    missing = sorted(set(flattened) - manifest_ids)
+    if missing:
+        raise TargetedInterventionError(f"Locked scenarios are absent from the manifest: {missing}")
+    unapproved = sorted(set(flattened) - set(approved_development_ids))
+    if unapproved:
+        raise TargetedInterventionError(
+            f"Locked scenarios are outside the approved development universe: {unapproved}"
+        )
     if (set(partitions["TRAIN"]) | set(partitions["VALIDATION"])) & heldout_ids:
         raise TargetedInterventionError("Held-out scenario selected")
     return partitions
@@ -882,11 +904,19 @@ def release_data_dictionary(frame: pd.DataFrame) -> str:
 
 
 def seasonal_preflight_review_required(config: Mapping[str, Any]) -> bool:
+    active = config.get("active_scenario_membership", {})
+    independent_membership_resolves_current_blocker = (
+        active.get("status") == "ACTIVE_LOCKED_07C_B2"
+        and active.get("scenario_selection_blocker")
+        == "RESOLVED_FOR_DECLARED_SYNTHETIC_DOMAIN"
+        and active.get("upstream_provenance_status") == "ACCEPT_WITH_LIMITATION"
+    )
     return (
         str(config["historical_seasonal_preflight_selection_bias_risk"]) == "HIGH"
         and not bool(
             config["seasonal_preflight_independent_domain_qualification_established"]
         )
+        and not independent_membership_resolves_current_blocker
     )
 
 
@@ -899,6 +929,8 @@ def dataset_readiness_status(
         return "PILOT_PASS" if scientific_gates_pass else "MORE_TARGETED_DATA_REQUIRED"
     if seasonal_preflight_review_required(config):
         return "REVIEW_REQUIRED"
+    if not bool(config.get("full_generation_execution_enabled", False)):
+        return "MORE_TARGETED_DATA_REQUIRED"
     return (
         "READY_FOR_ACTION_CONDITIONED_MODELING"
         if scientific_gates_pass
@@ -911,6 +943,10 @@ def generate(mode: str, *, write_release: bool = True) -> dict[str, Any]:
         raise ValueError("mode must be pilot or full")
     started = time.perf_counter()
     config = load_config()
+    if mode == "full" and not bool(config.get("full_generation_execution_enabled", False)):
+        raise TargetedInterventionError(
+            "Full regeneration is disabled during Milestone 07C-B2"
+        )
     stage = config[mode]
     physics_warmup_hours = int(config["physics_warmup_hours"])
     persisted_lead_in_hours = int(config["persisted_lead_in_hours"])
@@ -923,14 +959,8 @@ def generate(mode: str, *, write_release: bool = True) -> dict[str, Any]:
     heldout_ids = set(audit_manifest["held_out_scenario_ids_provenance_only"])
     manifest_rows = read_v2_manifest(V2_MANIFEST_PATH)
     manifest_by_id = {row["parameter_set_id"]: row for row in manifest_rows}
-    eligible_development_ids = [
-        identifier
-        for identifier in development_ids
-        if manifest_by_id[identifier]["seasonal_preflight_status"]
-        == "SEASONAL_PREFLIGHT_PASS"
-    ]
     partitions = select_stage_partitions(
-        mode, stage, manifest_rows, eligible_development_ids, heldout_ids
+        mode, stage, manifest_rows, development_ids, heldout_ids
     )
     windows = parse_windows(config)
     windows_by_split = select_stage_windows(mode, stage, windows)
@@ -1261,12 +1291,10 @@ def generate(mode: str, *, write_release: bool = True) -> dict[str, Any]:
         "scenarios": len(set(frame["scenario_id"])),
         "windows": frame["window_id"].nunique(),
         "split_scenarios": split_scenarios,
-        "scenario_eligibility_filter": "DEVELOPMENT_AND_SEASONAL_PREFLIGHT_PASS_HISTORICAL_UNDER_REVIEW",
-        "stage_selection_rule": (
-            "EXPLICIT_ROOT_CAUSE_PILOT_CONTEXTS"
-            if mode == "pilot"
-            else "DETERMINISTIC_MAXIMIN_UNCHANGED"
-        ),
+        "scenario_eligibility_filter": "LOCKED_APPROVED_DEVELOPMENT_MEMBERSHIP_NO_OUTCOME_FILTER",
+        "stage_selection_rule": "EXPLICIT_LOCKED_07C_B2_MEMBERSHIP",
+        "scenario_selection_rule_hash": config["active_scenario_membership"]["rule_hash"],
+        "scenario_membership_source": config["active_scenario_membership"]["source"],
         "initialization_rule": "UNIFORM_21_DAY_PHYSICS_WARMUP_72_HOUR_PERSISTENCE",
         "scientific_gates_pass": scientific_gates_pass,
         "readiness_blockers": readiness_blockers,
