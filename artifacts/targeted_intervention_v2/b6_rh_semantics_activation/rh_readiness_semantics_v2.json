@@ -1,0 +1,75 @@
+{
+  "default_model_feature_policy": {
+    "warning_and_provenance_fields": false
+  },
+  "flag_schema_version": "limited_fidelity_flag_schema_v2.0",
+  "hard_failure_criteria": [
+    "SCHEMA_VALID",
+    "FINITE_AND_NUMERICALLY_STABLE",
+    "NON_RH_PHYSICS_GUARDS_PASS",
+    "CONSERVATION_PASS",
+    "CAUSAL_VALIDITY_PASS",
+    "TEMPORAL_AND_LIFECYCLE_PASS",
+    "ACTION_SEMANTICS_PASS",
+    "NO_LEAKAGE",
+    "PAIR_INTEGRITY_PASS"
+  ],
+  "historical_b3_gate_policy": "PRESERVE_26_OF_27_AND_OLD_GATE_12_FAIL",
+  "humidity_target_policy": "RETAIN_ORIGINAL_WITH_LIMITED_FIDELITY_FLAG",
+  "limited_fidelity_warning_criteria": {
+    "aggregate_physics_rh_only_failure": "WARNING_NOT_HARD_FAILURE",
+    "persistent_run": "rh_saturation_fraction_scored > 0.05",
+    "row": "is_scored == 1 AND air_humidity_end >= 100.0 - 1e-9"
+  },
+  "multivariate_target_policy": "HUMIDITY_DIMENSION_LIMITED_WHOLE_VECTOR_VALID",
+  "pair_flag_definitions": {
+    "pair_limited_fidelity_warning_present": "CONTROL_OR_INTERVENTION_WARNING",
+    "pair_validation_pass": "INDEPENDENT_EXISTING_PAIR_VALIDATION"
+  },
+  "plus_1h_reporting_policy": [
+    "OVERALL",
+    "NON_SATURATED_TARGETS",
+    "SATURATED_OR_LIMITED_FIDELITY_TARGETS"
+  ],
+  "plus_3h_reporting_policy": [
+    "OVERALL",
+    "NON_SATURATED_TARGETS",
+    "SATURATED_OR_LIMITED_FIDELITY_TARGETS",
+    "PATH_CONTAINS_SATURATION_WARNING"
+  ],
+  "post_hoc_bias_controls": [
+    "semantics and schema committed before re-audit",
+    "no new threshold",
+    "no scenario/run/failure allowlist",
+    "no saturated row exclusion",
+    "no simulation, regeneration, action or physics change",
+    "historical B3 audit remains immutable"
+  ],
+  "release_claim_level": "LEVEL_3_PHYSICS_INFORMED_SYNTHETIC",
+  "rh_guard_role": "SIMULATOR_DOMAIN_WARNING",
+  "rh_guard_value": 0.05,
+  "row_flag_definitions": {
+    "humidity_target_limited_fidelity": "EQUALS_RH_TARGET_AT_SATURATION_CAP",
+    "near_saturation_domain_warning": "EQUALS_RH_TARGET_AT_SATURATION_CAP",
+    "rh_target_at_saturation_cap": "SCORED_RH_END_AT_CANONICAL_CAP"
+  },
+  "run_flag_definitions": {
+    "hard_scientific_validity_pass": "AND_OF_ALL_HARD_FAILURE_CRITERIA",
+    "limited_fidelity_warning_present": "ANY_SCORED_WARNING_OR_PERSISTENT_WARNING",
+    "rh_persistent_saturation_warning": "FRACTION_STRICTLY_GREATER_THAN_0.05",
+    "rh_saturation_fraction_scored": "SATURATED_SCORED_TARGET_ROWS_DIVIDED_BY_SCORED_ROWS",
+    "training_eligible": "EQUALS_HARD_SCIENTIFIC_VALIDITY_PASS"
+  },
+  "saturation_cap_percent": 100.0,
+  "saturation_tolerance": 1e-09,
+  "semantics_bundle_hash": "d4d8a5fa7ebc07b3a6c05c245fe6c0bca9e0163feae09698d74e755b49deb804",
+  "semantics_version": "targeted_v2_rh_readiness_semantics_v2.0",
+  "source_b5_decision_hash": "573ba4123314a456e71fb2fece2ac1beeee20fb5856242b4a05ab70b258bcd3c",
+  "source_b5_primary_decision": "D2_RECLASSIFY_GUARD_AS_DOMAIN_WARNING",
+  "source_semantics_commit": "eac49db4a2ebe310c46228438f4e6675e1c3c332",
+  "training_eligibility_rule": {
+    "rh_warning_alone_excludes": false,
+    "run": "hard_scientific_validity_pass",
+    "scored_row": "is_scored AND hard_scientific_validity_pass AND required_pair_integrity_pass"
+  }
+}
