@@ -1,0 +1,27 @@
+{
+  "actual": {
+    "control_context_count": 24,
+    "intervention_run_count": 144,
+    "pair_count": 144,
+    "persisted_rows": 20160,
+    "scenario_count": 8,
+    "scored_rows": 8064,
+    "unique_run_count": 168,
+    "weather_context_count": 24
+  },
+  "completed_at_utc": "2026-08-24T08:44:51+00:00",
+  "config_sha256": "058090c60f7723e174311b349711b7b5b92e8e606c97cde22512ed1b1e64c610",
+  "execution_attempt_count": 1,
+  "execution_version": "targeted_v2_b3_execution_v1.0",
+  "expectation_sha256": "e72b03e58d2e0ab443699ca57233ffddaa7bbde2d0ca693be80350c0dc1dd932",
+  "fan_rule_sha256": "cecc1d663f1207d72494372a762bd16c68d9799a6087863b72fceec974f38585",
+  "git_commit_at_generation_start": "f5f2b94c18cb708dafea76d0dfc8f0ceeed394ff",
+  "infrastructure_retry_count": 0,
+  "pre_run_freeze_sha256": "a5112ed5cfc09833f7df6e44a68a91a98f3c4dfb1c99e4388ae137354365bc62",
+  "resume_or_retry_used": false,
+  "runtime_seconds": 844.1744754000101,
+  "scientific_candidate_gates_pass": false,
+  "scientific_design_change_count": 0,
+  "started_at_utc": "2026-08-24T08:30:48+00:00",
+  "status": "COMPLETE_WITH_SCIENTIFIC_FAILURE"
+}

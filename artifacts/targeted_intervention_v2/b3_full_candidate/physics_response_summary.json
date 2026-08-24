@@ -1,0 +1,90 @@
+{
+  "mean_intervention_minus_control": {
+    "TRAIN:fan_state:fan_high": {
+      "air_humidity_end": -0.11229800843330967,
+      "air_temperature_end": -0.003288853323528968,
+      "light_lux_end": 0.0,
+      "soil_moisture_end": -6.787966779222695e-06,
+      "soil_temperature_end": -0.001395236243873721
+    },
+    "TRAIN:fan_state:fan_low": {
+      "air_humidity_end": 0.0014270538751761776,
+      "air_temperature_end": -0.0008200611223195141,
+      "light_lux_end": 0.0,
+      "soil_moisture_end": -2.9440829668652435e-06,
+      "soil_temperature_end": -0.0007533161896132426
+    },
+    "TRAIN:grow_light_state:grow_light_high": {
+      "air_humidity_end": -0.2213722484778857,
+      "air_temperature_end": 0.07217348681605983,
+      "light_lux_end": 1250.0,
+      "soil_moisture_end": -0.00023198929249037333,
+      "soil_temperature_end": 0.02275958744282014
+    },
+    "TRAIN:grow_light_state:grow_light_low": {
+      "air_humidity_end": -0.08818035317850433,
+      "air_temperature_end": 0.017999657410675954,
+      "light_lux_end": 0.0,
+      "soil_moisture_end": -0.00019023770589972946,
+      "soil_temperature_end": 0.017965170874691627
+    },
+    "TRAIN:pump_state:pump_high": {
+      "air_humidity_end": 3.6992732618713737,
+      "air_temperature_end": -0.19342355947225365,
+      "light_lux_end": 0.0,
+      "soil_moisture_end": 0.06430666132477335,
+      "soil_temperature_end": -0.06863846918896283
+    },
+    "TRAIN:pump_state:pump_low": {
+      "air_humidity_end": 3.0950743935963585,
+      "air_temperature_end": -0.1640019265418461,
+      "light_lux_end": 0.0,
+      "soil_moisture_end": 0.04917578014186814,
+      "soil_temperature_end": -0.05598134267868878
+    },
+    "VALIDATION:fan_state:fan_high": {
+      "air_humidity_end": -0.0718794086417196,
+      "air_temperature_end": -0.0021653868757972716,
+      "light_lux_end": 0.0,
+      "soil_moisture_end": -2.2211342693841658e-06,
+      "soil_temperature_end": -0.0008811096548026846
+    },
+    "VALIDATION:fan_state:fan_low": {
+      "air_humidity_end": -0.0011800164109613636,
+      "air_temperature_end": -0.0005637666686380981,
+      "light_lux_end": 0.0,
+      "soil_moisture_end": -1.0968690793682762e-06,
+      "soil_temperature_end": -0.0004937615938777987
+    },
+    "VALIDATION:grow_light_state:grow_light_high": {
+      "air_humidity_end": -0.22482581769935703,
+      "air_temperature_end": 0.07259358475003114,
+      "light_lux_end": 1250.0,
+      "soil_moisture_end": -0.00020649042848367458,
+      "soil_temperature_end": 0.024731284073572533
+    },
+    "VALIDATION:grow_light_state:grow_light_low": {
+      "air_humidity_end": -0.08847493780020303,
+      "air_temperature_end": 0.01810830590193772,
+      "light_lux_end": 0.0,
+      "soil_moisture_end": -0.00017025736441467134,
+      "soil_temperature_end": 0.01930481262638322
+    },
+    "VALIDATION:pump_state:pump_high": {
+      "air_humidity_end": 3.704920511846661,
+      "air_temperature_end": -0.210957229779761,
+      "light_lux_end": 0.0,
+      "soil_moisture_end": 0.05862460604031431,
+      "soil_temperature_end": -0.07843784939776265
+    },
+    "VALIDATION:pump_state:pump_low": {
+      "air_humidity_end": 3.025319036416396,
+      "air_temperature_end": -0.17565931463092885,
+      "light_lux_end": 0.0,
+      "soil_moisture_end": 0.044780849723715765,
+      "soil_temperature_end": -0.06372485602236592
+    }
+  },
+  "role": "DESCRIPTIVE_POST_SIMULATION_AUDIT_ONLY",
+  "used_for_selection_or_tuning": false
+}
