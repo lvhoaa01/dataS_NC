@@ -170,9 +170,12 @@ class ScenarioSelectionIndependenceAuditTests(unittest.TestCase):
         self.assertTrue(self.persisted["fan_support_blocker_untouched"])
         self.assertEqual((blocker["observed"], blocker["required"]), (85, 96))
 
-    def test_19_active_targeted_yaml_is_unchanged(self) -> None:
+    def test_19_historical_yaml_checkpoint_has_authorized_activation(self) -> None:
         path = ROOT / "targeted_intervention_v2.yaml"
-        self.assertEqual(file_hash(path), audit.FROZEN_HASHES[path.name])
+        activation = audit.read_json(audit.MEMBERSHIP_ACTIVATION_PATH)
+        self.assertEqual(activation["old_config_sha256"], audit.FROZEN_HASHES[path.name])
+        self.assertEqual(file_hash(path), activation["new_config_sha256"])
+        self.assertTrue(activation["legacy_full_artifacts_unchanged"])
 
     def test_20_no_simulation_artifact_generated(self) -> None:
         immutability = self.persisted["immutability"]

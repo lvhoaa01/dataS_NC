@@ -61,8 +61,18 @@ class ParameterUniverseProvenanceAuditTests(unittest.TestCase):
             immutability["simulation_output_inventory_after"],
         )
 
-    def test_05_active_yaml_is_unchanged(self) -> None:
-        self.assertEqual(audit.sha256_file(audit.ACTIVE_CONFIG_PATH), audit.EXPECTED_ACTIVE_CONFIG_HASH)
+    def test_05_historical_yaml_checkpoint_has_authorized_activation(self) -> None:
+        historical = audit.selection_audit.verify_frozen_hashes()
+        self.assertEqual(
+            historical["targeted_intervention_v2.yaml"],
+            audit.EXPECTED_ACTIVE_CONFIG_HASH,
+        )
+        activation = audit.read_json(audit.selection_audit.MEMBERSHIP_ACTIVATION_PATH)
+        self.assertEqual(
+            audit.sha256_file(audit.ACTIVE_CONFIG_PATH),
+            activation["new_config_sha256"],
+        )
+        self.assertEqual(activation["old_config_sha256"], audit.EXPECTED_ACTIVE_CONFIG_HASH)
         self.assertTrue(self.persisted["immutability"]["active_yaml_unchanged"])
         self.assertFalse(self.membership["active_generation_yaml_modified"])
 

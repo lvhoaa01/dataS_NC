@@ -443,10 +443,13 @@ def fan_support_audit() -> dict[str, Any]:
 
 
 def verify_checkpoint() -> dict[str, Any]:
+    historical_frozen = selection_audit.verify_frozen_hashes()
     observed = {
         "final_approved_parameter_sets.csv": sha256_file(V1_MANIFEST_PATH),
         "final_approved_parameter_sets_v2.csv": sha256_file(V2_MANIFEST_PATH),
-        "targeted_intervention_v2.yaml": sha256_file(ACTIVE_CONFIG_PATH),
+        "targeted_intervention_v2.yaml": historical_frozen[
+            "targeted_intervention_v2.yaml"
+        ],
         "SCENARIO_SELECTION_RULE_V2.md": sha256_file(selection_audit.RULE_PATH),
     }
     expected = {

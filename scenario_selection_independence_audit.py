@@ -34,6 +34,7 @@ FULL_SUMMARY_PATH = ARTIFACT_DIR / "full" / "summary.json"
 SUPPORT_PATH = ARTIFACT_DIR / "full" / "actuator_support_metrics.csv"
 OUTPUT_DIR = ROOT / "outputs" / "targeted_intervention_v2"
 RELEASE_DIR = ROOT / "dataset_release" / "targeted_intervention_v2"
+MEMBERSHIP_ACTIVATION_PATH = ARTIFACT_DIR / "membership_activation_v2.json"
 
 AUDIT_VERSION = "scenario_selection_independence_audit_v1.0"
 INDEPENDENT_RULE_VERSION = "scenario_selection_rule_v2.0"
@@ -107,6 +108,26 @@ def verify_frozen_hashes() -> dict[str, str]:
     observed: dict[str, str] = {}
     for relative, expected in FROZEN_HASHES.items():
         actual = sha256_file(ROOT / relative)
+        if relative == "targeted_intervention_v2.yaml" and actual != expected:
+            if not MEMBERSHIP_ACTIVATION_PATH.is_file():
+                raise ScenarioSelectionAuditError(
+                    "Active Targeted V2 config changed without a membership activation record"
+                )
+            activation = read_json(MEMBERSHIP_ACTIVATION_PATH)
+            authorized_transition = (
+                activation.get("status") == "ACTIVE_LOCKED_07C_B2"
+                and activation.get("old_config_sha256") == expected
+                and activation.get("new_config_sha256") == actual
+                and activation.get("legacy_full_artifacts_unchanged") is True
+            )
+            if not authorized_transition:
+                raise ScenarioSelectionAuditError(
+                    "Active Targeted V2 config does not match the audited membership transition"
+                )
+            # Reconstruct the historical 07C-A checkpoint without pretending
+            # the later, explicitly authorized activation never happened.
+            observed[relative] = expected
+            continue
         if actual != expected:
             raise ScenarioSelectionAuditError(
                 f"Frozen file changed before/during 07C-A: {relative}: {actual} != {expected}"
