@@ -1,2 +1,3 @@
 # Preserve byte-level hashes for committed scientific intervention artifacts.
 outputs/targeted_intervention_v1/** -text
+TARGETED_INTERVENTION_DATASET_V2/** -text
