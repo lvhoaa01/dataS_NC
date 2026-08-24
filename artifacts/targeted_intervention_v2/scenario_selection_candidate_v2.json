@@ -1,0 +1,57 @@
+{
+  "manifest_version": "scenario_selection_candidate_v2.0",
+  "status": "PROPOSAL_ONLY_NOT_ACTIVE",
+  "case": "CASE_C",
+  "independent_rule_version": "scenario_selection_rule_v2.0",
+  "predeclared_rule_commit": "b053756fd066126f576eb21aff8ecdddb4843fed",
+  "predeclared_rule_sha256": "fe678ac33adb68cddf92c34b928602f716f1c2bb488b4e7c2f60fea8ca2371ee",
+  "selected_ids_order": [
+    "pa1_v2_replacement_002",
+    "pa1_v2_replacement_005",
+    "pa1_full_004",
+    "pa1_full_002",
+    "pa1_full_003",
+    "pa1_full_018",
+    "pa1_full_005",
+    "pa1_full_021"
+  ],
+  "selected_ids": [
+    "pa1_full_002",
+    "pa1_full_003",
+    "pa1_full_004",
+    "pa1_full_005",
+    "pa1_full_018",
+    "pa1_full_021",
+    "pa1_v2_replacement_002",
+    "pa1_v2_replacement_005"
+  ],
+  "proposed_split": {
+    "TRAIN": [
+      "pa1_full_002",
+      "pa1_full_004",
+      "pa1_full_018",
+      "pa1_full_021"
+    ],
+    "VALIDATION": [
+      "pa1_full_003",
+      "pa1_full_005",
+      "pa1_v2_replacement_002",
+      "pa1_v2_replacement_005"
+    ]
+  },
+  "split_metric": {
+    "train_coverage_radius": 0.6656795550587451,
+    "validation_coverage_radius": 0.6398100313495217,
+    "maximum_split_coverage_radius": 0.6656795550587451,
+    "coverage_radius_imbalance": 0.025869523709223352,
+    "train_minimum_pairwise_distance": 0.4853581818148912,
+    "validation_minimum_pairwise_distance": 0.5579754124062981,
+    "minimum_split_pairwise_distance": 0.4853581818148912
+  },
+  "active_targeted_intervention_v2_yaml_modified": false,
+  "dataset_regeneration_executed": false,
+  "simulation_authorized": false,
+  "heldout_loaded": false,
+  "year_2025_used": false,
+  "warning": "Proposal for a later milestone; not an active dataset membership change."
+}

@@ -218,42 +218,141 @@ HISTORICAL_SELECTION_BIAS = HIGH
 
 ## 8. Quy tắc lựa chọn độc lập mới
 
-Chưa thực thi tại checkpoint lịch sử này. Quy tắc sẽ được predeclare trong
-`SCENARIO_SELECTION_RULE_V2.md` và khóa trước khi xem selected IDs.
+Quy tắc `scenario_selection_rule_v2.0` được predeclare tại
+`SCENARIO_SELECTION_RULE_V2.md`, commit `b053756` và SHA-256
+`fe678ac33adb68cddf92c34b928602f716f1c2bb488b4e7c2f60fea8ca2371ee`
+**trước** khi selector được chạy.
+
+Quy tắc dùng `K=8`; điểm đầu là scenario gần tâm cố định
+`(0.5, 0.5, 0.5, 0.5, 0.5)` nhất; mỗi bước sau chọn maximum minimum Euclidean
+distance tới tập đã chọn; mọi tie dùng `parameter_set_id` tăng dần. Không có
+trọng số và không có field outcome.
 
 ## 9. Parameter space và normalization
 
-Chưa thực thi. Nguồn bounds dự kiến phải là `joint_parameter_space.yaml`, không
-phải min/max của current 8 hoặc outcome-filtered 17.
+Selector dùng năm trục vật lý:
+
+```text
+C_d, eta_s, C_s_J_K, irrigation_flow_L_h, ET_scale
+```
+
+Normalization là `(x - lower) / (upper - lower)` với bounds predeclared tương
+ứng: `0.20..0.65`, `0.10..0.20`, `60000..90000`, `5..15`, `1..1.3`. Source
+runtime được đối chiếu trực tiếp với `joint_parameter_space.yaml`. Không dùng
+min/max của current 8, 17 seasonal-pass candidates hoặc 20 development records.
 
 ## 10. Kết quả lựa chọn độc lập
 
-Chưa thực thi.
+Selection order của rule đã khóa là:
+
+```text
+1. pa1_v2_replacement_002
+2. pa1_v2_replacement_005
+3. pa1_full_004
+4. pa1_full_002
+5. pa1_full_003
+6. pa1_full_018
+7. pa1_full_005
+8. pa1_full_021
+```
+
+Ba trong số này (`pa1_full_002`, `003`, `004`) chính là các development
+scenario mà filter lịch sử đã loại bằng RH outcome. Việc chúng xuất hiện là hệ
+quả trực tiếp của bỏ outcome filter và phủ parameter space; không phải bằng
+chứng mới về physics validity, vì 07C-A không chạy simulator.
 
 ## 11. So sánh current 8 vs independent 8
 
-Chưa thực thi.
+| Nhóm | Sorted IDs |
+|---|---|
+| Current 8 | `full_005`, `full_011`, `full_012`, `full_017`, `full_018`, `replacement_004`, `replacement_005`, `replacement_006` |
+| Independent 8 | `full_002`, `full_003`, `full_004`, `full_005`, `full_018`, `full_021`, `replacement_002`, `replacement_005` |
+
+Intersection chỉ có ba ID: `pa1_full_005`, `pa1_full_018`,
+`pa1_v2_replacement_005`.
+
+```text
+EXACT_MEMBERSHIP_MATCH = NO
+CASE = CASE_C
+```
+
+Không áp dụng lập luận “gần giống”; mức trùng là 3/8 và rule exact đã fail.
 
 ## 12. Độ phủ không gian tham số
 
-Chưa thực thi.
+Các metric dưới đây chỉ dùng normalized parameter vectors của 20 development
+candidates:
+
+| Metric | Current 8 | Independent 8 |
+|---|---:|---:|
+| Minimum pairwise distance | 0,381717 | 0,476150 |
+| Median pairwise distance | 0,621387 | 0,684069 |
+| Coverage radius | 0,454567 | 0,466034 |
+| Mean nearest-selected distance | 0,213922 | 0,216413 |
+
+Current 8 có radius/mean-nearest hơi nhỏ hơn, trong khi independent 8 có
+separation nội bộ lớn hơn. Đây không phải lý do đổi selector: rule đã predeclare
+central-first rồi sequential maximin, không phải global minimization của
+coverage radius.
+
+| Parameter | Current normalized span | Independent normalized span |
+|---|---:|---:|
+| `C_d` | 0,3963 | 0,5776 |
+| `eta_s` | 0,5221 | 0,6800 |
+| `C_s_J_K` | 0,7178 | 0,8157 |
+| `irrigation_flow_L_h` | 0,4477 | 0,5119 |
+| `ET_scale` | 0,6061 | 0,6879 |
+
+Khoảng cách nearest-selected của từng development candidate và physical/norm
+min/max đầy đủ được lưu trong machine-readable artifact.
 
 ## 13. TRAIN / VALIDATION split audit
 
-Chưa có kết luận độc lập. Current partition là first-4/last-4 của selector lịch
-sử và vì thế kế thừa universe outcome-filtered. Một fallback partition chỉ dùng
-parameter-space coverage sẽ được định nghĩa trước trong rule V2.
+Vì membership không exact, current 4/4 split và independent 4/4 split không có
+cùng universe tám ID:
+
+```text
+SPLIT_MATCH = NOT_APPLICABLE
+```
+
+Theo fallback metric đã khóa trước selection, proposal 4/4 là:
+
+- TRAIN: `pa1_full_002`, `pa1_full_004`, `pa1_full_018`, `pa1_full_021`;
+- VALIDATION: `pa1_full_003`, `pa1_full_005`,
+  `pa1_v2_replacement_002`, `pa1_v2_replacement_005`.
+
+Proposal xét mọi partition 4/4 và chỉ dùng coverage radius cùng minimum
+pairwise distance. Maximum split radius là 0,665680; imbalance là 0,025870.
+Đây chỉ là proposal trong
+`artifacts/targeted_intervention_v2/scenario_selection_candidate_v2.json`;
+active config không thay đổi.
 
 ## 14. Kết luận về current scenario set
 
-Chưa kết luận trước khi quy tắc độc lập bị khóa và chạy.
+```text
+CURRENT_SCENARIO_SET_INDEPENDENTLY_REQUALIFIED = false
+SCENARIO_RESELECTION_REQUIRED = true
+SELECTION_BIAS_BLOCKER = UNRESOLVED
+HISTORICAL_SELECTION_BIAS = HIGH
+```
+
+Kết luận không nói current trajectories sai physics. Nó chỉ nói current tám
+scenario không thể được tái tạo bởi rule đại diện parameter space đã khóa, khi
+candidate universe không bị điều kiện hóa thêm bởi downstream outcome.
 
 ## 15. Ảnh hưởng tới Targeted V2 readiness
 
-Ở checkpoint này status vẫn `REVIEW_REQUIRED`. Không có kết quả nào trong
-07C-A được phép tạo READY release. Fan support 85/96 vẫn là blocker độc lập.
+Dataset giữ `REVIEW_REQUIRED`. Không có simulation hoặc dataset generation;
+active `targeted_intervention_v2.yaml`, current full artifacts, Canonical V2,
+Targeted V1 và M07 V1 giữ nguyên hash. Held-out không được load và 2025 không
+được dùng.
+
+Fan support 85/96 vẫn là blocker độc lập và chưa được xử lý. Không có kết quả
+nào trong 07C-A được phép tạo READY release.
 
 ## 16. Việc cần làm ở Milestone 07C-B
 
-Chỉ được xác định sau kết quả independent selector. Không redesign fan trong
-07C-A.
+Trước khi redesign fan, phải giải quyết scenario membership/split bằng candidate
+manifest độc lập. Cần một milestone sau phê duyệt proposal, cập nhật active
+membership theo rule và chỉ khi được phép mới thực hiện bounded pilot. Không
+được dùng physics outcome mới để thay đổi selector hoặc quay lại current 8.
