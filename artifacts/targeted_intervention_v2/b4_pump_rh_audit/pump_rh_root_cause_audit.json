@@ -1,0 +1,1966 @@
+{
+  "audit_version": "targeted_v2_b4_pump_rh_root_cause_v1.0",
+  "created_at_utc": "2026-08-24T09:37:21+00:00",
+  "source_b3_commit": "0b1ac252237a4a49dcc8d8bc9f480ee0e798dc26",
+  "b3_dataset_status": "REVIEW_REQUIRED",
+  "root_cause_audit_status": "ROOT_CAUSE_IDENTIFIED",
+  "b3_checkpoint": {
+    "full_scientific_attempt": 1,
+    "infrastructure_retries": 0,
+    "scientific_design_changes": 0,
+    "runs": 168,
+    "pairs": 144,
+    "persisted_rows": 20160,
+    "scored_rows": 8064,
+    "physics_pass": 165,
+    "physics_fail": 3,
+    "pair_pass": 144,
+    "readiness_pass": 26,
+    "readiness_fail": 1,
+    "only_failed_gate": "EVERY_REQUIRED_RUN_PHYSICS_PASS"
+  },
+  "failed_run_ids": [
+    "b3_run_0036_intervention",
+    "b3_run_0037_intervention",
+    "b3_run_0100_intervention"
+  ],
+  "matched_control_ids": [
+    "b3_run_0035_control",
+    "b3_run_0098_control"
+  ],
+  "rh_guard_value": 0.05,
+  "rh_guard_provenance": {
+    "classification": "PROJECT_HEURISTIC",
+    "first_project_commit": "b71d834abddbdf87b051077ad3962f7344b018be",
+    "v2_predeclared_commit": "11d68d6cf106a74e8cdd9b17a0bd91dfdb873a42",
+    "external_physical_or_empirical_derivation_found": false,
+    "denominator": "48_SCORED_HOURLY_ROWS",
+    "saturation_definition": "humidity_inside_true >= 100.0 - 1e-9",
+    "lead_in_in_denominator": false,
+    "predeclared_before_b3_failures": true
+  },
+  "rh_guard_role": {
+    "original": [
+      "SIMULATOR_VALIDITY_GATE",
+      "PARAMETER_QUALIFICATION_GATE"
+    ],
+    "current": "DATASET_READINESS_GATE",
+    "role_match": "PARTIAL_MATCH",
+    "rh_100_necessarily_numerical_failure": false
+  },
+  "pump_action_envelope": {
+    "pump_low": {
+      "duty_fraction": 0.016666666666666666,
+      "episode_offsets_hours": [
+        4,
+        9,
+        19,
+        25
+      ],
+      "episode_duration_hours": 3,
+      "episode_count": 4
+    },
+    "pump_high": {
+      "duty_fraction": 0.03333333333333333,
+      "episode_offsets_hours": [
+        0,
+        29,
+        37,
+        42
+      ],
+      "episode_duration_hours": 3,
+      "episode_count": 4
+    },
+    "irrigation_flow_interpretation": "scenario-specific effective_flow_L_h multiplied by assigned duty",
+    "hardware_prior": "5-15 L/h engineering/hardware range; assigned B3 levels remain synthetic stress priors",
+    "hardware_calibrated": false
+  },
+  "pump_action_envelope_provenance": "SIMULATOR_PRIOR",
+  "equation_pathway": {
+    "soil_water": "dtheta/dt=(q_irrigation*pump-ET/rho_water-drainage)/root_volume",
+    "water_stress": "Ks=1 above depletion threshold; linear toward zero at wilting point",
+    "et": "ET=A_eff*Ks*(k_R*crop_radiation+k_D*max(VPD,0))",
+    "vapor": "drho_v/dt=(ET+q_vent*(rho_v,out-rho_v,in)-m_cond)/V",
+    "rh": "rho_v,T -> vapor pressure -> saturation vapor pressure -> 100*e/e_s, clipped [0,100]",
+    "thermal": "ET -> latent heat sink -> lower T_air -> lower e_s(T) -> higher RH",
+    "source_functions": [
+      "physics.crop.water_stress_coefficient",
+      "physics.crop.evapotranspiration_rate",
+      "physics.soil.soil_moisture_derivative",
+      "physics.greenhouse.vapor_density_derivative",
+      "physics.greenhouse.indoor_temperature_derivative",
+      "physics.atmosphere.relative_humidity_from_state",
+      "physics.simulator.rk4_step"
+    ]
+  },
+  "per_failure": [
+    {
+      "run_id": "b3_run_0036_intervention",
+      "pair_id": "b3_pair_0030",
+      "matched_control_id": "b3_run_0035_control",
+      "scenario": "pa1_full_004",
+      "split": "TRAIN",
+      "weather_window": "train_humid_stress_2022",
+      "pump_level": "pump_low",
+      "saturation_fraction": 0.125,
+      "saturation_hours": 6,
+      "matched_control_fraction": 0.0,
+      "onset": "2022-11-11 08:00:00",
+      "recovery": [
+        {
+          "start": "2022-11-11 08:00:00",
+          "last_saturated_timestamp": "2022-11-11 13:00:00",
+          "hours": 6,
+          "recovery_below_saturation": "2022-11-11 14:00:00",
+          "hours_to_recovery_after_last_saturated_state": 1
+        }
+      ],
+      "event_alignment": {
+        "events": [
+          {
+            "event_number": 1,
+            "offset_hours": 4,
+            "event_start": "2022-11-10 04:00:00",
+            "event_end_exclusive": "2022-11-10 07:00:00",
+            "control_assigned_pump_3h": [
+              0.0,
+              0.0,
+              0.0166666666666666
+            ],
+            "intervention_assigned_pump_3h": [
+              0.0166666666666666,
+              0.0166666666666666,
+              0.0166666666666666
+            ],
+            "matched_delta_u_pump_3h": [
+              0.0166666666666666,
+              0.0166666666666666,
+              0.0
+            ],
+            "matched_clean_3h": false
+          },
+          {
+            "event_number": 2,
+            "offset_hours": 9,
+            "event_start": "2022-11-10 09:00:00",
+            "event_end_exclusive": "2022-11-10 12:00:00",
+            "control_assigned_pump_3h": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "intervention_assigned_pump_3h": [
+              0.0166666666666666,
+              0.0166666666666666,
+              0.0166666666666666
+            ],
+            "matched_delta_u_pump_3h": [
+              0.0166666666666666,
+              0.0166666666666666,
+              0.0166666666666666
+            ],
+            "matched_clean_3h": true
+          },
+          {
+            "event_number": 3,
+            "offset_hours": 19,
+            "event_start": "2022-11-10 19:00:00",
+            "event_end_exclusive": "2022-11-10 22:00:00",
+            "control_assigned_pump_3h": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "intervention_assigned_pump_3h": [
+              0.0166666666666666,
+              0.0166666666666666,
+              0.0166666666666666
+            ],
+            "matched_delta_u_pump_3h": [
+              0.0166666666666666,
+              0.0166666666666666,
+              0.0166666666666666
+            ],
+            "matched_clean_3h": true
+          },
+          {
+            "event_number": 4,
+            "offset_hours": 25,
+            "event_start": "2022-11-11 01:00:00",
+            "event_end_exclusive": "2022-11-11 04:00:00",
+            "control_assigned_pump_3h": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "intervention_assigned_pump_3h": [
+              0.0166666666666666,
+              0.0166666666666666,
+              0.0166666666666666
+            ],
+            "matched_delta_u_pump_3h": [
+              0.0166666666666666,
+              0.0166666666666666,
+              0.0166666666666666
+            ],
+            "matched_clean_3h": true
+          }
+        ],
+        "first_saturation_timestamp": "2022-11-11 08:00:00",
+        "last_saturation_timestamp": "2022-11-11 13:00:00",
+        "total_saturated_hours": 6,
+        "number_of_saturation_episodes": 1,
+        "maximum_consecutive_saturated_hours": 6,
+        "episodes": [
+          {
+            "start": "2022-11-11 08:00:00",
+            "last_saturated_timestamp": "2022-11-11 13:00:00",
+            "hours": 6,
+            "recovery_below_saturation": "2022-11-11 14:00:00",
+            "hours_to_recovery_after_last_saturated_state": 1
+          }
+        ],
+        "hours_from_first_pump_start_to_first_saturation": 28.0,
+        "hours_from_preceding_pump_end_to_first_saturation": 4.0,
+        "saturation_timing_class": "AFTER_PUMP",
+        "causal_pattern": "CUMULATIVE_ACROSS_MULTIPLE_EPISODES",
+        "timeline_start": "2022-11-09 22:00:00",
+        "timeline_end_exclusive": "2022-11-12 00:00:00"
+      },
+      "state_deltas": {
+        "mean_rh_percent": 3.4176912495299803,
+        "mean_soil_moisture": 0.06423506806121718,
+        "end_soil_moisture": 0.09151301537148948,
+        "mean_et_kg_s": 2.79163266014674e-06,
+        "mean_vapor_density_kg_m3": 0.0007074995960947295,
+        "mean_air_temperature_c": -0.1728378095798071,
+        "total_condensation_kg": 0.06074907498027426
+      },
+      "physics_term_deltas": {
+        "indoor_vapor": {
+          "control": {
+            "storage_change_kg": 0.0013363842919861557,
+            "et_source_kg": 12.9217560815476,
+            "ventilation_exchange_kg": -12.32019588939628,
+            "condensation_sink_kg": 0.6002238078592671,
+            "residual_kg": -6.658345749754879e-14
+          },
+          "intervention": {
+            "storage_change_kg": 0.0014116012996534832,
+            "et_source_kg": 13.412313717491266,
+            "ventilation_exchange_kg": -12.749929233351962,
+            "condensation_sink_kg": 0.660972882839542,
+            "residual_kg": -1.0854988782837971e-13
+          },
+          "intervention_minus_control": {
+            "storage_change_kg": 7.521700766732753e-05,
+            "et_source_kg": 0.4905576359436665,
+            "ventilation_exchange_kg": -0.4297333439556823,
+            "condensation_sink_kg": 0.06074907498027493,
+            "residual_kg": -4.196643033083092e-14
+          }
+        },
+        "root_zone_water": {
+          "control": {
+            "storage_change_m3": -0.003218218512931301,
+            "irrigation_input_m3": 0.009703537568616333,
+            "et_loss_m3": 0.012921756081547551,
+            "drainage_loss_m3": 0.0,
+            "overflow_drainage_m3": 0.0,
+            "residual_m3": -8.239936510889834e-17
+          },
+          "intervention": {
+            "storage_change_m3": -0.0013883649911623419,
+            "irrigation_input_m3": 0.012023948726328934,
+            "et_loss_m3": 0.013412313717491277,
+            "drainage_loss_m3": 0.0,
+            "overflow_drainage_m3": 0.0,
+            "residual_m3": 8.673617379884035e-19
+          },
+          "intervention_minus_control": {
+            "storage_change_m3": 0.001829853521768959,
+            "irrigation_input_m3": 0.0023204111577126013,
+            "et_loss_m3": 0.0004905576359437256,
+            "drainage_loss_m3": 0.0,
+            "overflow_drainage_m3": 0.0,
+            "residual_m3": 8.326672684688674e-17
+          }
+        },
+        "indoor_air_energy": {
+          "control": {
+            "storage_change_j": -23748.413847612683,
+            "integrated_net_energy_j": -23748.413847598014,
+            "residual_j": -1.4668330550193787e-08
+          },
+          "intervention": {
+            "storage_change_j": -24296.3523340228,
+            "integrated_net_energy_j": -24296.352334019528,
+            "residual_j": -3.27054294757545e-09
+          },
+          "intervention_minus_control": {
+            "storage_change_j": -547.9384864101157,
+            "integrated_net_energy_j": -547.9384864215135,
+            "residual_j": 1.1397787602618337e-08
+          }
+        }
+      },
+      "all_non_rh_guards": "PASS",
+      "root_cause_class": {
+        "primary": "ACTION_ENVELOPE_DOMAIN_MISMATCH",
+        "secondary": "RH_GUARD_READINESS_SEMANTICS_MISMATCH",
+        "contributing": "SIMULATOR_NEAR_SATURATION_LIMITATION"
+      }
+    },
+    {
+      "run_id": "b3_run_0037_intervention",
+      "pair_id": "b3_pair_0031",
+      "matched_control_id": "b3_run_0035_control",
+      "scenario": "pa1_full_004",
+      "split": "TRAIN",
+      "weather_window": "train_humid_stress_2022",
+      "pump_level": "pump_high",
+      "saturation_fraction": 0.14583333333333334,
+      "saturation_hours": 7,
+      "matched_control_fraction": 0.0,
+      "onset": "2022-11-10 08:00:00",
+      "recovery": [
+        {
+          "start": "2022-11-10 08:00:00",
+          "last_saturated_timestamp": "2022-11-10 08:00:00",
+          "hours": 1,
+          "recovery_below_saturation": "2022-11-10 09:00:00",
+          "hours_to_recovery_after_last_saturated_state": 1
+        },
+        {
+          "start": "2022-11-11 08:00:00",
+          "last_saturated_timestamp": "2022-11-11 13:00:00",
+          "hours": 6,
+          "recovery_below_saturation": "2022-11-11 14:00:00",
+          "hours_to_recovery_after_last_saturated_state": 1
+        }
+      ],
+      "event_alignment": {
+        "events": [
+          {
+            "event_number": 1,
+            "offset_hours": 0,
+            "event_start": "2022-11-10 00:00:00",
+            "event_end_exclusive": "2022-11-10 03:00:00",
+            "control_assigned_pump_3h": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "intervention_assigned_pump_3h": [
+              0.0333333333333333,
+              0.0333333333333333,
+              0.0333333333333333
+            ],
+            "matched_delta_u_pump_3h": [
+              0.0333333333333333,
+              0.0333333333333333,
+              0.0333333333333333
+            ],
+            "matched_clean_3h": true
+          },
+          {
+            "event_number": 2,
+            "offset_hours": 29,
+            "event_start": "2022-11-11 05:00:00",
+            "event_end_exclusive": "2022-11-11 08:00:00",
+            "control_assigned_pump_3h": [
+              0.0,
+              0.0166666666666666,
+              0.0
+            ],
+            "intervention_assigned_pump_3h": [
+              0.0333333333333333,
+              0.0333333333333333,
+              0.0333333333333333
+            ],
+            "matched_delta_u_pump_3h": [
+              0.0333333333333333,
+              0.016666666666666698,
+              0.0333333333333333
+            ],
+            "matched_clean_3h": true
+          },
+          {
+            "event_number": 3,
+            "offset_hours": 37,
+            "event_start": "2022-11-11 13:00:00",
+            "event_end_exclusive": "2022-11-11 16:00:00",
+            "control_assigned_pump_3h": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "intervention_assigned_pump_3h": [
+              0.0333333333333333,
+              0.0333333333333333,
+              0.0333333333333333
+            ],
+            "matched_delta_u_pump_3h": [
+              0.0333333333333333,
+              0.0333333333333333,
+              0.0333333333333333
+            ],
+            "matched_clean_3h": true
+          },
+          {
+            "event_number": 4,
+            "offset_hours": 42,
+            "event_start": "2022-11-11 18:00:00",
+            "event_end_exclusive": "2022-11-11 21:00:00",
+            "control_assigned_pump_3h": [
+              0.0166666666666666,
+              0.0,
+              0.0
+            ],
+            "intervention_assigned_pump_3h": [
+              0.0333333333333333,
+              0.0333333333333333,
+              0.0333333333333333
+            ],
+            "matched_delta_u_pump_3h": [
+              0.016666666666666698,
+              0.0333333333333333,
+              0.0333333333333333
+            ],
+            "matched_clean_3h": true
+          }
+        ],
+        "first_saturation_timestamp": "2022-11-10 08:00:00",
+        "last_saturation_timestamp": "2022-11-11 13:00:00",
+        "total_saturated_hours": 7,
+        "number_of_saturation_episodes": 2,
+        "maximum_consecutive_saturated_hours": 6,
+        "episodes": [
+          {
+            "start": "2022-11-10 08:00:00",
+            "last_saturated_timestamp": "2022-11-10 08:00:00",
+            "hours": 1,
+            "recovery_below_saturation": "2022-11-10 09:00:00",
+            "hours_to_recovery_after_last_saturated_state": 1
+          },
+          {
+            "start": "2022-11-11 08:00:00",
+            "last_saturated_timestamp": "2022-11-11 13:00:00",
+            "hours": 6,
+            "recovery_below_saturation": "2022-11-11 14:00:00",
+            "hours_to_recovery_after_last_saturated_state": 1
+          }
+        ],
+        "hours_from_first_pump_start_to_first_saturation": 8.0,
+        "hours_from_preceding_pump_end_to_first_saturation": 5.0,
+        "saturation_timing_class": "BOTH",
+        "causal_pattern": "CUMULATIVE_ACROSS_MULTIPLE_EPISODES",
+        "timeline_start": "2022-11-09 18:00:00",
+        "timeline_end_exclusive": "2022-11-12 00:00:00"
+      },
+      "state_deltas": {
+        "mean_rh_percent": 3.9512766597053997,
+        "mean_soil_moisture": 0.0817316758880641,
+        "end_soil_moisture": 0.194726929242925,
+        "mean_et_kg_s": 3.245748528249398e-06,
+        "mean_vapor_density_kg_m3": 0.0008151755012792521,
+        "mean_air_temperature_c": -0.19892962361223354,
+        "total_condensation_kg": 0.06840875808469075
+      },
+      "physics_term_deltas": {
+        "indoor_vapor": {
+          "control": {
+            "storage_change_kg": 0.0013363842919861557,
+            "et_source_kg": 12.9217560815476,
+            "ventilation_exchange_kg": -12.32019588939628,
+            "condensation_sink_kg": 0.6002238078592671,
+            "residual_kg": -6.658345749754879e-14
+          },
+          "intervention": {
+            "storage_change_kg": 0.0014116006116730573,
+            "et_source_kg": 13.482579321966861,
+            "ventilation_exchange_kg": -12.812535155411139,
+            "condensation_sink_kg": 0.6686325659439576,
+            "residual_kg": -9.220510639729174e-14
+          },
+          "intervention_minus_control": {
+            "storage_change_kg": 7.521631968690165e-05,
+            "et_source_kg": 0.5608232404192623,
+            "ventilation_exchange_kg": -0.49233926601485933,
+            "condensation_sink_kg": 0.06840875808469049,
+            "residual_kg": -2.5621648899742944e-14
+          }
+        },
+        "root_zone_water": {
+          "control": {
+            "storage_change_m3": -0.003218218512931301,
+            "irrigation_input_m3": 0.009703537568616333,
+            "et_loss_m3": 0.012921756081547551,
+            "drainage_loss_m3": 0.0,
+            "overflow_drainage_m3": 0.0,
+            "residual_m3": -8.239936510889834e-17
+          },
+          "intervention": {
+            "storage_change_m3": 0.0006334864602526535,
+            "irrigation_input_m3": 0.014344359884041535,
+            "et_loss_m3": 0.013482579321966809,
+            "drainage_loss_m3": 0.0002282941018220136,
+            "overflow_drainage_m3": 0.0,
+            "residual_m3": -5.941427905220564e-17
+          },
+          "intervention_minus_control": {
+            "storage_change_m3": 0.0038517049731839545,
+            "irrigation_input_m3": 0.004640822315425203,
+            "et_loss_m3": 0.0005608232404192576,
+            "drainage_loss_m3": 0.0002282941018220136,
+            "overflow_drainage_m3": 0.0,
+            "residual_m3": 2.2985086056692694e-17
+          }
+        },
+        "indoor_air_energy": {
+          "control": {
+            "storage_change_j": -23748.413847612683,
+            "integrated_net_energy_j": -23748.413847598014,
+            "residual_j": -1.4668330550193787e-08
+          },
+          "intervention": {
+            "storage_change_j": -24305.01713193408,
+            "integrated_net_energy_j": -24305.0171319285,
+            "residual_j": -5.580659490078688e-09
+          },
+          "intervention_minus_control": {
+            "storage_change_j": -556.603284321398,
+            "integrated_net_energy_j": -556.6032843304856,
+            "residual_j": 9.087671060115099e-09
+          }
+        }
+      },
+      "all_non_rh_guards": "PASS",
+      "root_cause_class": {
+        "primary": "ACTION_ENVELOPE_DOMAIN_MISMATCH",
+        "secondary": "RH_GUARD_READINESS_SEMANTICS_MISMATCH",
+        "contributing": "SIMULATOR_NEAR_SATURATION_LIMITATION"
+      }
+    },
+    {
+      "run_id": "b3_run_0100_intervention",
+      "pair_id": "b3_pair_0085",
+      "matched_control_id": "b3_run_0098_control",
+      "scenario": "pa1_full_003",
+      "split": "VALIDATION",
+      "weather_window": "validation_humid_stress_2024",
+      "pump_level": "pump_high",
+      "saturation_fraction": 0.08333333333333333,
+      "saturation_hours": 4,
+      "matched_control_fraction": 0.0,
+      "onset": "2024-10-10 08:00:00",
+      "recovery": [
+        {
+          "start": "2024-10-10 08:00:00",
+          "last_saturated_timestamp": "2024-10-10 08:00:00",
+          "hours": 1,
+          "recovery_below_saturation": "2024-10-10 09:00:00",
+          "hours_to_recovery_after_last_saturated_state": 1
+        },
+        {
+          "start": "2024-10-11 08:00:00",
+          "last_saturated_timestamp": "2024-10-11 09:00:00",
+          "hours": 2,
+          "recovery_below_saturation": "2024-10-11 10:00:00",
+          "hours_to_recovery_after_last_saturated_state": 1
+        },
+        {
+          "start": "2024-10-11 15:00:00",
+          "last_saturated_timestamp": "2024-10-11 15:00:00",
+          "hours": 1,
+          "recovery_below_saturation": "2024-10-11 16:00:00",
+          "hours_to_recovery_after_last_saturated_state": 1
+        }
+      ],
+      "event_alignment": {
+        "events": [
+          {
+            "event_number": 1,
+            "offset_hours": 0,
+            "event_start": "2024-10-10 00:00:00",
+            "event_end_exclusive": "2024-10-10 03:00:00",
+            "control_assigned_pump_3h": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "intervention_assigned_pump_3h": [
+              0.0333333333333333,
+              0.0333333333333333,
+              0.0333333333333333
+            ],
+            "matched_delta_u_pump_3h": [
+              0.0333333333333333,
+              0.0333333333333333,
+              0.0333333333333333
+            ],
+            "matched_clean_3h": true
+          },
+          {
+            "event_number": 2,
+            "offset_hours": 29,
+            "event_start": "2024-10-11 05:00:00",
+            "event_end_exclusive": "2024-10-11 08:00:00",
+            "control_assigned_pump_3h": [
+              0.0,
+              0.0166666666666666,
+              0.0
+            ],
+            "intervention_assigned_pump_3h": [
+              0.0333333333333333,
+              0.0333333333333333,
+              0.0333333333333333
+            ],
+            "matched_delta_u_pump_3h": [
+              0.0333333333333333,
+              0.016666666666666698,
+              0.0333333333333333
+            ],
+            "matched_clean_3h": true
+          },
+          {
+            "event_number": 3,
+            "offset_hours": 37,
+            "event_start": "2024-10-11 13:00:00",
+            "event_end_exclusive": "2024-10-11 16:00:00",
+            "control_assigned_pump_3h": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "intervention_assigned_pump_3h": [
+              0.0333333333333333,
+              0.0333333333333333,
+              0.0333333333333333
+            ],
+            "matched_delta_u_pump_3h": [
+              0.0333333333333333,
+              0.0333333333333333,
+              0.0333333333333333
+            ],
+            "matched_clean_3h": true
+          },
+          {
+            "event_number": 4,
+            "offset_hours": 42,
+            "event_start": "2024-10-11 18:00:00",
+            "event_end_exclusive": "2024-10-11 21:00:00",
+            "control_assigned_pump_3h": [
+              0.0166666666666666,
+              0.0,
+              0.0
+            ],
+            "intervention_assigned_pump_3h": [
+              0.0333333333333333,
+              0.0333333333333333,
+              0.0333333333333333
+            ],
+            "matched_delta_u_pump_3h": [
+              0.016666666666666698,
+              0.0333333333333333,
+              0.0333333333333333
+            ],
+            "matched_clean_3h": true
+          }
+        ],
+        "first_saturation_timestamp": "2024-10-10 08:00:00",
+        "last_saturation_timestamp": "2024-10-11 15:00:00",
+        "total_saturated_hours": 4,
+        "number_of_saturation_episodes": 3,
+        "maximum_consecutive_saturated_hours": 2,
+        "episodes": [
+          {
+            "start": "2024-10-10 08:00:00",
+            "last_saturated_timestamp": "2024-10-10 08:00:00",
+            "hours": 1,
+            "recovery_below_saturation": "2024-10-10 09:00:00",
+            "hours_to_recovery_after_last_saturated_state": 1
+          },
+          {
+            "start": "2024-10-11 08:00:00",
+            "last_saturated_timestamp": "2024-10-11 09:00:00",
+            "hours": 2,
+            "recovery_below_saturation": "2024-10-11 10:00:00",
+            "hours_to_recovery_after_last_saturated_state": 1
+          },
+          {
+            "start": "2024-10-11 15:00:00",
+            "last_saturated_timestamp": "2024-10-11 15:00:00",
+            "hours": 1,
+            "recovery_below_saturation": "2024-10-11 16:00:00",
+            "hours_to_recovery_after_last_saturated_state": 1
+          }
+        ],
+        "hours_from_first_pump_start_to_first_saturation": 8.0,
+        "hours_from_preceding_pump_end_to_first_saturation": 5.0,
+        "saturation_timing_class": "BOTH",
+        "causal_pattern": "CUMULATIVE_ACROSS_MULTIPLE_EPISODES",
+        "timeline_start": "2024-10-09 18:00:00",
+        "timeline_end_exclusive": "2024-10-12 00:00:00"
+      },
+      "state_deltas": {
+        "mean_rh_percent": 4.533196183548341,
+        "mean_soil_moisture": 0.06153335662026735,
+        "end_soil_moisture": 0.15115239247578469,
+        "mean_et_kg_s": 3.086379561325811e-06,
+        "mean_vapor_density_kg_m3": 0.001088375234502198,
+        "mean_air_temperature_c": -0.19343514663847827,
+        "total_condensation_kg": 0.018787724464782628
+      },
+      "physics_term_deltas": {
+        "indoor_vapor": {
+          "control": {
+            "storage_change_kg": -0.0014180075293399852,
+            "et_source_kg": 10.936564299677213,
+            "ventilation_exchange_kg": -10.130558080684725,
+            "condensation_sink_kg": 0.8074242265218761,
+            "residual_kg": 4.7936047492536105e-14
+          },
+          "intervention": {
+            "storage_change_kg": -0.001294141781129674,
+            "et_source_kg": 11.478250778029604,
+            "ventilation_exchange_kg": -10.653332968824119,
+            "condensation_sink_kg": 0.8262119509866582,
+            "residual_kg": 4.270151940377609e-14
+          },
+          "intervention_minus_control": {
+            "storage_change_kg": 0.00012386574821031133,
+            "et_source_kg": 0.5416864783523909,
+            "ventilation_exchange_kg": -0.5227748881393932,
+            "condensation_sink_kg": 0.018787724464782163,
+            "residual_kg": -5.2345280887600154e-15
+          }
+        },
+        "root_zone_water": {
+          "control": {
+            "storage_change_m3": -0.003484039310400087,
+            "irrigation_input_m3": 0.007452524989277066,
+            "et_loss_m3": 0.010936564299677275,
+            "drainage_loss_m3": 0.0,
+            "overflow_drainage_m3": 0.0,
+            "residual_m3": 1.222980050563649e-16
+          },
+          "intervention": {
+            "storage_change_m3": -0.0004614747069243119,
+            "irrigation_input_m3": 0.011016776071105228,
+            "et_loss_m3": 0.011478250778029622,
+            "drainage_loss_m3": 0.0,
+            "overflow_drainage_m3": 0.0,
+            "residual_m3": 8.201989434852841e-17
+          },
+          "intervention_minus_control": {
+            "storage_change_m3": 0.003022564603475775,
+            "irrigation_input_m3": 0.0035642510818281624,
+            "et_loss_m3": 0.0005416864783523469,
+            "drainage_loss_m3": 0.0,
+            "overflow_drainage_m3": 0.0,
+            "residual_m3": -4.027811070783649e-17
+          }
+        },
+        "indoor_air_energy": {
+          "control": {
+            "storage_change_j": -11874.32794546261,
+            "integrated_net_energy_j": -11874.327945460562,
+            "residual_j": -2.0481820683926344e-09
+          },
+          "intervention": {
+            "storage_change_j": -12549.131929362859,
+            "integrated_net_energy_j": -12549.131929366105,
+            "residual_j": 3.246896085329354e-09
+          },
+          "intervention_minus_control": {
+            "storage_change_j": -674.8039839002486,
+            "integrated_net_energy_j": -674.8039839055436,
+            "residual_j": 5.295078153721988e-09
+          }
+        }
+      },
+      "all_non_rh_guards": "PASS",
+      "root_cause_class": {
+        "primary": "ACTION_ENVELOPE_DOMAIN_MISMATCH",
+        "secondary": "RH_GUARD_READINESS_SEMANTICS_MISMATCH",
+        "contributing": "SIMULATOR_NEAR_SATURATION_LIMITATION"
+      }
+    }
+  ],
+  "all_pump_distribution_summary": {
+    "intervention_run_count": 48,
+    "pass_count": 45,
+    "fail_count": 3,
+    "saturation_hours_histogram": {
+      "0": 40,
+      "1": 4,
+      "2": 1,
+      "4": 1,
+      "6": 1,
+      "7": 1
+    },
+    "zero_saturation_count": 40,
+    "within_guard_nonzero_count": 5,
+    "above_guard_count": 3,
+    "fail_vs_pass": [
+      {
+        "physics_status": "FAIL",
+        "run_count": 3,
+        "fail_count": 3,
+        "intervention_max_rh_percent_mean": 100.0,
+        "intervention_max_rh_percent_min": 100.0,
+        "intervention_max_rh_percent_max": 100.0,
+        "intervention_saturation_fraction_mean": 0.11805555555555557,
+        "intervention_saturation_fraction_min": 0.08333333333333333,
+        "intervention_saturation_fraction_max": 0.14583333333333334,
+        "intervention_mean_rh_percent_mean": 90.32869717769206,
+        "intervention_mean_rh_percent_min": 88.2890915203722,
+        "intervention_mean_rh_percent_max": 91.61529271143972,
+        "intervention_mean_soil_moisture_mean": 0.3021556324712416,
+        "intervention_mean_soil_moisture_min": 0.28822540427941945,
+        "intervention_mean_soil_moisture_max": 0.3178690504805762,
+        "intervention_end_soil_moisture_mean": 0.380481833598229,
+        "intervention_end_soil_moisture_min": 0.3306289212581361,
+        "intervention_end_soil_moisture_max": 0.4338428351295716,
+        "intervention_mean_et_kg_s_mean": 7.415751474323834e-06,
+        "intervention_mean_et_kg_s_min": 7.25565756605432e-06,
+        "intervention_mean_et_kg_s_max": 7.709773434156977e-06,
+        "intervention_mean_vapor_density_kg_m3_mean": 0.023246686891302982,
+        "intervention_mean_vapor_density_kg_m3_min": 0.02280084759458735,
+        "intervention_mean_vapor_density_kg_m3_max": 0.024030689579549725,
+        "intervention_mean_air_temperature_c_mean": 26.94450356134884,
+        "intervention_mean_air_temperature_c_min": 26.414012042956028,
+        "intervention_mean_air_temperature_c_max": 27.979394784102038,
+        "intervention_total_condensation_kg_mean": 0.04931518584324921,
+        "intervention_total_condensation_kg_min": 0.018787724464782628,
+        "intervention_total_condensation_kg_max": 0.06840875808469075
+      },
+      {
+        "physics_status": "PASS",
+        "run_count": 45,
+        "fail_count": 0,
+        "intervention_max_rh_percent_mean": 94.03510347164311,
+        "intervention_max_rh_percent_min": 89.53184822675203,
+        "intervention_max_rh_percent_max": 100.0,
+        "intervention_saturation_fraction_mean": 0.0027777777777777775,
+        "intervention_saturation_fraction_min": 0.0,
+        "intervention_saturation_fraction_max": 0.041666666666666664,
+        "intervention_mean_rh_percent_mean": 80.61763527817915,
+        "intervention_mean_rh_percent_min": 74.35119840824747,
+        "intervention_mean_rh_percent_max": 89.63423276550805,
+        "intervention_mean_soil_moisture_mean": 0.26179968343826054,
+        "intervention_mean_soil_moisture_min": 0.22538323296497223,
+        "intervention_mean_soil_moisture_max": 0.3018686918365198,
+        "intervention_end_soil_moisture_mean": 0.31014011768323085,
+        "intervention_end_soil_moisture_min": 0.2366973840366882,
+        "intervention_end_soil_moisture_max": 0.4162501150915285,
+        "intervention_mean_et_kg_s_mean": 6.669191598322105e-06,
+        "intervention_mean_et_kg_s_min": 4.459111296791392e-06,
+        "intervention_mean_et_kg_s_max": 9.841340002093101e-06,
+        "intervention_mean_vapor_density_kg_m3_mean": 0.02379859614488299,
+        "intervention_mean_vapor_density_kg_m3_min": 0.022180018114766137,
+        "intervention_mean_vapor_density_kg_m3_max": 0.026260494177265642,
+        "intervention_mean_air_temperature_c_mean": 29.62136084143795,
+        "intervention_mean_air_temperature_c_min": 26.489192232642836,
+        "intervention_mean_air_temperature_c_max": 31.53488796342005,
+        "intervention_total_condensation_kg_mean": 0.0003921452897009646,
+        "intervention_total_condensation_kg_min": 0.0,
+        "intervention_total_condensation_kg_max": 0.01106905564023771
+      }
+    ],
+    "by_split_window_level": [
+      {
+        "split": "TRAIN",
+        "weather_window": "train_dry_vpd_2019",
+        "pump_level": "pump_high",
+        "run_count": 4,
+        "fail_count": 0,
+        "intervention_max_rh_percent_mean": 89.78474462764231,
+        "intervention_max_rh_percent_min": 89.69021652830926,
+        "intervention_max_rh_percent_max": 89.87597100106207,
+        "intervention_saturation_fraction_mean": 0.0,
+        "intervention_saturation_fraction_min": 0.0,
+        "intervention_saturation_fraction_max": 0.0,
+        "intervention_mean_rh_percent_mean": 76.33120545297137,
+        "intervention_mean_rh_percent_min": 74.88493701188558,
+        "intervention_mean_rh_percent_max": 79.09933502282148,
+        "intervention_mean_soil_moisture_mean": 0.27294951928127326,
+        "intervention_mean_soil_moisture_min": 0.24940678672617497,
+        "intervention_mean_soil_moisture_max": 0.3018686918365198,
+        "intervention_end_soil_moisture_mean": 0.36027872486613766,
+        "intervention_end_soil_moisture_min": 0.3171590440735062,
+        "intervention_end_soil_moisture_max": 0.4162501150915285,
+        "intervention_mean_et_kg_s_mean": 6.921774678839438e-06,
+        "intervention_mean_et_kg_s_min": 5.335621665234047e-06,
+        "intervention_mean_et_kg_s_max": 9.13519458153525e-06,
+        "intervention_mean_vapor_density_kg_m3_mean": 0.024285371969017727,
+        "intervention_mean_vapor_density_kg_m3_min": 0.023878972485941105,
+        "intervention_mean_vapor_density_kg_m3_max": 0.025114302648243204,
+        "intervention_mean_air_temperature_c_mean": 31.006669868878877,
+        "intervention_mean_air_temperature_c_min": 30.867602607920833,
+        "intervention_mean_air_temperature_c_max": 31.10682459075271,
+        "intervention_total_condensation_kg_mean": 0.0,
+        "intervention_total_condensation_kg_min": 0.0,
+        "intervention_total_condensation_kg_max": 0.0
+      },
+      {
+        "split": "TRAIN",
+        "weather_window": "train_dry_vpd_2019",
+        "pump_level": "pump_low",
+        "run_count": 4,
+        "fail_count": 0,
+        "intervention_max_rh_percent_mean": 89.63835636485501,
+        "intervention_max_rh_percent_min": 89.53184822675203,
+        "intervention_max_rh_percent_max": 89.84299401876063,
+        "intervention_saturation_fraction_mean": 0.0,
+        "intervention_saturation_fraction_min": 0.0,
+        "intervention_saturation_fraction_max": 0.0,
+        "intervention_mean_rh_percent_mean": 75.72115343879682,
+        "intervention_mean_rh_percent_min": 74.35119840824747,
+        "intervention_mean_rh_percent_max": 78.3413061905268,
+        "intervention_mean_soil_moisture_mean": 0.2593147439408706,
+        "intervention_mean_soil_moisture_min": 0.23882258828230704,
+        "intervention_mean_soil_moisture_max": 0.2840533766561268,
+        "intervention_end_soil_moisture_mean": 0.27568356173439623,
+        "intervention_end_soil_moisture_min": 0.2519610856214779,
+        "intervention_end_soil_moisture_max": 0.3045874498351239,
+        "intervention_mean_et_kg_s_mean": 6.443851349563021e-06,
+        "intervention_mean_et_kg_s_min": 4.924542881425845e-06,
+        "intervention_mean_et_kg_s_max": 8.596781190514258e-06,
+        "intervention_mean_vapor_density_kg_m3_mean": 0.024108117233081695,
+        "intervention_mean_vapor_density_kg_m3_min": 0.0237225173879599,
+        "intervention_mean_vapor_density_kg_m3_max": 0.0248940742106112,
+        "intervention_mean_air_temperature_c_mean": 31.036939292018292,
+        "intervention_mean_air_temperature_c_min": 30.89995555973508,
+        "intervention_mean_air_temperature_c_max": 31.133982565536183,
+        "intervention_total_condensation_kg_mean": 0.0,
+        "intervention_total_condensation_kg_min": 0.0,
+        "intervention_total_condensation_kg_max": 0.0
+      },
+      {
+        "split": "TRAIN",
+        "weather_window": "train_humid_stress_2022",
+        "pump_level": "pump_high",
+        "run_count": 4,
+        "fail_count": 1,
+        "intervention_max_rh_percent_mean": 99.8831967189092,
+        "intervention_max_rh_percent_min": 99.6430885329996,
+        "intervention_max_rh_percent_max": 100.0,
+        "intervention_saturation_fraction_mean": 0.04166666666666667,
+        "intervention_saturation_fraction_min": 0.0,
+        "intervention_saturation_fraction_max": 0.14583333333333334,
+        "intervention_mean_rh_percent_mean": 89.77341819458101,
+        "intervention_mean_rh_percent_min": 88.88428788803226,
+        "intervention_mean_rh_percent_max": 91.61529271143972,
+        "intervention_mean_soil_moisture_mean": 0.2884001418830548,
+        "intervention_mean_soil_moisture_min": 0.26344786978742596,
+        "intervention_mean_soil_moisture_max": 0.3178690504805762,
+        "intervention_end_soil_moisture_mean": 0.38046651292570166,
+        "intervention_end_soil_moisture_min": 0.3357334735250184,
+        "intervention_end_soil_moisture_max": 0.4338428351295716,
+        "intervention_mean_et_kg_s_mean": 6.040937840477178e-06,
+        "intervention_mean_et_kg_s_min": 4.8043575067841966e-06,
+        "intervention_mean_et_kg_s_max": 7.709773434156977e-06,
+        "intervention_mean_vapor_density_kg_m3_mean": 0.022545865589860912,
+        "intervention_mean_vapor_density_kg_m3_min": 0.022377834265440683,
+        "intervention_mean_vapor_density_kg_m3_max": 0.022908523499771873,
+        "intervention_mean_air_temperature_c_mean": 26.51910670444034,
+        "intervention_mean_air_temperature_c_min": 26.414012042956028,
+        "intervention_mean_air_temperature_c_max": 26.59809338139608,
+        "intervention_total_condensation_kg_mean": 0.017489580548360473,
+        "intervention_total_condensation_kg_min": 0.0,
+        "intervention_total_condensation_kg_max": 0.06840875808469075
+      },
+      {
+        "split": "TRAIN",
+        "weather_window": "train_humid_stress_2022",
+        "pump_level": "pump_low",
+        "run_count": 4,
+        "fail_count": 1,
+        "intervention_max_rh_percent_mean": 99.96724577281576,
+        "intervention_max_rh_percent_min": 99.86898309126305,
+        "intervention_max_rh_percent_max": 100.0,
+        "intervention_saturation_fraction_mean": 0.04166666666666667,
+        "intervention_saturation_fraction_min": 0.0,
+        "intervention_saturation_fraction_max": 0.125,
+        "intervention_mean_rh_percent_mean": 89.25280670381257,
+        "intervention_mean_rh_percent_min": 88.342325684829,
+        "intervention_mean_rh_percent_max": 91.0817073012643,
+        "intervention_mean_soil_moisture_mean": 0.2747341687251973,
+        "intervention_mean_soil_moisture_min": 0.2527678945851424,
+        "intervention_mean_soil_moisture_max": 0.30037244265372925,
+        "intervention_end_soil_moisture_mean": 0.2971834704114827,
+        "intervention_end_soil_moisture_min": 0.2698224435417716,
+        "intervention_end_soil_moisture_max": 0.3306289212581361,
+        "intervention_mean_et_kg_s_mean": 5.655756645061704e-06,
+        "intervention_mean_et_kg_s_min": 4.459111296791392e-06,
+        "intervention_mean_et_kg_s_max": 7.25565756605432e-06,
+        "intervention_mean_vapor_density_kg_m3_mean": 0.022435437768686634,
+        "intervention_mean_vapor_density_kg_m3_min": 0.022260553493215176,
+        "intervention_mean_vapor_density_kg_m3_max": 0.02280084759458735,
+        "intervention_mean_air_temperature_c_mean": 26.54250986637834,
+        "intervention_mean_air_temperature_c_min": 26.440103856988454,
+        "intervention_mean_air_temperature_c_max": 26.620528732537924,
+        "intervention_total_condensation_kg_mean": 0.015646845761289482,
+        "intervention_total_condensation_kg_min": 4.9572072960287753e-05,
+        "intervention_total_condensation_kg_max": 0.06074907498027426
+      },
+      {
+        "split": "TRAIN",
+        "weather_window": "train_transition_mixed_2019",
+        "pump_level": "pump_high",
+        "run_count": 4,
+        "fail_count": 0,
+        "intervention_max_rh_percent_mean": 97.06963655656406,
+        "intervention_max_rh_percent_min": 96.67966322216502,
+        "intervention_max_rh_percent_max": 98.17983836946892,
+        "intervention_saturation_fraction_mean": 0.0,
+        "intervention_saturation_fraction_min": 0.0,
+        "intervention_saturation_fraction_max": 0.0,
+        "intervention_mean_rh_percent_mean": 81.77065317685523,
+        "intervention_mean_rh_percent_min": 80.1941571136165,
+        "intervention_mean_rh_percent_max": 84.7829081099337,
+        "intervention_mean_soil_moisture_mean": 0.26845381942943203,
+        "intervention_mean_soil_moisture_min": 0.24622288512408189,
+        "intervention_mean_soil_moisture_max": 0.2952570287951432,
+        "intervention_end_soil_moisture_mean": 0.35771365745361644,
+        "intervention_end_soil_moisture_min": 0.3157764390642768,
+        "intervention_end_soil_moisture_max": 0.4113668166769299,
+        "intervention_mean_et_kg_s_mean": 7.372330937481783e-06,
+        "intervention_mean_et_kg_s_min": 5.647190706594391e-06,
+        "intervention_mean_et_kg_s_max": 9.841340002093101e-06,
+        "intervention_mean_vapor_density_kg_m3_mean": 0.024711198502431014,
+        "intervention_mean_vapor_density_kg_m3_min": 0.024301748753163366,
+        "intervention_mean_vapor_density_kg_m3_max": 0.025551597059156748,
+        "intervention_mean_air_temperature_c_mean": 30.04985653978054,
+        "intervention_mean_air_temperature_c_min": 29.894247396846964,
+        "intervention_mean_air_temperature_c_max": 30.15942966202658,
+        "intervention_total_condensation_kg_mean": 0.0002111996494974286,
+        "intervention_total_condensation_kg_min": 0.0,
+        "intervention_total_condensation_kg_max": 0.0008447985979897144
+      },
+      {
+        "split": "TRAIN",
+        "weather_window": "train_transition_mixed_2019",
+        "pump_level": "pump_low",
+        "run_count": 4,
+        "fail_count": 0,
+        "intervention_max_rh_percent_mean": 97.01117517115577,
+        "intervention_max_rh_percent_min": 96.59142141931171,
+        "intervention_max_rh_percent_max": 98.17130827557172,
+        "intervention_saturation_fraction_mean": 0.0,
+        "intervention_saturation_fraction_min": 0.0,
+        "intervention_saturation_fraction_max": 0.0,
+        "intervention_mean_rh_percent_mean": 81.09430703692951,
+        "intervention_mean_rh_percent_min": 79.65654854468393,
+        "intervention_mean_rh_percent_max": 83.83478155690395,
+        "intervention_mean_soil_moisture_mean": 0.25559844295910955,
+        "intervention_mean_soil_moisture_min": 0.23616038297610661,
+        "intervention_mean_soil_moisture_max": 0.2786604468660843,
+        "intervention_end_soil_moisture_mean": 0.273692651234538,
+        "intervention_end_soil_moisture_min": 0.2506716981415497,
+        "intervention_end_soil_moisture_max": 0.3012447378617564,
+        "intervention_mean_et_kg_s_mean": 6.810790552267636e-06,
+        "intervention_mean_et_kg_s_min": 5.201680766666082e-06,
+        "intervention_mean_et_kg_s_max": 9.119772388153626e-06,
+        "intervention_mean_vapor_density_kg_m3_mean": 0.024522939495217742,
+        "intervention_mean_vapor_density_kg_m3_min": 0.024151086931398235,
+        "intervention_mean_vapor_density_kg_m3_max": 0.02528592061025157,
+        "intervention_mean_air_temperature_c_mean": 30.084310686139286,
+        "intervention_mean_air_temperature_c_min": 29.937298188311928,
+        "intervention_mean_air_temperature_c_max": 30.18761083771685,
+        "intervention_total_condensation_kg_mean": 0.00021174204838820596,
+        "intervention_total_condensation_kg_min": 0.0,
+        "intervention_total_condensation_kg_max": 0.0008469681935528239
+      },
+      {
+        "split": "VALIDATION",
+        "weather_window": "validation_hot_solar_2024",
+        "pump_level": "pump_high",
+        "run_count": 4,
+        "fail_count": 0,
+        "intervention_max_rh_percent_mean": 90.92597741809742,
+        "intervention_max_rh_percent_min": 89.8939418437118,
+        "intervention_max_rh_percent_max": 93.97672234374532,
+        "intervention_saturation_fraction_mean": 0.0,
+        "intervention_saturation_fraction_min": 0.0,
+        "intervention_saturation_fraction_max": 0.0,
+        "intervention_mean_rh_percent_mean": 76.69964035961127,
+        "intervention_mean_rh_percent_min": 76.09573053492191,
+        "intervention_mean_rh_percent_max": 78.33709760388294,
+        "intervention_mean_soil_moisture_mean": 0.2517215587013591,
+        "intervention_mean_soil_moisture_min": 0.23579796150188018,
+        "intervention_mean_soil_moisture_max": 0.2618595780235628,
+        "intervention_end_soil_moisture_mean": 0.3301438727882004,
+        "intervention_end_soil_moisture_min": 0.3039866905062953,
+        "intervention_end_soil_moisture_max": 0.3468456878148381,
+        "intervention_mean_et_kg_s_mean": 7.1144934869011775e-06,
+        "intervention_mean_et_kg_s_min": 6.504417873875586e-06,
+        "intervention_mean_et_kg_s_max": 7.495763764194455e-06,
+        "intervention_mean_vapor_density_kg_m3_mean": 0.022566512430675943,
+        "intervention_mean_vapor_density_kg_m3_min": 0.022329441932223956,
+        "intervention_mean_vapor_density_kg_m3_max": 0.023124824458785814,
+        "intervention_mean_air_temperature_c_mean": 29.620466841290682,
+        "intervention_mean_air_temperature_c_min": 29.58862802901181,
+        "intervention_mean_air_temperature_c_max": 29.66881164003409,
+        "intervention_total_condensation_kg_mean": 0.0,
+        "intervention_total_condensation_kg_min": 0.0,
+        "intervention_total_condensation_kg_max": 0.0
+      },
+      {
+        "split": "VALIDATION",
+        "weather_window": "validation_hot_solar_2024",
+        "pump_level": "pump_low",
+        "run_count": 4,
+        "fail_count": 0,
+        "intervention_max_rh_percent_mean": 90.96945791917354,
+        "intervention_max_rh_percent_min": 89.73306432914812,
+        "intervention_max_rh_percent_max": 94.58359824561032,
+        "intervention_saturation_fraction_mean": 0.0,
+        "intervention_saturation_fraction_min": 0.0,
+        "intervention_saturation_fraction_max": 0.0,
+        "intervention_mean_rh_percent_mean": 76.03406371905369,
+        "intervention_mean_rh_percent_min": 75.49939795110087,
+        "intervention_mean_rh_percent_max": 77.5070012753488,
+        "intervention_mean_soil_moisture_mean": 0.23975262085421778,
+        "intervention_mean_soil_moisture_min": 0.22538323296497223,
+        "intervention_mean_soil_moisture_max": 0.24889017755197754,
+        "intervention_end_soil_moisture_mean": 0.25356425918795117,
+        "intervention_end_soil_moisture_min": 0.2366973840366882,
+        "intervention_end_soil_moisture_max": 0.2643178524893988,
+        "intervention_mean_et_kg_s_mean": 6.4358858276199765e-06,
+        "intervention_mean_et_kg_s_min": 5.861613367877728e-06,
+        "intervention_mean_et_kg_s_max": 6.796971210097382e-06,
+        "intervention_mean_vapor_density_kg_m3_mean": 0.02239448299275414,
+        "intervention_mean_vapor_density_kg_m3_min": 0.022180018114766137,
+        "intervention_mean_vapor_density_kg_m3_max": 0.02290286451515931,
+        "intervention_mean_air_temperature_c_mean": 29.662951764067504,
+        "intervention_mean_air_temperature_c_min": 29.63118474657576,
+        "intervention_mean_air_temperature_c_max": 29.709398929157132,
+        "intervention_total_condensation_kg_mean": 0.0,
+        "intervention_total_condensation_kg_min": 0.0,
+        "intervention_total_condensation_kg_max": 0.0
+      },
+      {
+        "split": "VALIDATION",
+        "weather_window": "validation_humid_stress_2024",
+        "pump_level": "pump_high",
+        "run_count": 4,
+        "fail_count": 1,
+        "intervention_max_rh_percent_mean": 95.61215130674441,
+        "intervention_max_rh_percent_min": 93.54407974063712,
+        "intervention_max_rh_percent_max": 100.0,
+        "intervention_saturation_fraction_mean": 0.020833333333333332,
+        "intervention_saturation_fraction_min": 0.0,
+        "intervention_saturation_fraction_max": 0.08333333333333333,
+        "intervention_mean_rh_percent_mean": 86.17298032509962,
+        "intervention_mean_rh_percent_min": 85.34475734035675,
+        "intervention_mean_rh_percent_max": 88.2890915203722,
+        "intervention_mean_soil_moisture_mean": 0.275074529420281,
+        "intervention_mean_soil_moisture_min": 0.2547860491204568,
+        "intervention_mean_soil_moisture_max": 0.28822540427941945,
+        "intervention_end_soil_moisture_mean": 0.35695336846785464,
+        "intervention_end_soil_moisture_min": 0.3262002924423076,
+        "intervention_end_soil_moisture_max": 0.3769737444069794,
+        "intervention_mean_et_kg_s_mean": 6.906087802585158e-06,
+        "intervention_mean_et_kg_s_min": 6.282431559043998e-06,
+        "intervention_mean_et_kg_s_max": 7.281823422760208e-06,
+        "intervention_mean_vapor_density_kg_m3_mean": 0.023407778942534926,
+        "intervention_mean_vapor_density_kg_m3_min": 0.023133987266654426,
+        "intervention_mean_vapor_density_kg_m3_max": 0.024030689579549725,
+        "intervention_mean_air_temperature_c_mean": 27.976632028600225,
+        "intervention_mean_air_temperature_c_min": 27.951092935067106,
+        "intervention_mean_air_temperature_c_max": 28.022457425827525,
+        "intervention_total_condensation_kg_mean": 0.004696931116195657,
+        "intervention_total_condensation_kg_min": 0.0,
+        "intervention_total_condensation_kg_max": 0.018787724464782628
+      },
+      {
+        "split": "VALIDATION",
+        "weather_window": "validation_humid_stress_2024",
+        "pump_level": "pump_low",
+        "run_count": 4,
+        "fail_count": 0,
+        "intervention_max_rh_percent_mean": 95.24054488623065,
+        "intervention_max_rh_percent_min": 93.0251609222822,
+        "intervention_max_rh_percent_max": 100.0,
+        "intervention_saturation_fraction_mean": 0.010416666666666666,
+        "intervention_saturation_fraction_min": 0.0,
+        "intervention_saturation_fraction_max": 0.041666666666666664,
+        "intervention_mean_rh_percent_mean": 85.54031818269014,
+        "intervention_mean_rh_percent_min": 84.75537325489654,
+        "intervention_mean_rh_percent_max": 87.60379371893741,
+        "intervention_mean_soil_moisture_mean": 0.26261710688107487,
+        "intervention_mean_soil_moisture_min": 0.24393624264048117,
+        "intervention_mean_soil_moisture_max": 0.2747116547469777,
+        "intervention_end_soil_moisture_mean": 0.2778997991388069,
+        "intervention_end_soil_moisture_min": 0.256724049907176,
+        "intervention_end_soil_moisture_max": 0.2916510003844052,
+        "intervention_mean_et_kg_s_mean": 6.472070012425235e-06,
+        "intervention_mean_et_kg_s_min": 5.8601849008920935e-06,
+        "intervention_mean_et_kg_s_max": 6.852795393403685e-06,
+        "intervention_mean_vapor_density_kg_m3_mean": 0.023263818812668723,
+        "intervention_mean_vapor_density_kg_m3_min": 0.023002984268275416,
+        "intervention_mean_vapor_density_kg_m3_max": 0.023872232145400536,
+        "intervention_mean_air_temperature_c_mean": 28.004036870278252,
+        "intervention_mean_air_temperature_c_min": 27.97915740965269,
+        "intervention_mean_air_temperature_c_max": 28.04963765844056,
+        "intervention_total_condensation_kg_mean": 0.0027672639100594274,
+        "intervention_total_condensation_kg_min": 0.0,
+        "intervention_total_condensation_kg_max": 0.01106905564023771
+      },
+      {
+        "split": "VALIDATION",
+        "weather_window": "validation_reference_june_2024",
+        "pump_level": "pump_high",
+        "run_count": 4,
+        "fail_count": 0,
+        "intervention_max_rh_percent_mean": 93.78909643167052,
+        "intervention_max_rh_percent_min": 91.39801387858138,
+        "intervention_max_rh_percent_max": 100.0,
+        "intervention_saturation_fraction_mean": 0.005208333333333333,
+        "intervention_saturation_fraction_min": 0.0,
+        "intervention_saturation_fraction_max": 0.020833333333333332,
+        "intervention_mean_rh_percent_mean": 78.51324360129237,
+        "intervention_mean_rh_percent_min": 77.79741214527193,
+        "intervention_mean_rh_percent_max": 80.42581415304326,
+        "intervention_mean_soil_moisture_mean": 0.26774415508430977,
+        "intervention_mean_soil_moisture_min": 0.24936049354732295,
+        "intervention_mean_soil_moisture_max": 0.27953392365552915,
+        "intervention_end_soil_moisture_mean": 0.34435351844943524,
+        "intervention_end_soil_moisture_min": 0.3158206034280799,
+        "intervention_end_soil_moisture_max": 0.3627890878629132,
+        "intervention_mean_et_kg_s_mean": 7.482387932098269e-06,
+        "intervention_mean_et_kg_s_min": 6.857214104763069e-06,
+        "intervention_mean_et_kg_s_max": 7.857923093939817e-06,
+        "intervention_mean_vapor_density_kg_m3_mean": 0.025566781630899114,
+        "intervention_mean_vapor_density_kg_m3_min": 0.025314081191383873,
+        "intervention_mean_vapor_density_kg_m3_max": 0.026260494177265642,
+        "intervention_mean_air_temperature_c_mean": 31.454814050567176,
+        "intervention_mean_air_temperature_c_min": 31.431344669734184,
+        "intervention_mean_air_temperature_c_max": 31.500477234378337,
+        "intervention_total_condensation_kg_mean": 0.0003744608577820901,
+        "intervention_total_condensation_kg_min": 0.0,
+        "intervention_total_condensation_kg_max": 0.0014978434311283604
+      },
+      {
+        "split": "VALIDATION",
+        "weather_window": "validation_reference_june_2024",
+        "pump_level": "pump_low",
+        "run_count": 4,
+        "fail_count": 0,
+        "intervention_max_rh_percent_mean": 93.00333088212643,
+        "intervention_max_rh_percent_min": 91.60141708023328,
+        "intervention_max_rh_percent_max": 97.13007679647998,
+        "intervention_saturation_fraction_mean": 0.0,
+        "intervention_saturation_fraction_min": 0.0,
+        "intervention_saturation_fraction_max": 0.0,
+        "intervention_mean_rh_percent_mean": 77.79112957109096,
+        "intervention_mean_rh_percent_min": 77.10377510657572,
+        "intervention_mean_rh_percent_max": 79.59864976136608,
+        "intervention_mean_soil_moisture_mean": 0.255502355873682,
+        "intervention_mean_soil_moisture_min": 0.23870463905788394,
+        "intervention_mean_soil_moisture_max": 0.26624853758931394,
+        "intervention_end_soil_moisture_mean": 0.26650430247689894,
+        "intervention_end_soil_moisture_min": 0.2474114834538698,
+        "intervention_end_soil_moisture_max": 0.2787652324512325,
+        "intervention_mean_et_kg_s_mean": 6.933852021546e-06,
+        "intervention_mean_et_kg_s_min": 6.330739786206015e-06,
+        "intervention_mean_et_kg_s_max": 7.307136112042596e-06,
+        "intervention_mean_vapor_density_kg_m3_mean": 0.025360916430582317,
+        "intervention_mean_vapor_density_kg_m3_min": 0.02512082892248212,
+        "intervention_mean_vapor_density_kg_m3_max": 0.02601921694300122,
+        "intervention_mean_air_temperature_c_mean": 31.490392624749145,
+        "intervention_mean_air_temperature_c_min": 31.467627283323523,
+        "intervention_mean_air_temperature_c_max": 31.53488796342005,
+        "intervention_total_condensation_kg_mean": 0.0,
+        "intervention_total_condensation_kg_min": 0.0,
+        "intervention_total_condensation_kg_max": 0.0
+      }
+    ],
+    "interpretation": "CONTINUOUS_RESPONSE_TAIL_NOT_ISOLATED_CORRUPTION"
+  },
+  "weather_context_analysis": {
+    "per_window_scored_forcing": [
+      {
+        "weather_window": "train_dry_vpd_2019",
+        "split": "TRAIN",
+        "outside_temperature_mean_c": 30.379166666666663,
+        "outside_rh_mean_percent": 72.25,
+        "solar_radiation_mean_w_m2": 205.14583333333334,
+        "wind_mean_m_s": 0.8697916666666666,
+        "pressure_mean_pa": 100657.29166666667
+      },
+      {
+        "weather_window": "train_humid_stress_2022",
+        "split": "TRAIN",
+        "outside_temperature_mean_c": 25.993749999999995,
+        "outside_rh_mean_percent": 85.85416666666667,
+        "solar_radiation_mean_w_m2": 175.0625,
+        "wind_mean_m_s": 1.4935416666666665,
+        "pressure_mean_pa": 101162.08333333333
+      },
+      {
+        "weather_window": "train_transition_mixed_2019",
+        "split": "TRAIN",
+        "outside_temperature_mean_c": 29.26875,
+        "outside_rh_mean_percent": 78.1875,
+        "solar_radiation_mean_w_m2": 240.45833333333334,
+        "wind_mean_m_s": 0.9747916666666666,
+        "pressure_mean_pa": 100558.125
+      },
+      {
+        "weather_window": "validation_hot_solar_2024",
+        "split": "VALIDATION",
+        "outside_temperature_mean_c": 28.78333333333333,
+        "outside_rh_mean_percent": 74.375,
+        "solar_radiation_mean_w_m2": 257.3541666666667,
+        "wind_mean_m_s": 1.4916666666666665,
+        "pressure_mean_pa": 100893.125
+      },
+      {
+        "weather_window": "validation_humid_stress_2024",
+        "split": "VALIDATION",
+        "outside_temperature_mean_c": 27.35625,
+        "outside_rh_mean_percent": 82.20833333333333,
+        "solar_radiation_mean_w_m2": 212.9375,
+        "wind_mean_m_s": 1.2885416666666667,
+        "pressure_mean_pa": 100948.54166666667
+      },
+      {
+        "weather_window": "validation_reference_june_2024",
+        "split": "VALIDATION",
+        "outside_temperature_mean_c": 30.76666666666667,
+        "outside_rh_mean_percent": 74.3125,
+        "solar_radiation_mean_w_m2": 231.20833333333334,
+        "wind_mean_m_s": 0.9433333333333334,
+        "pressure_mean_pa": 100935.20833333333
+      }
+    ],
+    "finding": "Cả ba failure chỉ nằm ở hai humid-stress windows. Các dry/transition/hot/reference counterparts của cùng scenario và pump level không tạo cùng đuôi saturation; đây là tương tác action × weather/state, không phải lỗi pump phổ quát.",
+    "weather_used_for_reselection": false
+  },
+  "pre_intervention_state_analysis": {
+    "failed_mean": {
+      "pre_event_air_temperature_c": 25.49812044488495,
+      "pre_event_air_humidity_percent": 88.72040989062691,
+      "pre_event_soil_temperature_c": 29.878283048503146,
+      "pre_event_soil_moisture": 0.2335027532156054,
+      "pre_event_light_lux": 0.0,
+      "pre_event_vapor_density_kg_m3": 0.0210093630500989
+    },
+    "passing_mean": {
+      "pre_event_air_temperature_c": 27.63382078640758,
+      "pre_event_air_humidity_percent": 86.00462250289054,
+      "pre_event_soil_temperature_c": 31.97226350133662,
+      "pre_event_soil_moisture": 0.21164281412835442,
+      "pre_event_light_lux": 0.0,
+      "pre_event_vapor_density_kg_m3": 0.02292928934774102
+    },
+    "all_pair_pre_event_control_intervention_state_equal": true,
+    "interpretation": "Failure gắn với pre-state ẩm/mát hơn ở aggregate, nhưng không có ngưỡng tách sạch; full_004/full_002 có pre-RH gần nhau mà kết quả khác. Không xây classifier hậu nghiệm."
+  },
+  "parameter_context_analysis": {
+    "parameter_columns": [
+      "C_d",
+      "eta_s",
+      "C_s_J_K",
+      "irrigation_flow_L_h",
+      "ET_scale"
+    ],
+    "selected_eight": {
+      "pa1_full_002": {
+        "C_d": 0.5937707313781648,
+        "eta_s": 0.1910605573480928,
+        "C_s_J_K": 83328.41437779252,
+        "irrigation_flow_L_h": 10.45722527635351,
+        "ET_scale": 1.0509351934089235,
+        "C_d_ascending_rank_of_8": 6,
+        "eta_s_ascending_rank_of_8": 7,
+        "C_s_J_K_ascending_rank_of_8": 5,
+        "irrigation_flow_L_h_ascending_rank_of_8": 7,
+        "ET_scale_ascending_rank_of_8": 5
+      },
+      "pa1_full_003": {
+        "C_d": 0.3625812888194653,
+        "eta_s": 0.1794706586960847,
+        "C_s_J_K": 64453.45315903168,
+        "irrigation_flow_L_h": 9.720684768622252,
+        "ET_scale": 1.0363938102545842,
+        "C_d_ascending_rank_of_8": 1,
+        "eta_s_ascending_rank_of_8": 6,
+        "C_s_J_K_ascending_rank_of_8": 1,
+        "irrigation_flow_L_h_ascending_rank_of_8": 6,
+        "ET_scale_ascending_rank_of_8": 3
+      },
+      "pa1_full_004": {
+        "C_d": 0.5238725617970446,
+        "eta_s": 0.1672017903538136,
+        "C_s_J_K": 86310.34536256846,
+        "irrigation_flow_L_h": 12.656788132977823,
+        "ET_scale": 1.2064146640767766,
+        "C_d_ascending_rank_of_8": 5,
+        "eta_s_ascending_rank_of_8": 4,
+        "C_s_J_K_ascending_rank_of_8": 6,
+        "irrigation_flow_L_h_ascending_rank_of_8": 8,
+        "ET_scale_ascending_rank_of_8": 8
+      },
+      "pa1_full_005": {
+        "C_d": 0.6224913463041152,
+        "eta_s": 0.1405866386936771,
+        "C_s_J_K": 69530.19737322906,
+        "irrigation_flow_L_h": 9.242218430144888,
+        "ET_scale": 1.0803423208519014,
+        "C_d_ascending_rank_of_8": 8,
+        "eta_s_ascending_rank_of_8": 2,
+        "C_s_J_K_ascending_rank_of_8": 2,
+        "irrigation_flow_L_h_ascending_rank_of_8": 5,
+        "ET_scale_ascending_rank_of_8": 6
+      },
+      "pa1_full_018": {
+        "C_d": 0.4441514834104481,
+        "eta_s": 0.1648155122751138,
+        "C_s_J_K": 88923.59066740777,
+        "irrigation_flow_L_h": 7.537618416974564,
+        "ET_scale": 1.000019161624783,
+        "C_d_ascending_rank_of_8": 2,
+        "eta_s_ascending_rank_of_8": 3,
+        "C_s_J_K_ascending_rank_of_8": 8,
+        "irrigation_flow_L_h_ascending_rank_of_8": 1,
+        "ET_scale_ascending_rank_of_8": 1
+      },
+      "pa1_full_021": {
+        "C_d": 0.500915084076389,
+        "eta_s": 0.1946931549390054,
+        "C_s_J_K": 72838.06824301925,
+        "irrigation_flow_L_h": 8.127593605747457,
+        "ET_scale": 1.0140368021779966,
+        "C_d_ascending_rank_of_8": 4,
+        "eta_s_ascending_rank_of_8": 8,
+        "C_s_J_K_ascending_rank_of_8": 3,
+        "irrigation_flow_L_h_ascending_rank_of_8": 3,
+        "ET_scale_ascending_rank_of_8": 2
+      },
+      "pa1_v2_replacement_002": {
+        "C_d": 0.4759891815229289,
+        "eta_s": 0.1699235632474584,
+        "C_s_J_K": 74261.27734470839,
+        "irrigation_flow_L_h": 8.002399785851457,
+        "ET_scale": 1.1646844070262152,
+        "C_d_ascending_rank_of_8": 3,
+        "eta_s_ascending_rank_of_8": 5,
+        "C_s_J_K_ascending_rank_of_8": 4,
+        "irrigation_flow_L_h_ascending_rank_of_8": 2,
+        "ET_scale_ascending_rank_of_8": 7
+      },
+      "pa1_v2_replacement_005": {
+        "C_d": 0.6033436018818408,
+        "eta_s": 0.1266883994826119,
+        "C_s_J_K": 86584.61481850885,
+        "irrigation_flow_L_h": 9.242038946918305,
+        "ET_scale": 1.044108749306409,
+        "C_d_ascending_rank_of_8": 7,
+        "eta_s_ascending_rank_of_8": 1,
+        "C_s_J_K_ascending_rank_of_8": 7,
+        "irrigation_flow_L_h_ascending_rank_of_8": 4,
+        "ET_scale_ascending_rank_of_8": 4
+      }
+    },
+    "failed_context_interpretation": {
+      "pa1_full_004": "Irrigation flow và ET_scale đều cao nhất trong 8 scenario; C_d ở mức trung-cao. Đây là coupling thuận lợi cho soil-water/ET accumulation, không phải lý do loại scenario.",
+      "pa1_full_003": "C_d thấp nhất trong 8 scenario, irrigation/ET ở mức giữa và C_s thấp nhất; đường loại ẩm yếu hơn làm pump_high vượt biên trong humid-stress."
+    },
+    "used_for_explanation_only": true,
+    "used_for_scenario_selection": false
+  },
+  "mass_balance_analysis": {
+    "per_failure": {
+      "b3_run_0036_intervention": {
+        "indoor_vapor": {
+          "control": {
+            "storage_change_kg": 0.0013363842919861557,
+            "et_source_kg": 12.9217560815476,
+            "ventilation_exchange_kg": -12.32019588939628,
+            "condensation_sink_kg": 0.6002238078592671,
+            "residual_kg": -6.658345749754879e-14
+          },
+          "intervention": {
+            "storage_change_kg": 0.0014116012996534832,
+            "et_source_kg": 13.412313717491266,
+            "ventilation_exchange_kg": -12.749929233351962,
+            "condensation_sink_kg": 0.660972882839542,
+            "residual_kg": -1.0854988782837971e-13
+          },
+          "intervention_minus_control": {
+            "storage_change_kg": 7.521700766732753e-05,
+            "et_source_kg": 0.4905576359436665,
+            "ventilation_exchange_kg": -0.4297333439556823,
+            "condensation_sink_kg": 0.06074907498027493,
+            "residual_kg": -4.196643033083092e-14
+          }
+        },
+        "root_zone_water": {
+          "control": {
+            "storage_change_m3": -0.003218218512931301,
+            "irrigation_input_m3": 0.009703537568616333,
+            "et_loss_m3": 0.012921756081547551,
+            "drainage_loss_m3": 0.0,
+            "overflow_drainage_m3": 0.0,
+            "residual_m3": -8.239936510889834e-17
+          },
+          "intervention": {
+            "storage_change_m3": -0.0013883649911623419,
+            "irrigation_input_m3": 0.012023948726328934,
+            "et_loss_m3": 0.013412313717491277,
+            "drainage_loss_m3": 0.0,
+            "overflow_drainage_m3": 0.0,
+            "residual_m3": 8.673617379884035e-19
+          },
+          "intervention_minus_control": {
+            "storage_change_m3": 0.001829853521768959,
+            "irrigation_input_m3": 0.0023204111577126013,
+            "et_loss_m3": 0.0004905576359437256,
+            "drainage_loss_m3": 0.0,
+            "overflow_drainage_m3": 0.0,
+            "residual_m3": 8.326672684688674e-17
+          }
+        },
+        "indoor_air_energy": {
+          "control": {
+            "storage_change_j": -23748.413847612683,
+            "integrated_net_energy_j": -23748.413847598014,
+            "residual_j": -1.4668330550193787e-08
+          },
+          "intervention": {
+            "storage_change_j": -24296.3523340228,
+            "integrated_net_energy_j": -24296.352334019528,
+            "residual_j": -3.27054294757545e-09
+          },
+          "intervention_minus_control": {
+            "storage_change_j": -547.9384864101157,
+            "integrated_net_energy_j": -547.9384864215135,
+            "residual_j": 1.1397787602618337e-08
+          }
+        }
+      },
+      "b3_run_0037_intervention": {
+        "indoor_vapor": {
+          "control": {
+            "storage_change_kg": 0.0013363842919861557,
+            "et_source_kg": 12.9217560815476,
+            "ventilation_exchange_kg": -12.32019588939628,
+            "condensation_sink_kg": 0.6002238078592671,
+            "residual_kg": -6.658345749754879e-14
+          },
+          "intervention": {
+            "storage_change_kg": 0.0014116006116730573,
+            "et_source_kg": 13.482579321966861,
+            "ventilation_exchange_kg": -12.812535155411139,
+            "condensation_sink_kg": 0.6686325659439576,
+            "residual_kg": -9.220510639729174e-14
+          },
+          "intervention_minus_control": {
+            "storage_change_kg": 7.521631968690165e-05,
+            "et_source_kg": 0.5608232404192623,
+            "ventilation_exchange_kg": -0.49233926601485933,
+            "condensation_sink_kg": 0.06840875808469049,
+            "residual_kg": -2.5621648899742944e-14
+          }
+        },
+        "root_zone_water": {
+          "control": {
+            "storage_change_m3": -0.003218218512931301,
+            "irrigation_input_m3": 0.009703537568616333,
+            "et_loss_m3": 0.012921756081547551,
+            "drainage_loss_m3": 0.0,
+            "overflow_drainage_m3": 0.0,
+            "residual_m3": -8.239936510889834e-17
+          },
+          "intervention": {
+            "storage_change_m3": 0.0006334864602526535,
+            "irrigation_input_m3": 0.014344359884041535,
+            "et_loss_m3": 0.013482579321966809,
+            "drainage_loss_m3": 0.0002282941018220136,
+            "overflow_drainage_m3": 0.0,
+            "residual_m3": -5.941427905220564e-17
+          },
+          "intervention_minus_control": {
+            "storage_change_m3": 0.0038517049731839545,
+            "irrigation_input_m3": 0.004640822315425203,
+            "et_loss_m3": 0.0005608232404192576,
+            "drainage_loss_m3": 0.0002282941018220136,
+            "overflow_drainage_m3": 0.0,
+            "residual_m3": 2.2985086056692694e-17
+          }
+        },
+        "indoor_air_energy": {
+          "control": {
+            "storage_change_j": -23748.413847612683,
+            "integrated_net_energy_j": -23748.413847598014,
+            "residual_j": -1.4668330550193787e-08
+          },
+          "intervention": {
+            "storage_change_j": -24305.01713193408,
+            "integrated_net_energy_j": -24305.0171319285,
+            "residual_j": -5.580659490078688e-09
+          },
+          "intervention_minus_control": {
+            "storage_change_j": -556.603284321398,
+            "integrated_net_energy_j": -556.6032843304856,
+            "residual_j": 9.087671060115099e-09
+          }
+        }
+      },
+      "b3_run_0100_intervention": {
+        "indoor_vapor": {
+          "control": {
+            "storage_change_kg": -0.0014180075293399852,
+            "et_source_kg": 10.936564299677213,
+            "ventilation_exchange_kg": -10.130558080684725,
+            "condensation_sink_kg": 0.8074242265218761,
+            "residual_kg": 4.7936047492536105e-14
+          },
+          "intervention": {
+            "storage_change_kg": -0.001294141781129674,
+            "et_source_kg": 11.478250778029604,
+            "ventilation_exchange_kg": -10.653332968824119,
+            "condensation_sink_kg": 0.8262119509866582,
+            "residual_kg": 4.270151940377609e-14
+          },
+          "intervention_minus_control": {
+            "storage_change_kg": 0.00012386574821031133,
+            "et_source_kg": 0.5416864783523909,
+            "ventilation_exchange_kg": -0.5227748881393932,
+            "condensation_sink_kg": 0.018787724464782163,
+            "residual_kg": -5.2345280887600154e-15
+          }
+        },
+        "root_zone_water": {
+          "control": {
+            "storage_change_m3": -0.003484039310400087,
+            "irrigation_input_m3": 0.007452524989277066,
+            "et_loss_m3": 0.010936564299677275,
+            "drainage_loss_m3": 0.0,
+            "overflow_drainage_m3": 0.0,
+            "residual_m3": 1.222980050563649e-16
+          },
+          "intervention": {
+            "storage_change_m3": -0.0004614747069243119,
+            "irrigation_input_m3": 0.011016776071105228,
+            "et_loss_m3": 0.011478250778029622,
+            "drainage_loss_m3": 0.0,
+            "overflow_drainage_m3": 0.0,
+            "residual_m3": 8.201989434852841e-17
+          },
+          "intervention_minus_control": {
+            "storage_change_m3": 0.003022564603475775,
+            "irrigation_input_m3": 0.0035642510818281624,
+            "et_loss_m3": 0.0005416864783523469,
+            "drainage_loss_m3": 0.0,
+            "overflow_drainage_m3": 0.0,
+            "residual_m3": -4.027811070783649e-17
+          }
+        },
+        "indoor_air_energy": {
+          "control": {
+            "storage_change_j": -11874.32794546261,
+            "integrated_net_energy_j": -11874.327945460562,
+            "residual_j": -2.0481820683926344e-09
+          },
+          "intervention": {
+            "storage_change_j": -12549.131929362859,
+            "integrated_net_energy_j": -12549.131929366105,
+            "residual_j": 3.246896085329354e-09
+          },
+          "intervention_minus_control": {
+            "storage_change_j": -674.8039839002486,
+            "integrated_net_energy_j": -674.8039839055436,
+            "residual_j": 5.295078153721988e-09
+          }
+        }
+      }
+    },
+    "dominant_mechanism": [
+      "MORE_ET_INPUT",
+      "VENTILATION_EXPORTS_MOST_ADDITIONAL_VAPOR_BUT_NOT_ALL",
+      "CONDENSATION_REMOVES_NEAR_SATURATION_EXCESS",
+      "THERMAL_RH_AMPLIFICATION"
+    ],
+    "all_conservation_guards": "PASS",
+    "numerical_instability_supported": false
+  },
+  "condensation_analysis": {
+    "implementation_checks": {
+      "post_rk4_saturation_closure": true,
+      "excess_vapor_removed_and_mass_recorded": true,
+      "rh_clipped_to_0_100": false,
+      "same_rk4_step_latent_heat_feedback": false,
+      "cover_surface_temperature_state": false,
+      "explicit_mass_transfer_coefficient": false
+    },
+    "rh_100_interpretation": "PHYSICAL_SATURATION_STATE_PLUS_CLIPPING_REPRESENTATION",
+    "excess_vapor_behavior": "REMOVED_POST_RK4_AND_RECORDED_IN_MASS_BALANCE",
+    "model_fidelity": "LIMITED_NEAR_SATURATION",
+    "reason": "Closure bảo toàn khối lượng, nhưng không có cover-surface temperature/mass-transfer law và latent heat ngưng tụ không feed back vào cùng RK4 thermal step."
+  },
+  "initialization_recurrence": {
+    "status": false,
+    "physics_warmup_hours": 504,
+    "discarded_warmup_hours": 432,
+    "persisted_lead_in_hours": 72,
+    "scored_hours": 48,
+    "state_reset_at_persistence_boundary": false,
+    "start_state_and_history_pair_equality": "PASS",
+    "lifecycle_continuity": "PASS",
+    "reason": "B3 failure arises after converged, pair-identical prehistory and pump exposure; unlike 07B initialization failure."
+  },
+  "action_domain_interaction": {
+    "action_validity": "VALID_AS_LOCKED_SIMULATOR_PRIOR",
+    "state_domain_validity": "CHALLENGED_IN_SPECIFIC_HUMID_ACTION_COMBINATIONS_UNDER_CURRENT_GUARD",
+    "classification": "DOMAIN_INTERACTION_NOT_ACTION_IMPLEMENTATION_BUG"
+  },
+  "primary_root_cause": {
+    "aggregate_class": "INTERACTION_OF_A_B_C",
+    "primary": "ACTION_ENVELOPE_DOMAIN_MISMATCH",
+    "secondary": "RH_GUARD_READINESS_SEMANTICS_MISMATCH",
+    "contributing": "SIMULATOR_NEAR_SATURATION_LIMITATION",
+    "implementation_bug": false
+  },
+  "secondary_factors": [
+    "HUMID_COOL_LOW_DRYING_WEATHER_CONTEXT",
+    "SCENARIO_SPECIFIC_IRRIGATION_ET_VENTILATION_COUPLING",
+    "LATENT_COOLING_INCREASES_RH_AT_FIXED_OR_RISING_VAPOR"
+  ],
+  "confidence": {
+    "mechanism": "HIGH",
+    "remediation": "MEDIUM"
+  },
+  "pump_support_gate_provenance": {
+    "classification": "PREDECLARED",
+    "first_v2_commit": "11d68d6cf106a74e8cdd9b17a0bd91dfdb873a42",
+    "primary_metric": "EXISTING_ASSIGNED_PLAN_SUPPORT_GATE",
+    "threshold_per_split": 96,
+    "semantics": "raw assigned intervention plan; no matched-control subtraction",
+    "descriptive_matched_metric_promoted_to_gate": false
+  },
+  "raw_pump_support": {
+    "TRAIN": 96,
+    "VALIDATION": 96
+  },
+  "matched_delta_pump_support": {
+    "TRAIN": 84,
+    "VALIDATION": 84
+  },
+  "masked_event_count": {
+    "TRAIN": 12,
+    "VALIDATION": 12
+  },
+  "masked_event_analysis": {
+    "TRAIN": {
+      "raw_clean_3h": 96,
+      "matched_delta_clean_3h": 84,
+      "masked_event_count": 12,
+      "masked_by_level": {
+        "pump_low": 12
+      },
+      "masked_by_offset": {
+        "4": 12
+      },
+      "scenario_count_with_masked_event": 4,
+      "window_count_with_masked_event": 3,
+      "cause_counts": {
+        "BASELINE_PUMP_ALREADY_ON": 12
+      }
+    },
+    "VALIDATION": {
+      "raw_clean_3h": 96,
+      "matched_delta_clean_3h": 84,
+      "masked_event_count": 12,
+      "masked_by_level": {
+        "pump_low": 12
+      },
+      "masked_by_offset": {
+        "4": 12
+      },
+      "scenario_count_with_masked_event": 4,
+      "window_count_with_masked_event": 3,
+      "cause_counts": {
+        "BASELINE_PUMP_ALREADY_ON": 12
+      }
+    }
+  },
+  "pump_identifiability_status": {
+    "classification": "ADEQUATE_WITH_LIMITATION",
+    "coverage": "7 matched-clean 3h events per scenario/window: 3 pump_low + 4 pump_high",
+    "cause_of_96_to_84": "one pump_low event at offset 4 per scenario/window overlaps one baseline pump hour",
+    "pair_invariants": "PASS",
+    "other_action_equality_required": true,
+    "realized_exposure_used": false,
+    "new_readiness_blocker": false,
+    "note": "Q1 identifiability remains separate from Q2 accepted state-domain validity."
+  },
+  "recommended_remediation_option": "F_STAGED_SEMANTICS_THEN_ENVELOPE_OR_PHYSICS_DECISION",
+  "alternatives": [
+    {
+      "option": "A_GENERAL_RULE_BASED_PUMP_ENVELOPE_REDESIGN",
+      "scientific_justification": "Có dose-response và humid-state interaction, nhưng action hiện chỉ là simulator prior.",
+      "post_hoc_bias_risk": "HIGH nếu giảm level trực tiếp từ ba failure; MEDIUM nếu envelope được suy ra độc lập từ hardware/parameter bounds trước rerun.",
+      "implementation_cost": "MEDIUM",
+      "requires_new_simulation": true,
+      "requires_full_regeneration": true,
+      "changes_dataset_claim": false,
+      "changes_physics": false,
+      "changes_action_design": true,
+      "recommendation": "DEFER_UNTIL_SEMANTICS_AND_HARDWARE_ENVELOPE_ARE_PREDECLARED"
+    },
+    {
+      "option": "B_RH_READINESS_SEMANTICS_REVIEW",
+      "scientific_justification": "5% là project heuristic; saturation không đồng nghĩa numerical failure.",
+      "post_hoc_bias_risk": "MEDIUM; phải đánh giá độc lập, không đổi threshold để cứu ba run.",
+      "implementation_cost": "LOW_TO_MEDIUM",
+      "requires_new_simulation": false,
+      "requires_full_regeneration": false,
+      "changes_dataset_claim": true,
+      "changes_physics": false,
+      "changes_action_design": false,
+      "recommendation": "RECOMMENDED_FIRST_AUDIT_STEP"
+    },
+    {
+      "option": "C_NEAR_SATURATION_CONDENSATION_PHYSICS_EXTENSION",
+      "scientific_justification": "Closure bảo toàn khối lượng nhưng fidelity gần saturation bị giới hạn.",
+      "post_hoc_bias_risk": "LOW nếu mô hình được phê duyệt từ literature/physical test trước dùng outcome.",
+      "implementation_cost": "HIGH",
+      "requires_new_simulation": true,
+      "requires_full_regeneration": true,
+      "changes_dataset_claim": true,
+      "changes_physics": true,
+      "changes_action_design": false,
+      "recommendation": "ALTERNATIVE_IF_SATURATED_STATES_MUST_BE_IN_CLAIMED_DOMAIN"
+    },
+    {
+      "option": "D_DECLARED_DOMAIN_LIMITATION",
+      "scientific_justification": "Tách action validity khỏi state-domain validity cho reduced simulator.",
+      "post_hoc_bias_risk": "HIGH nếu rule chỉ là RH-fail exclusion; cần independent domain evidence.",
+      "implementation_cost": "MEDIUM",
+      "requires_new_simulation": false,
+      "requires_full_regeneration": false,
+      "changes_dataset_claim": true,
+      "changes_physics": false,
+      "changes_action_design": false,
+      "recommendation": "NOT_RECOMMENDED_WITHOUT_INDEPENDENT_DOMAIN_RULE"
+    },
+    {
+      "option": "E_FLAG_EXTREME_TRAJECTORIES",
+      "scientific_justification": "Numerically valid stress states can be informative for an action-conditioned corpus.",
+      "post_hoc_bias_risk": "MEDIUM; contract/readiness role must be established first.",
+      "implementation_cost": "LOW",
+      "requires_new_simulation": false,
+      "requires_full_regeneration": false,
+      "changes_dataset_claim": true,
+      "changes_physics": false,
+      "changes_action_design": false,
+      "recommendation": "CONSIDER_WITH_OPTION_B_ONLY"
+    },
+    {
+      "option": "F_STAGED_SEMANTICS_THEN_ENVELOPE_OR_PHYSICS_DECISION",
+      "scientific_justification": "Giải quyết uncertainty quyết định trước khi chọn remediation có simulation.",
+      "post_hoc_bias_risk": "LOWEST nếu tiêu chí quyết định được khóa trước.",
+      "implementation_cost": "MEDIUM",
+      "requires_new_simulation": false,
+      "requires_full_regeneration": false,
+      "changes_dataset_claim": false,
+      "changes_physics": false,
+      "changes_action_design": false,
+      "recommendation": "RECOMMENDED"
+    }
+  ],
+  "rejected_options": [
+    "DELETE_THREE_FAILED_RUNS",
+    "INCREASE_RH_GUARD_POST_HOC",
+    "LOWER_ONLY_FAILED_PUMP_LEVELS",
+    "REPLACE_SCENARIO_OR_WEATHER_WINDOW",
+    "RERUN_FOR_A_FAVORABLE_OUTCOME"
+  ],
+  "extreme_state_methodology": "Action-conditioned corpus nên giữ stress states nếu chúng physically meaningful trong miền simulator đủ fidelity; numerically valid không tự động đủ, còn saturation không tự động invalid.",
+  "simulation_executed": false,
+  "b3_rerun_executed": false,
+  "dataset_modified": false,
+  "active_yaml_modified": false,
+  "physics_source_modified": false,
+  "pump_levels_modified": false,
+  "rh_guard_modified": false,
+  "heldout_loaded": false,
+  "year_2025_used": false,
+  "ready_release": false,
+  "verification": {
+    "focused_tests": {
+      "command": ".venv\\Scripts\\python.exe -m unittest tests.test_pump_rh_b4_audit -q",
+      "tests_run": 45,
+      "pass": 45,
+      "fail": 0,
+      "skip": 0,
+      "status": "PASS"
+    },
+    "full_regression": {
+      "command": ".venv\\Scripts\\python.exe -m unittest discover -s tests -q",
+      "tests_run": 620,
+      "pass": 605,
+      "fail": 0,
+      "skip": 15,
+      "status": "PASS"
+    }
+  },
+  "next_recommended_work": {
+    "recommended_milestone": "07C-B5_RH_READINESS_SEMANTICS_AND_NEAR_SATURATION_MODEL_ADEQUACY_DECISION",
+    "primary_goal": "Predeclare the scientific role of the RH guard for a Level-3 corpus and decide required near-saturation fidelity before any remediation simulation.",
+    "why_this_should_be_next": "It resolves the decision uncertainty separating H1/H2/H3 without tuning against three failures.",
+    "evidence_supporting_it": [
+      "5% is a predeclared project heuristic, not a physical invariant",
+      "all balances/numerics pass and dose-response is causal",
+      "condensation closure is mass-conserving but limited near saturation"
+    ],
+    "root_cause_dependency": "INTERACTION_OF_A_B_C",
+    "prerequisites_already_satisfied": [
+      "B3 evidence frozen",
+      "mechanism audit complete",
+      "no held-out/2025"
+    ],
+    "remaining_blockers": [
+      "RH readiness role",
+      "near-saturation claimed-domain adequacy",
+      "subsequent remediation choice"
+    ],
+    "remaining_risks": [
+      "post-hoc threshold/action tuning",
+      "overclaiming saturated-state fidelity"
+    ],
+    "what_should_be_done": "Lock decision criteria; review guard role and condensation fidelity; then authorize either independent envelope redesign or physics extension.",
+    "what_should_not_be_done_yet": "Do not lower pump, change 5%, regenerate, release, or train.",
+    "expected_outputs": [
+      "readiness-semantics decision",
+      "model-adequacy decision",
+      "predeclared remediation authorization or stop"
+    ],
+    "would_it_require_simulation": false,
+    "would_it_require_dataset_regeneration": false,
+    "would_it_modify_physics": false,
+    "would_it_modify_action_design": false,
+    "would_it_modify_rh_guard": false,
+    "would_it_train_model": false,
+    "confidence": "HIGH"
+  },
+  "artifact_tables": {
+    "failed_pair_event_timeline": "failed_pair_event_timeline.csv",
+    "pump_run_comparison": "pump_run_comparison.csv",
+    "pump_saturation_distribution": "pump_saturation_distribution.csv",
+    "pump_matched_support_breakdown": "pump_matched_support_breakdown.csv"
+  },
+  "input_evidence_manifest_sha256": "ac868c481804958859d046a4f0d8f01e491bada771704ddb231970468cb0fde5",
+  "artifact_table_sha256": {
+    "failed_pair_event_timeline.csv": "8a4075d0ea64ec8145df96e941a183c82da5259dc89340d23c10bcb539125612",
+    "pump_matched_support_breakdown.csv": "a9091b43cfee8e9395ae193459ff0d5fc6d6e0efa9a08b5205dd34b006472eb5",
+    "pump_run_comparison.csv": "ca27d25695e0b205bd56b85b5294e82f2b2c484e4b1f74ebc6dcd18c7f3ecb4f",
+    "pump_saturation_distribution.csv": "4fab94702ed04edd9c01727846cf95b577d141d940aa4896793b6946622d7b4f"
+  }
+}
