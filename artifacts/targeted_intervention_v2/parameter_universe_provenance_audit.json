@@ -1,0 +1,1657 @@
+{
+  "audit_version": "parameter_universe_provenance_audit_v1.0",
+  "milestone": "07C-B1",
+  "audit_status": "AUDIT_COMPLETE",
+  "approved_parameter_count": 24,
+  "development_count": 20,
+  "heldout_count": 4,
+  "physical_parameter_domain": {
+    "parameter_columns": [
+      "C_d",
+      "eta_s",
+      "C_s_J_K",
+      "irrigation_flow_L_h",
+      "ET_scale"
+    ],
+    "bounds": {
+      "C_d": {
+        "lower": 0.2,
+        "upper": 0.65
+      },
+      "eta_s": {
+        "lower": 0.1,
+        "upper": 0.2
+      },
+      "C_s_J_K": {
+        "lower": 60000.0,
+        "upper": 90000.0
+      },
+      "irrigation_flow_L_h": {
+        "lower": 5.0,
+        "upper": 15.0
+      },
+      "ET_scale": {
+        "lower": 1.0,
+        "upper": 1.3
+      }
+    },
+    "bound_provenance": {
+      "C_d": {
+        "classification": "MIXED",
+        "basis": "literature/geometry prior plus one-factor outcome qualification"
+      },
+      "eta_s": {
+        "classification": "MIXED",
+        "basis": "engineering/root-zone prior with upper subrange selected after temperature outcome"
+      },
+      "C_s_J_K": {
+        "classification": "MIXED",
+        "basis": "E8 thermal-lag engineering prior plus one-factor outcome qualification"
+      },
+      "irrigation_flow_L_h": {
+        "classification": "MIXED",
+        "basis": "hardware operating envelope plus one-factor outcome qualification"
+      },
+      "ET_scale": {
+        "classification": "MIXED",
+        "basis": "reduced-form ET prior/literature structure plus one-factor outcome qualification"
+      }
+    },
+    "status": "BOUNDED_SYNTHETIC_DOMAIN_NOT_CALIBRATED_POPULATION_DOMAIN"
+  },
+  "generation_lineage": [
+    {
+      "stage": "PHYSICAL_PARAMETER_BOUNDS",
+      "classification": "MIXED",
+      "criterion": "five uncertain axes bounded by engineering/literature/hardware priors and pilot outcomes",
+      "realized_effect": "defined the finite synthetic design domain"
+    },
+    {
+      "stage": "DETERMINISTIC_CONSTRAINED_LHS_CANDIDATE_GENERATION",
+      "classification": "INDEPENDENT",
+      "criterion": "inverse triangular LHS, seed 20260816, batch size 23",
+      "realized_effect": "baseline plus raw candidates 1..23"
+    },
+    {
+      "stage": "JOINT_PARAMETER_RULES",
+      "classification": "MIXED",
+      "criterion": "one physics-motivated coupling rule plus three outcome-shaped exclusions and one mixed post-sample gate",
+      "realized_effect": "zero joint rejects among raw candidates 1..23; one reject at raw 38 during replacement"
+    },
+    {
+      "stage": "V1_JUNE_30_DAY_PREFLIGHT_APPROVAL",
+      "classification": "OUTCOME_DEPENDENT",
+      "criterion": "physics validators and project guards including RH saturation <=5%",
+      "realized_effect": "zero rejects; all baseline+23 LHS samples retained"
+    },
+    {
+      "stage": "V1_FULL_HORIZON_EXECUTION",
+      "classification": "OUTCOME_DEPENDENT",
+      "criterion": "retain the six completed full-horizon PASS sets as final authority",
+      "realized_effect": "pa1_full_000_baseline through pa1_full_005 retained; run stopped on pa1_full_006 RH guard"
+    },
+    {
+      "stage": "V1_SEASONAL_PREFLIGHT_FILTER",
+      "classification": "OUTCOME_DEPENDENT",
+      "criterion": "for V1 IDs outside full-horizon-authority six, keep only all-window seasonal PASS",
+      "realized_effect": "8 retained and 10 rejected"
+    },
+    {
+      "stage": "V2_REPLACEMENT_SEARCH",
+      "classification": "OUTCOME_DEPENDENT",
+      "criterion": "continue deterministic LHS until ten joint-valid seasonal PASS replacements are found",
+      "realized_effect": "29 attempts: 10 approved, 18 RH seasonal rejects, 1 joint reject"
+    },
+    {
+      "stage": "FINAL_APPROVED_PARAMETER_UNIVERSE_V2",
+      "classification": "MIXED",
+      "criterion": "FULL_HORIZON_PASS OR (joint rules PASS and all seasonal windows PASS)",
+      "realized_effect": "24 unique in-bound vectors: 6 full-horizon authority + 8 seasonal V1 + 10 replacements"
+    },
+    {
+      "stage": "07C_A_INDEPENDENT_TARGETED_SUBSET_AND_SPLIT",
+      "classification": "INDEPENDENT_CONDITIONAL_ON_FIXED_LEGACY_UNIVERSE",
+      "criterion": "locked parameter-only central-start maximin selector and deterministic balanced 4/4 split",
+      "realized_effect": "eight IDs and split proposed without downstream outcomes"
+    }
+  ],
+  "parameter_only_steps": [
+    "DETERMINISTIC_CONSTRAINED_LHS_CANDIDATE_GENERATION",
+    "07C_A_INDEPENDENT_TARGETED_SUBSET_AND_SPLIT"
+  ],
+  "outcome_dependent_steps": [
+    "V1_JUNE_30_DAY_PREFLIGHT_APPROVAL",
+    "V1_FULL_HORIZON_EXECUTION",
+    "V1_SEASONAL_PREFLIGHT_FILTER",
+    "V2_REPLACEMENT_SEARCH"
+  ],
+  "mixed_steps": [
+    "PHYSICAL_PARAMETER_BOUNDS",
+    "JOINT_PARAMETER_RULES",
+    "FINAL_APPROVED_PARAMETER_UNIVERSE_V2"
+  ],
+  "v1_realized_sampling": {
+    "sampling_method": "constrained_latin_hypercube_sampling",
+    "sampling_version": "pa1_constrained_lhs_v1",
+    "sampling_seed": 20260816,
+    "baseline_count": 1,
+    "lhs_count": 23,
+    "raw_candidates_generated": 23,
+    "joint_constraint_rejects": 0,
+    "physics_preflight_rejects": 0,
+    "important_distinction": "approval policy was outcome-dependent, but no V1 candidate was actually removed or replaced"
+  },
+  "replacement_process": {
+    "policy": "continue_pa1_constrained_lhs_v1_after_raw_000023",
+    "generator": "same deterministic LHS stream, seed 20260816, starting raw index 24",
+    "candidate_attempts": 29,
+    "raw_candidate_range": [
+      24,
+      52
+    ],
+    "result_counts": {
+      "APPROVED_REPLACEMENT": 10,
+      "REJECTED_SEASONAL_PREFLIGHT": 18,
+      "REJECTED_JOINT_CONSTRAINT": 1
+    },
+    "approved_raw_candidate_indices": [
+      24,
+      25,
+      26,
+      28,
+      29,
+      31,
+      33,
+      34,
+      35,
+      52
+    ],
+    "stopping_condition": "stop after ten seasonal-preflight-passing replacements; hard raw-index bound 500",
+    "generate_until_seasonal_preflight_pass": true,
+    "outcomes_used": [
+      "known joint-constraint PASS/FAIL",
+      "five-window seasonal physics PASS/FAIL including the 5% RH guard"
+    ],
+    "candidate_rejection_evidence_complete": true,
+    "seasonal_validation_reports_present": 28,
+    "joint_rejects_not_simulated": 1,
+    "seasonal_rejection_reason_counts": {
+      "RH_GUARD": 18
+    },
+    "seasonal_rejection_details": [
+      {
+        "raw_candidate_index": 27,
+        "failed_windows": [
+          "HUMID_STRESS",
+          "TRANSITION_MIXED"
+        ],
+        "reason_categories": [
+          "RH_GUARD"
+        ]
+      },
+      {
+        "raw_candidate_index": 30,
+        "failed_windows": [
+          "HUMID_STRESS"
+        ],
+        "reason_categories": [
+          "RH_GUARD"
+        ]
+      },
+      {
+        "raw_candidate_index": 32,
+        "failed_windows": [
+          "HUMID_STRESS"
+        ],
+        "reason_categories": [
+          "RH_GUARD"
+        ]
+      },
+      {
+        "raw_candidate_index": 36,
+        "failed_windows": [
+          "HUMID_STRESS"
+        ],
+        "reason_categories": [
+          "RH_GUARD"
+        ]
+      },
+      {
+        "raw_candidate_index": 37,
+        "failed_windows": [
+          "HUMID_STRESS"
+        ],
+        "reason_categories": [
+          "RH_GUARD"
+        ]
+      },
+      {
+        "raw_candidate_index": 39,
+        "failed_windows": [
+          "HUMID_STRESS",
+          "TRANSITION_MIXED"
+        ],
+        "reason_categories": [
+          "RH_GUARD"
+        ]
+      },
+      {
+        "raw_candidate_index": 40,
+        "failed_windows": [
+          "HUMID_STRESS"
+        ],
+        "reason_categories": [
+          "RH_GUARD"
+        ]
+      },
+      {
+        "raw_candidate_index": 41,
+        "failed_windows": [
+          "HUMID_STRESS"
+        ],
+        "reason_categories": [
+          "RH_GUARD"
+        ]
+      },
+      {
+        "raw_candidate_index": 42,
+        "failed_windows": [
+          "HUMID_STRESS",
+          "TRANSITION_MIXED"
+        ],
+        "reason_categories": [
+          "RH_GUARD"
+        ]
+      },
+      {
+        "raw_candidate_index": 43,
+        "failed_windows": [
+          "HUMID_STRESS"
+        ],
+        "reason_categories": [
+          "RH_GUARD"
+        ]
+      },
+      {
+        "raw_candidate_index": 44,
+        "failed_windows": [
+          "HUMID_STRESS"
+        ],
+        "reason_categories": [
+          "RH_GUARD"
+        ]
+      },
+      {
+        "raw_candidate_index": 45,
+        "failed_windows": [
+          "HUMID_STRESS"
+        ],
+        "reason_categories": [
+          "RH_GUARD"
+        ]
+      },
+      {
+        "raw_candidate_index": 46,
+        "failed_windows": [
+          "HUMID_STRESS"
+        ],
+        "reason_categories": [
+          "RH_GUARD"
+        ]
+      },
+      {
+        "raw_candidate_index": 47,
+        "failed_windows": [
+          "HUMID_STRESS"
+        ],
+        "reason_categories": [
+          "RH_GUARD"
+        ]
+      },
+      {
+        "raw_candidate_index": 48,
+        "failed_windows": [
+          "HUMID_STRESS"
+        ],
+        "reason_categories": [
+          "RH_GUARD"
+        ]
+      },
+      {
+        "raw_candidate_index": 49,
+        "failed_windows": [
+          "HUMID_STRESS"
+        ],
+        "reason_categories": [
+          "RH_GUARD"
+        ]
+      },
+      {
+        "raw_candidate_index": 50,
+        "failed_windows": [
+          "HUMID_STRESS"
+        ],
+        "reason_categories": [
+          "RH_GUARD"
+        ]
+      },
+      {
+        "raw_candidate_index": 51,
+        "failed_windows": [
+          "HUMID_STRESS"
+        ],
+        "reason_categories": [
+          "RH_GUARD"
+        ]
+      }
+    ],
+    "approval_rate_all_attempts": 0.3448275862068966,
+    "approval_rate_simulated_attempts": 0.35714285714285715,
+    "classification": "OUTCOME_DEPENDENT"
+  },
+  "joint_rule_classification": [
+    {
+      "constraint_id": "couple_et_coefficients",
+      "status": "REQUIRE",
+      "classification": "PHYSICS_MOTIVATED",
+      "basis": "k_R and k_D are one coupled reduced-form ET axis and are not separately identifiable",
+      "declared_before_final_lhs_sampling": true,
+      "declared_before_interaction_outcomes": null,
+      "git_history_evidence": "joint rule and interaction outcomes first appear together in commit b71d834; the reject rule's own reason/evidence explicitly cites those outcomes"
+    },
+    {
+      "constraint_id": "reject_low_cd_high_et_wedge",
+      "status": "REJECT_FOR_FULL_GENERATION_V1",
+      "classification": "OUTCOME_SHAPED",
+      "basis": "boundary was encoded directly from RH outcomes in interaction scenarios 001/009/010",
+      "declared_before_final_lhs_sampling": true,
+      "declared_before_interaction_outcomes": false,
+      "git_history_evidence": "joint rule and interaction outcomes first appear together in commit b71d834; the reject rule's own reason/evidence explicitly cites those outcomes"
+    },
+    {
+      "constraint_id": "reject_low_cd_high_irrigation_region",
+      "status": "REJECT_FOR_FULL_GENERATION_V1",
+      "classification": "OUTCOME_SHAPED",
+      "basis": "boundary was encoded directly from RH outcomes in interaction scenarios 004/008",
+      "declared_before_final_lhs_sampling": true,
+      "declared_before_interaction_outcomes": false,
+      "git_history_evidence": "joint rule and interaction outcomes first appear together in commit b71d834; the reject rule's own reason/evidence explicitly cites those outcomes"
+    },
+    {
+      "constraint_id": "reject_moderate_low_cd_wet_high_et_corner",
+      "status": "REJECT_FOR_FULL_GENERATION_V1",
+      "classification": "OUTCOME_SHAPED",
+      "basis": "corner was encoded directly from RH outcomes in interaction scenarios 011/009",
+      "declared_before_final_lhs_sampling": true,
+      "declared_before_interaction_outcomes": false,
+      "git_history_evidence": "joint rule and interaction outcomes first appear together in commit b71d834; the reject rule's own reason/evidence explicitly cites those outcomes"
+    },
+    {
+      "constraint_id": "post_sample_physics_gate",
+      "status": "REQUIRE",
+      "classification": "MIXED",
+      "basis": "combines numerical, causal, conservation and soil guards with the project RH heuristic",
+      "declared_before_final_lhs_sampling": true,
+      "declared_before_interaction_outcomes": null,
+      "git_history_evidence": "joint rule and interaction outcomes first appear together in commit b71d834; the reject rule's own reason/evidence explicitly cites those outcomes"
+    }
+  ],
+  "upstream_bias_present": true,
+  "upstream_bias_severity": "HIGH",
+  "upstream_bias_scope": "HIGH_FOR_RANDOM_STATISTICAL_OR_EXTERNAL_VALIDITY_CLAIMS; DOCUMENTABLE_FOR_A_FIXED_LEVEL_3_SYNTHETIC_DESIGN_CORPUS",
+  "selection_bias_within_24": "ADDRESSED_BY_LOCKED_07C_A_PARAMETER_ONLY_RULE_FOR_THE_8_OF_20_DECISION",
+  "upstream_parameter_universe_bias": "PRESENT_AND_NOT_ERASED",
+  "dataset_claim_level": "LEVEL_3",
+  "dataset_claim_reason": "The defensible claim is a synthetic experimental corpus in a selected fixed PA1 simulator design domain, not statistical representation of real greenhouses.",
+  "case": "U1_ACCEPT_WITH_LIMITATION",
+  "upstream_parameter_universe_status": "ACCEPT_WITH_LIMITATION",
+  "legacy_design_universe_accepted": true,
+  "upstream_provenance_limitation": "DOCUMENTED",
+  "upstream_provenance_blocker": "RESOLVED_FOR_CURRENT_CLAIM",
+  "independent_8_approved": true,
+  "approved_scenario_ids": [
+    "pa1_v2_replacement_002",
+    "pa1_v2_replacement_005",
+    "pa1_full_004",
+    "pa1_full_002",
+    "pa1_full_003",
+    "pa1_full_018",
+    "pa1_full_005",
+    "pa1_full_021"
+  ],
+  "train_ids": [
+    "pa1_full_002",
+    "pa1_full_004",
+    "pa1_full_018",
+    "pa1_full_021"
+  ],
+  "validation_ids": [
+    "pa1_full_003",
+    "pa1_full_005",
+    "pa1_v2_replacement_002",
+    "pa1_v2_replacement_005"
+  ],
+  "scenario_selection_rule_hash": "fe678ac33adb68cddf92c34b928602f716f1c2bb488b4e7c2f60fea8ca2371ee",
+  "scenario_selection_rule_version": "scenario_selection_rule_v2.0",
+  "scenario_selection_rule_commit": "b053756fd066126f576eb21aff8ecdddb4843fed",
+  "scenario_selection_blocker": "RESOLVED_FOR_DECLARED_SYNTHETIC_DOMAIN",
+  "allowed_claims": [
+    "The selected scenarios provide deterministic parameter-space coverage within the legacy approved synthetic design universe.",
+    "The dataset is a physics-informed synthetic experimental corpus for action-conditioned modeling within the selected PA1 simulator design domain.",
+    "The 24-set universe is a fixed legacy design universe with documented outcome-dependent provenance."
+  ],
+  "forbidden_claims": [
+    "The 24 scenarios are statistically representative of all real greenhouses.",
+    "The scenarios are unbiased samples of the true PA1 parameter distribution.",
+    "Physics PASS proves real-greenhouse validity.",
+    "Coverage within the 24-set universe establishes external validity outside that universe."
+  ],
+  "limitations": [
+    "The five parameter bounds are engineering/literature/hardware priors partly qualified by simulator outcomes; they are not calibrated population distributions.",
+    "Ten of 24 final V2 parameter sets were obtained by an outcome-dependent generate-until-seasonal-PASS replacement process.",
+    "All 18 simulated replacement rejections were caused by the project 5% RH saturation guard; the guard is a project heuristic, not a physical invariant.",
+    "The final universe is not a random or statistically representative sample of real greenhouses or of a true PA1 parameter distribution.",
+    "The independent selector removes outcome dependence only from the 8-of-20 membership decision, not from upstream construction of the 24-set universe.",
+    "The approved independent eight have not yet been simulated under the final targeted intervention design."
+  ],
+  "parameter_only_coverage": {
+    "coverage_input_columns": [
+      "C_d",
+      "eta_s",
+      "C_s_J_K",
+      "irrigation_flow_L_h",
+      "ET_scale"
+    ],
+    "outcome_fields_used": [],
+    "approved_24": {
+      "count": 24,
+      "parameter_columns": [
+        "C_d",
+        "eta_s",
+        "C_s_J_K",
+        "irrigation_flow_L_h",
+        "ET_scale"
+      ],
+      "outcome_fields_used": [],
+      "per_parameter": {
+        "C_d": {
+          "min": 0.25987923633928883,
+          "max": 0.65,
+          "span": 0.3901207636607112,
+          "normalized_min": 0.13306496964286404,
+          "normalized_max": 1.0,
+          "normalized_span": 0.8669350303571359,
+          "normalized_mean": 0.7323884442438756
+        },
+        "eta_s": {
+          "min": 0.10956749145620032,
+          "max": 0.2,
+          "span": 0.0904325085437997,
+          "normalized_min": 0.09567491456200311,
+          "normalized_max": 1.0,
+          "normalized_span": 0.904325085437997,
+          "normalized_mean": 0.6786786822990796
+        },
+        "C_s_J_K": {
+          "min": 64453.45315903168,
+          "max": 90000.0,
+          "span": 25546.546840968324,
+          "normalized_min": 0.14844843863438922,
+          "normalized_max": 1.0,
+          "normalized_span": 0.8515515613656108,
+          "normalized_mean": 0.6653299723927282
+        },
+        "irrigation_flow_L_h": {
+          "min": 5.449289389440048,
+          "max": 12.656788132977825,
+          "span": 7.207498743537777,
+          "normalized_min": 0.04492893894400476,
+          "normalized_max": 0.7656788132977825,
+          "normalized_span": 0.7207498743537777,
+          "normalized_mean": 0.3635184972370293
+        },
+        "ET_scale": {
+          "min": 1.0,
+          "max": 1.2521667509764556,
+          "span": 0.2521667509764556,
+          "normalized_min": 0.0,
+          "normalized_max": 0.8405558365881851,
+          "normalized_span": 0.8405558365881851,
+          "normalized_mean": 0.29262508693440176
+        }
+      },
+      "pairwise_normalized_distance": {
+        "count": 276,
+        "min": 0.15053461684218755,
+        "p05": 0.32616145858787143,
+        "p25": 0.5303031105194914,
+        "median": 0.6664823774438446,
+        "mean": 0.6767394042212881,
+        "p75": 0.8300133746306837,
+        "p95": 1.0376512518330872,
+        "max": 1.2778027488249444
+      },
+      "nearest_neighbor_normalized_distance": {
+        "count": 24,
+        "min": 0.15053461684218755,
+        "p05": 0.1573674638871436,
+        "p25": 0.2677413980134974,
+        "median": 0.33414615380546436,
+        "mean": 0.327987293984172,
+        "p75": 0.37979234804500767,
+        "p95": 0.4535258940439781,
+        "max": 0.5580013500909158
+      },
+      "largest_nearest_neighbor_gap": {
+        "parameter_set_id": "pa1_full_001",
+        "distance": 0.5580013500909158
+      },
+      "empirical_coverage_over_observed_raw_stream_0_to_52": {
+        "reference_count": 53,
+        "selected_count": 24,
+        "coverage_radius": 0.7505086290103421,
+        "coverage_radius_reference_id": "raw_lhs_000006",
+        "distance_distribution": {
+          "count": 53,
+          "min": 0.0,
+          "p05": 0.0,
+          "p25": 0.0,
+          "median": 0.2049806591950397,
+          "mean": 0.21357755682656837,
+          "p75": 0.39388719827559093,
+          "p95": 0.5371270418699674,
+          "max": 0.7505086290103421
+        },
+        "distance_by_reference_id": {
+          "raw_lhs_000000": {
+            "nearest_selected_id": "pa1_full_000_baseline",
+            "distance": 0.0
+          },
+          "raw_lhs_000001": {
+            "nearest_selected_id": "pa1_full_001",
+            "distance": 0.0
+          },
+          "raw_lhs_000002": {
+            "nearest_selected_id": "pa1_full_002",
+            "distance": 0.0
+          },
+          "raw_lhs_000003": {
+            "nearest_selected_id": "pa1_full_003",
+            "distance": 0.0
+          },
+          "raw_lhs_000004": {
+            "nearest_selected_id": "pa1_full_004",
+            "distance": 0.0
+          },
+          "raw_lhs_000005": {
+            "nearest_selected_id": "pa1_full_005",
+            "distance": 0.0
+          },
+          "raw_lhs_000006": {
+            "nearest_selected_id": "pa1_full_001",
+            "distance": 0.7505086290103421
+          },
+          "raw_lhs_000007": {
+            "nearest_selected_id": "pa1_full_009",
+            "distance": 0.44017065494033547
+          },
+          "raw_lhs_000008": {
+            "nearest_selected_id": "pa1_full_002",
+            "distance": 0.3344385531762396
+          },
+          "raw_lhs_000009": {
+            "nearest_selected_id": "pa1_full_009",
+            "distance": 0.0
+          },
+          "raw_lhs_000010": {
+            "nearest_selected_id": "pa1_full_010",
+            "distance": 0.0
+          },
+          "raw_lhs_000011": {
+            "nearest_selected_id": "pa1_full_011",
+            "distance": 0.0
+          },
+          "raw_lhs_000012": {
+            "nearest_selected_id": "pa1_full_012",
+            "distance": 0.0
+          },
+          "raw_lhs_000013": {
+            "nearest_selected_id": "pa1_v2_replacement_005",
+            "distance": 0.28648257346104383
+          },
+          "raw_lhs_000014": {
+            "nearest_selected_id": "pa1_full_004",
+            "distance": 0.4928269844454164
+          },
+          "raw_lhs_000015": {
+            "nearest_selected_id": "pa1_full_012",
+            "distance": 0.5198641202268957
+          },
+          "raw_lhs_000016": {
+            "nearest_selected_id": "pa1_full_003",
+            "distance": 0.33132411760254377
+          },
+          "raw_lhs_000017": {
+            "nearest_selected_id": "pa1_full_017",
+            "distance": 0.0
+          },
+          "raw_lhs_000018": {
+            "nearest_selected_id": "pa1_full_018",
+            "distance": 0.0
+          },
+          "raw_lhs_000019": {
+            "nearest_selected_id": "pa1_full_002",
+            "distance": 0.28140932322038154
+          },
+          "raw_lhs_000020": {
+            "nearest_selected_id": "pa1_full_004",
+            "distance": 0.43676877187619134
+          },
+          "raw_lhs_000021": {
+            "nearest_selected_id": "pa1_full_021",
+            "distance": 0.0
+          },
+          "raw_lhs_000022": {
+            "nearest_selected_id": "pa1_full_017",
+            "distance": 0.32161978792159596
+          },
+          "raw_lhs_000023": {
+            "nearest_selected_id": "pa1_full_023",
+            "distance": 0.0
+          },
+          "raw_lhs_000024": {
+            "nearest_selected_id": "pa1_v2_replacement_001",
+            "distance": 0.0
+          },
+          "raw_lhs_000025": {
+            "nearest_selected_id": "pa1_v2_replacement_002",
+            "distance": 0.0
+          },
+          "raw_lhs_000026": {
+            "nearest_selected_id": "pa1_v2_replacement_003",
+            "distance": 0.0
+          },
+          "raw_lhs_000027": {
+            "nearest_selected_id": "pa1_v2_replacement_009",
+            "distance": 0.5569843704527997
+          },
+          "raw_lhs_000028": {
+            "nearest_selected_id": "pa1_v2_replacement_004",
+            "distance": 0.0
+          },
+          "raw_lhs_000029": {
+            "nearest_selected_id": "pa1_v2_replacement_005",
+            "distance": 0.0
+          },
+          "raw_lhs_000030": {
+            "nearest_selected_id": "pa1_full_004",
+            "distance": 0.39388719827559093
+          },
+          "raw_lhs_000031": {
+            "nearest_selected_id": "pa1_v2_replacement_006",
+            "distance": 0.0
+          },
+          "raw_lhs_000032": {
+            "nearest_selected_id": "pa1_full_017",
+            "distance": 0.24234128463643018
+          },
+          "raw_lhs_000033": {
+            "nearest_selected_id": "pa1_v2_replacement_007",
+            "distance": 0.0
+          },
+          "raw_lhs_000034": {
+            "nearest_selected_id": "pa1_v2_replacement_008",
+            "distance": 0.0
+          },
+          "raw_lhs_000035": {
+            "nearest_selected_id": "pa1_v2_replacement_009",
+            "distance": 0.0
+          },
+          "raw_lhs_000036": {
+            "nearest_selected_id": "pa1_full_004",
+            "distance": 0.13889773943635889
+          },
+          "raw_lhs_000037": {
+            "nearest_selected_id": "pa1_v2_replacement_010",
+            "distance": 0.5032792379059225
+          },
+          "raw_lhs_000038": {
+            "nearest_selected_id": "pa1_full_012",
+            "distance": 0.6525249627550983
+          },
+          "raw_lhs_000039": {
+            "nearest_selected_id": "pa1_full_001",
+            "distance": 0.523888822814746
+          },
+          "raw_lhs_000040": {
+            "nearest_selected_id": "pa1_full_003",
+            "distance": 0.4197712071041948
+          },
+          "raw_lhs_000041": {
+            "nearest_selected_id": "pa1_full_017",
+            "distance": 0.3125414431606222
+          },
+          "raw_lhs_000042": {
+            "nearest_selected_id": "pa1_v2_replacement_001",
+            "distance": 0.48168464961242846
+          },
+          "raw_lhs_000043": {
+            "nearest_selected_id": "pa1_full_018",
+            "distance": 0.3805626775638153
+          },
+          "raw_lhs_000044": {
+            "nearest_selected_id": "pa1_v2_replacement_010",
+            "distance": 0.4068064560945922
+          },
+          "raw_lhs_000045": {
+            "nearest_selected_id": "pa1_full_011",
+            "distance": 0.29828106593780074
+          },
+          "raw_lhs_000046": {
+            "nearest_selected_id": "pa1_full_001",
+            "distance": 0.4482621008288369
+          },
+          "raw_lhs_000047": {
+            "nearest_selected_id": "pa1_full_017",
+            "distance": 0.15502332245435904
+          },
+          "raw_lhs_000048": {
+            "nearest_selected_id": "pa1_full_005",
+            "distance": 0.335961465685787
+          },
+          "raw_lhs_000049": {
+            "nearest_selected_id": "pa1_full_017",
+            "distance": 0.38875220843016783
+          },
+          "raw_lhs_000050": {
+            "nearest_selected_id": "pa1_full_004",
+            "distance": 0.2797661235825473
+          },
+          "raw_lhs_000051": {
+            "nearest_selected_id": "pa1_full_002",
+            "distance": 0.2049806591950397
+          },
+          "raw_lhs_000052": {
+            "nearest_selected_id": "pa1_v2_replacement_010",
+            "distance": 0.0
+          }
+        }
+      }
+    },
+    "development_20": {
+      "count": 20,
+      "parameter_columns": [
+        "C_d",
+        "eta_s",
+        "C_s_J_K",
+        "irrigation_flow_L_h",
+        "ET_scale"
+      ],
+      "outcome_fields_used": [],
+      "per_parameter": {
+        "C_d": {
+          "min": 0.3625812888194653,
+          "max": 0.6377803757297924,
+          "span": 0.27519908691032713,
+          "normalized_min": 0.36129175293214505,
+          "normalized_max": 0.9728452793995386,
+          "normalized_span": 0.6115535264673936,
+          "normalized_mean": 0.7288789859734311
+        },
+        "eta_s": {
+          "min": 0.12668839948261196,
+          "max": 0.1946931549390054,
+          "span": 0.06800475545639345,
+          "normalized_min": 0.2668839948261195,
+          "normalized_max": 0.946931549390054,
+          "normalized_span": 0.6800475545639345,
+          "normalized_mean": 0.6884968211260651
+        },
+        "C_s_J_K": {
+          "min": 64453.45315903168,
+          "max": 88923.59066740777,
+          "span": 24470.137508376094,
+          "normalized_min": 0.14844843863438922,
+          "normalized_max": 0.9641196889135923,
+          "normalized_span": 0.8156712502792032,
+          "normalized_mean": 0.6663193369000748
+        },
+        "irrigation_flow_L_h": {
+          "min": 5.449289389440048,
+          "max": 12.656788132977825,
+          "span": 7.207498743537777,
+          "normalized_min": 0.04492893894400476,
+          "normalized_max": 0.7656788132977825,
+          "normalized_span": 0.7207498743537777,
+          "normalized_mean": 0.3508750700222517
+        },
+        "ET_scale": {
+          "min": 1.000019161624783,
+          "max": 1.2064146640767766,
+          "span": 0.20639550245199345,
+          "normalized_min": 6.387208261034634e-05,
+          "normalized_max": 0.6880488802559217,
+          "normalized_span": 0.6879850081733114,
+          "normalized_mean": 0.2734571851541145
+        }
+      },
+      "pairwise_normalized_distance": {
+        "count": 190,
+        "min": 0.15053461684218755,
+        "p05": 0.30304476677743425,
+        "p25": 0.49005690739364005,
+        "median": 0.6204657728099476,
+        "mean": 0.6135896618395394,
+        "p75": 0.7384578808335998,
+        "p95": 0.9128781378957342,
+        "max": 1.0545200625907245
+      },
+      "nearest_neighbor_normalized_distance": {
+        "count": 20,
+        "min": 0.15053461684218755,
+        "p05": 0.15053461684218755,
+        "p25": 0.2218421651764671,
+        "median": 0.3149761781730673,
+        "mean": 0.31367873090193765,
+        "p75": 0.377219535820346,
+        "p95": 0.44797297954369825,
+        "max": 0.45456706551278053
+      },
+      "largest_nearest_neighbor_gap": {
+        "parameter_set_id": "pa1_full_004",
+        "distance": 0.45456706551278053
+      },
+      "empirical_coverage_over_approved_24": {
+        "reference_count": 24,
+        "selected_count": 20,
+        "coverage_radius": 0.5580013500909158,
+        "coverage_radius_reference_id": "pa1_full_001",
+        "distance_distribution": {
+          "count": 24,
+          "min": 0.0,
+          "p05": 0.0,
+          "p25": 0.0,
+          "median": 0.0,
+          "mean": 0.06941559711020023,
+          "p75": 0.0,
+          "p95": 0.40654196635215634,
+          "max": 0.5580013500909158
+        },
+        "distance_by_reference_id": {
+          "pa1_full_000_baseline": {
+            "nearest_selected_id": "pa1_full_002",
+            "distance": 0.3224555988987232
+          },
+          "pa1_full_001": {
+            "nearest_selected_id": "pa1_full_003",
+            "distance": 0.5580013500909158
+          },
+          "pa1_full_002": {
+            "nearest_selected_id": "pa1_full_002",
+            "distance": 0.0
+          },
+          "pa1_full_003": {
+            "nearest_selected_id": "pa1_full_003",
+            "distance": 0.0
+          },
+          "pa1_full_004": {
+            "nearest_selected_id": "pa1_full_004",
+            "distance": 0.0
+          },
+          "pa1_full_005": {
+            "nearest_selected_id": "pa1_full_005",
+            "distance": 0.0
+          },
+          "pa1_full_009": {
+            "nearest_selected_id": "pa1_full_009",
+            "distance": 0.0
+          },
+          "pa1_full_010": {
+            "nearest_selected_id": "pa1_full_010",
+            "distance": 0.0
+          },
+          "pa1_full_011": {
+            "nearest_selected_id": "pa1_full_011",
+            "distance": 0.0
+          },
+          "pa1_full_012": {
+            "nearest_selected_id": "pa1_full_012",
+            "distance": 0.0
+          },
+          "pa1_full_017": {
+            "nearest_selected_id": "pa1_full_017",
+            "distance": 0.0
+          },
+          "pa1_full_018": {
+            "nearest_selected_id": "pa1_full_018",
+            "distance": 0.0
+          },
+          "pa1_full_021": {
+            "nearest_selected_id": "pa1_full_021",
+            "distance": 0.0
+          },
+          "pa1_full_023": {
+            "nearest_selected_id": "pa1_full_023",
+            "distance": 0.0
+          },
+          "pa1_v2_replacement_001": {
+            "nearest_selected_id": "pa1_v2_replacement_001",
+            "distance": 0.0
+          },
+          "pa1_v2_replacement_002": {
+            "nearest_selected_id": "pa1_v2_replacement_002",
+            "distance": 0.0
+          },
+          "pa1_v2_replacement_003": {
+            "nearest_selected_id": "pa1_full_011",
+            "distance": 0.3730682972210503
+          },
+          "pa1_v2_replacement_004": {
+            "nearest_selected_id": "pa1_v2_replacement_004",
+            "distance": 0.0
+          },
+          "pa1_v2_replacement_005": {
+            "nearest_selected_id": "pa1_v2_replacement_005",
+            "distance": 0.0
+          },
+          "pa1_v2_replacement_006": {
+            "nearest_selected_id": "pa1_v2_replacement_006",
+            "distance": 0.0
+          },
+          "pa1_v2_replacement_007": {
+            "nearest_selected_id": "pa1_v2_replacement_007",
+            "distance": 0.0
+          },
+          "pa1_v2_replacement_008": {
+            "nearest_selected_id": "pa1_full_017",
+            "distance": 0.4124490844341163
+          },
+          "pa1_v2_replacement_009": {
+            "nearest_selected_id": "pa1_v2_replacement_009",
+            "distance": 0.0
+          },
+          "pa1_v2_replacement_010": {
+            "nearest_selected_id": "pa1_v2_replacement_010",
+            "distance": 0.0
+          }
+        }
+      }
+    },
+    "independent_8_over_development_20": {
+      "count": 8,
+      "parameter_columns": [
+        "C_d",
+        "eta_s",
+        "C_s_J_K",
+        "irrigation_flow_L_h",
+        "ET_scale"
+      ],
+      "outcome_fields_used": [],
+      "per_parameter": {
+        "C_d": {
+          "min": 0.3625812888194653,
+          "max": 0.6224913463041152,
+          "span": 0.2599100574846499,
+          "normalized_min": 0.36129175293214505,
+          "normalized_max": 0.9388696584535893,
+          "normalized_span": 0.5775779055214442,
+          "normalized_mean": 0.7019764664417768
+        },
+        "eta_s": {
+          "min": 0.12668839948261196,
+          "max": 0.1946931549390054,
+          "span": 0.06800475545639345,
+          "normalized_min": 0.2668839948261195,
+          "normalized_max": 0.946931549390054,
+          "normalized_span": 0.6800475545639345,
+          "normalized_mean": 0.6680503437948221
+        },
+        "C_s_J_K": {
+          "min": 64453.45315903168,
+          "max": 88923.59066740777,
+          "span": 24470.137508376094,
+          "normalized_min": 0.14844843863438922,
+          "normalized_max": 0.9641196889135923,
+          "normalized_span": 0.8156712502792032,
+          "normalized_mean": 0.6092915056094417
+        },
+        "irrigation_flow_L_h": {
+          "min": 7.537618416974564,
+          "max": 12.656788132977825,
+          "span": 5.1191697160032605,
+          "normalized_min": 0.2537618416974564,
+          "normalized_max": 0.7656788132977825,
+          "normalized_span": 0.511916971600326,
+          "normalized_mean": 0.4373320920448782
+        },
+        "ET_scale": {
+          "min": 1.000019161624783,
+          "max": 1.2064146640767766,
+          "span": 0.20639550245199345,
+          "normalized_min": 6.387208261034634e-05,
+          "normalized_max": 0.6880488802559217,
+          "normalized_span": 0.6879850081733114,
+          "normalized_mean": 0.24872296196982896
+        }
+      },
+      "pairwise_normalized_distance": {
+        "count": 28,
+        "min": 0.4761497538320774,
+        "p05": 0.5107742125218837,
+        "p25": 0.6192854213243344,
+        "median": 0.6840689763139611,
+        "mean": 0.7240171882561203,
+        "p75": 0.852809696553086,
+        "p95": 1.0073754519925413,
+        "max": 1.0545200625907245
+      },
+      "nearest_neighbor_normalized_distance": {
+        "count": 8,
+        "min": 0.4761497538320774,
+        "p05": 0.47614975383207736,
+        "p25": 0.4830560748191877,
+        "median": 0.5579754124062981,
+        "mean": 0.54204856349813,
+        "p75": 0.5720506647135079,
+        "p95": 0.6153588644228759,
+        "max": 0.6386786642663819
+      },
+      "largest_nearest_neighbor_gap": {
+        "parameter_set_id": "pa1_full_004",
+        "distance": 0.6386786642663819
+      },
+      "empirical_coverage_over_development_20": {
+        "reference_count": 20,
+        "selected_count": 8,
+        "coverage_radius": 0.46603428066339875,
+        "coverage_radius_reference_id": "pa1_full_011",
+        "distance_distribution": {
+          "count": 20,
+          "min": 0.0,
+          "p05": 0.0,
+          "p25": 0.0,
+          "median": 0.3036158924246414,
+          "mean": 0.216412515435495,
+          "p75": 0.3588852222821818,
+          "p95": 0.43920148539992876,
+          "max": 0.46603428066339875
+        },
+        "distance_by_reference_id": {
+          "pa1_full_002": {
+            "nearest_selected_id": "pa1_full_002",
+            "distance": 0.0
+          },
+          "pa1_full_003": {
+            "nearest_selected_id": "pa1_full_003",
+            "distance": 0.0
+          },
+          "pa1_full_004": {
+            "nearest_selected_id": "pa1_full_004",
+            "distance": 0.0
+          },
+          "pa1_full_005": {
+            "nearest_selected_id": "pa1_full_005",
+            "distance": 0.0
+          },
+          "pa1_full_009": {
+            "nearest_selected_id": "pa1_full_002",
+            "distance": 0.4308768426635155
+          },
+          "pa1_full_010": {
+            "nearest_selected_id": "pa1_full_021",
+            "distance": 0.2979046359525703
+          },
+          "pa1_full_011": {
+            "nearest_selected_id": "pa1_full_005",
+            "distance": 0.46603428066339875
+          },
+          "pa1_full_012": {
+            "nearest_selected_id": "pa1_v2_replacement_002",
+            "distance": 0.43778923301764083
+          },
+          "pa1_full_017": {
+            "nearest_selected_id": "pa1_v2_replacement_002",
+            "distance": 0.3149761781730673
+          },
+          "pa1_full_018": {
+            "nearest_selected_id": "pa1_full_018",
+            "distance": 0.0
+          },
+          "pa1_full_021": {
+            "nearest_selected_id": "pa1_full_021",
+            "distance": 0.0
+          },
+          "pa1_full_023": {
+            "nearest_selected_id": "pa1_full_018",
+            "distance": 0.3458367087122055
+          },
+          "pa1_v2_replacement_001": {
+            "nearest_selected_id": "pa1_full_002",
+            "distance": 0.3093271488967124
+          },
+          "pa1_v2_replacement_002": {
+            "nearest_selected_id": "pa1_v2_replacement_002",
+            "distance": 0.0
+          },
+          "pa1_v2_replacement_004": {
+            "nearest_selected_id": "pa1_v2_replacement_005",
+            "distance": 0.38171652878795514
+          },
+          "pa1_v2_replacement_005": {
+            "nearest_selected_id": "pa1_v2_replacement_005",
+            "distance": 0.0
+          },
+          "pa1_v2_replacement_006": {
+            "nearest_selected_id": "pa1_full_021",
+            "distance": 0.32639229130178793
+          },
+          "pa1_v2_replacement_007": {
+            "nearest_selected_id": "pa1_full_002",
+            "distance": 0.2924575768838033
+          },
+          "pa1_v2_replacement_009": {
+            "nearest_selected_id": "pa1_full_021",
+            "distance": 0.3553010027357419
+          },
+          "pa1_v2_replacement_010": {
+            "nearest_selected_id": "pa1_v2_replacement_005",
+            "distance": 0.3696378809215014
+          }
+        }
+      }
+    },
+    "original_v1_24": {
+      "count": 24,
+      "parameter_columns": [
+        "C_d",
+        "eta_s",
+        "C_s_J_K",
+        "irrigation_flow_L_h",
+        "ET_scale"
+      ],
+      "outcome_fields_used": [],
+      "per_parameter": {
+        "C_d": {
+          "min": 0.25987923633928883,
+          "max": 0.65,
+          "span": 0.3901207636607112,
+          "normalized_min": 0.13306496964286404,
+          "normalized_max": 1.0,
+          "normalized_span": 0.8669350303571359,
+          "normalized_mean": 0.6784137217552019
+        },
+        "eta_s": {
+          "min": 0.11375162150324551,
+          "max": 0.2,
+          "span": 0.0862483784967545,
+          "normalized_min": 0.13751621503245506,
+          "normalized_max": 1.0,
+          "normalized_span": 0.862483784967545,
+          "normalized_mean": 0.6807826368346244
+        },
+        "C_s_J_K": {
+          "min": 64453.45315903168,
+          "max": 90000.0,
+          "span": 25546.546840968324,
+          "normalized_min": 0.14844843863438922,
+          "normalized_max": 1.0,
+          "normalized_span": 0.8515515613656108,
+          "normalized_mean": 0.6820817031778961
+        },
+        "irrigation_flow_L_h": {
+          "min": 5.449289389440048,
+          "max": 13.61805324059373,
+          "span": 8.168763851153681,
+          "normalized_min": 0.04492893894400476,
+          "normalized_max": 0.8618053240593729,
+          "normalized_span": 0.8168763851153681,
+          "normalized_mean": 0.49453619693770934
+        },
+        "ET_scale": {
+          "min": 1.0,
+          "max": 1.2610378170228205,
+          "span": 0.2610378170228205,
+          "normalized_min": 0.0,
+          "normalized_max": 0.8701260567427348,
+          "normalized_span": 0.8701260567427348,
+          "normalized_mean": 0.3189306288086412
+        }
+      },
+      "pairwise_normalized_distance": {
+        "count": 276,
+        "min": 0.24892736909621452,
+        "p05": 0.38389860412047405,
+        "p25": 0.5717945554315702,
+        "median": 0.719022003139791,
+        "mean": 0.7255291252920183,
+        "p75": 0.8767309528759548,
+        "p95": 1.0896552327388211,
+        "max": 1.337527613105207
+      },
+      "nearest_neighbor_normalized_distance": {
+        "count": 24,
+        "min": 0.24892736909621452,
+        "p05": 0.25379966221483957,
+        "p25": 0.30857772953463736,
+        "median": 0.3308250616929799,
+        "mean": 0.3637434181274941,
+        "p75": 0.431700799320464,
+        "p95": 0.544206289676788,
+        "max": 0.5985197366158195
+      },
+      "largest_nearest_neighbor_gap": {
+        "parameter_set_id": "pa1_full_006",
+        "distance": 0.5985197366158195
+      }
+    },
+    "observed_raw_stream_0_to_52": {
+      "count": 53,
+      "parameter_columns": [
+        "C_d",
+        "eta_s",
+        "C_s_J_K",
+        "irrigation_flow_L_h",
+        "ET_scale"
+      ],
+      "outcome_fields_used": [],
+      "per_parameter": {
+        "C_d": {
+          "min": 0.23195974794333915,
+          "max": 0.65,
+          "span": 0.41804025205666084,
+          "normalized_min": 0.0710216620963092,
+          "normalized_max": 1.0,
+          "normalized_span": 0.9289783379036908,
+          "normalized_mean": 0.6839921522392004
+        },
+        "eta_s": {
+          "min": 0.10956749145620032,
+          "max": 0.2,
+          "span": 0.0904325085437997,
+          "normalized_min": 0.09567491456200311,
+          "normalized_max": 1.0,
+          "normalized_span": 0.904325085437997,
+          "normalized_mean": 0.6697834302826614
+        },
+        "C_s_J_K": {
+          "min": 64453.45315903168,
+          "max": 90000.0,
+          "span": 25546.546840968324,
+          "normalized_min": 0.14844843863438922,
+          "normalized_max": 1.0,
+          "normalized_span": 0.8515515613656108,
+          "normalized_mean": 0.6722290786988838
+        },
+        "irrigation_flow_L_h": {
+          "min": 5.449289389440048,
+          "max": 14.191716825962558,
+          "span": 8.742427436522512,
+          "normalized_min": 0.04492893894400476,
+          "normalized_max": 0.9191716825962558,
+          "normalized_span": 0.8742427436522512,
+          "normalized_mean": 0.5101256538280537
+        },
+        "ET_scale": {
+          "min": 1.0,
+          "max": 1.2610378170228205,
+          "span": 0.2610378170228205,
+          "normalized_min": 0.0,
+          "normalized_max": 0.8701260567427348,
+          "normalized_span": 0.8701260567427348,
+          "normalized_mean": 0.33200599760524996
+        }
+      },
+      "pairwise_normalized_distance": {
+        "count": 1378,
+        "min": 0.13180560657547236,
+        "p05": 0.36959820921911773,
+        "p25": 0.5605720387273077,
+        "median": 0.7038663619290946,
+        "mean": 0.7044655772090249,
+        "p75": 0.8502308364015383,
+        "p95": 1.0407185973757291,
+        "max": 1.337527613105207
+      },
+      "nearest_neighbor_normalized_distance": {
+        "count": 53,
+        "min": 0.13180560657547236,
+        "p05": 0.13889773943635889,
+        "p25": 0.21410996247528782,
+        "median": 0.29828106593780074,
+        "mean": 0.2887335639404155,
+        "p75": 0.3553010027357419,
+        "p95": 0.4320171726523342,
+        "max": 0.5366484653461062
+      },
+      "largest_nearest_neighbor_gap": {
+        "parameter_set_id": "raw_lhs_000006",
+        "distance": 0.5366484653461062
+      }
+    },
+    "replacement_position_and_clustering": {
+      "replacement_to_original_v1_nearest_distance": {
+        "distance_distribution": {
+          "count": 10,
+          "min": 0.15053461684218755,
+          "p05": 0.17103315797705562,
+          "p25": 0.23112797402122665,
+          "median": 0.30072937581705556,
+          "mean": 0.29851551549936456,
+          "p75": 0.36862647359972317,
+          "p95": 0.40683102167136,
+          "max": 0.4124490844341163
+        },
+        "by_id": {
+          "pa1_v2_replacement_001": {
+            "nearest_reference_id": "pa1_full_023",
+            "distance": 0.15053461684218755
+          },
+          "pa1_v2_replacement_002": {
+            "nearest_reference_id": "pa1_full_017",
+            "distance": 0.3149761781730673
+          },
+          "pa1_v2_replacement_003": {
+            "nearest_reference_id": "pa1_full_011",
+            "distance": 0.3730682972210503
+          },
+          "pa1_v2_replacement_004": {
+            "nearest_reference_id": "pa1_full_023",
+            "distance": 0.28218200865904314
+          },
+          "pa1_v2_replacement_005": {
+            "nearest_reference_id": "pa1_full_013",
+            "distance": 0.28648257346104383
+          },
+          "pa1_v2_replacement_006": {
+            "nearest_reference_id": "pa1_full_010",
+            "distance": 0.21410996247528782
+          },
+          "pa1_v2_replacement_007": {
+            "nearest_reference_id": "pa1_full_023",
+            "distance": 0.1960869304752277
+          },
+          "pa1_v2_replacement_008": {
+            "nearest_reference_id": "pa1_full_017",
+            "distance": 0.4124490844341163
+          },
+          "pa1_v2_replacement_009": {
+            "nearest_reference_id": "pa1_full_021",
+            "distance": 0.3553010027357419
+          },
+          "pa1_v2_replacement_010": {
+            "nearest_reference_id": "pa1_full_005",
+            "distance": 0.39996450051687993
+          }
+        }
+      },
+      "replacement_group_metrics": {
+        "count": 10,
+        "parameter_columns": [
+          "C_d",
+          "eta_s",
+          "C_s_J_K",
+          "irrigation_flow_L_h",
+          "ET_scale"
+        ],
+        "outcome_fields_used": [],
+        "per_parameter": {
+          "C_d": {
+            "min": 0.43389295037967124,
+            "max": 0.6377803757297924,
+            "span": 0.20388742535012117,
+            "normalized_min": 0.5197621119548249,
+            "normalized_max": 0.9728452793995386,
+            "normalized_span": 0.45308316744471366,
+            "normalized_mean": 0.7856442635611804
+          },
+          "eta_s": {
+            "min": 0.10956749145620032,
+            "max": 0.1938173258997665,
+            "span": 0.08424983444356618,
+            "normalized_min": 0.09567491456200311,
+            "normalized_max": 0.9381732589976649,
+            "normalized_span": 0.8424983444356617,
+            "normalized_mean": 0.6397664512014202
+          },
+          "C_s_J_K": {
+            "min": 67389.85960927802,
+            "max": 88537.96295854819,
+            "span": 21148.103349270168,
+            "normalized_min": 0.2463286536426007,
+            "normalized_max": 0.9512654319516063,
+            "normalized_span": 0.7049367783090056,
+            "normalized_mean": 0.6643979868022815
+          },
+          "irrigation_flow_L_h": {
+            "min": 6.373215411849289,
+            "max": 10.036404119221501,
+            "span": 3.6631887073722122,
+            "normalized_min": 0.1373215411849289,
+            "normalized_max": 0.5036404119221501,
+            "normalized_span": 0.36631887073722125,
+            "normalized_mean": 0.32933241764531745
+          },
+          "ET_scale": {
+            "min": 1.003498660056371,
+            "max": 1.2521667509764556,
+            "span": 0.24866809092008468,
+            "normalized_min": 0.01166220018790298,
+            "normalized_max": 0.8405558365881851,
+            "normalized_span": 0.8288936364002821,
+            "normalized_mean": 0.3212020543051343
+          }
+        },
+        "pairwise_normalized_distance": {
+          "count": 45,
+          "min": 0.27321368577045696,
+          "p05": 0.37030020477936076,
+          "p25": 0.5162240351484664,
+          "median": 0.6889243432296204,
+          "mean": 0.6802524423817768,
+          "p75": 0.7951609230358259,
+          "p95": 0.9837743713175995,
+          "max": 1.1562156719921308
+        },
+        "nearest_neighbor_normalized_distance": {
+          "count": 10,
+          "min": 0.27321368577045696,
+          "p05": 0.27321368577045696,
+          "p25": 0.3365111905649668,
+          "median": 0.3910346950906701,
+          "mean": 0.42570328683446385,
+          "p75": 0.4758366994907103,
+          "p95": 0.6480229956473269,
+          "max": 0.7123285582432392
+        },
+        "largest_nearest_neighbor_gap": {
+          "parameter_set_id": "pa1_v2_replacement_003",
+          "distance": 0.7123285582432392
+        }
+      },
+      "retained_original_group_metrics": {
+        "count": 14,
+        "parameter_columns": [
+          "C_d",
+          "eta_s",
+          "C_s_J_K",
+          "irrigation_flow_L_h",
+          "ET_scale"
+        ],
+        "outcome_fields_used": [],
+        "per_parameter": {
+          "C_d": {
+            "min": 0.25987923633928883,
+            "max": 0.65,
+            "span": 0.3901207636607112,
+            "normalized_min": 0.13306496964286404,
+            "normalized_max": 1.0,
+            "normalized_span": 0.8669350303571359,
+            "normalized_mean": 0.6943485733029435
+          },
+          "eta_s": {
+            "min": 0.13257770940825891,
+            "max": 0.2,
+            "span": 0.0674222905917411,
+            "normalized_min": 0.3257770940825891,
+            "normalized_max": 1.0,
+            "normalized_span": 0.674222905917411,
+            "normalized_mean": 0.7064731330831221
+          },
+          "C_s_J_K": {
+            "min": 64453.45315903168,
+            "max": 90000.0,
+            "span": 25546.546840968324,
+            "normalized_min": 0.14844843863438922,
+            "normalized_max": 1.0,
+            "normalized_span": 0.8515515613656108,
+            "normalized_mean": 0.6659956763859044
+          },
+          "irrigation_flow_L_h": {
+            "min": 5.449289389440048,
+            "max": 12.656788132977825,
+            "span": 7.207498743537777,
+            "normalized_min": 0.04492893894400476,
+            "normalized_max": 0.7656788132977825,
+            "normalized_span": 0.7207498743537777,
+            "normalized_mean": 0.38793712551682347
+          },
+          "ET_scale": {
+            "min": 1.0,
+            "max": 1.2064146640767766,
+            "span": 0.20641466407677656,
+            "normalized_min": 0.0,
+            "normalized_max": 0.6880488802559217,
+            "normalized_span": 0.6880488802559217,
+            "normalized_mean": 0.2722129673838785
+          }
+        },
+        "pairwise_normalized_distance": {
+          "count": 91,
+          "min": 0.24892736909621452,
+          "p05": 0.37490691419746275,
+          "p25": 0.5510287454643431,
+          "median": 0.7033857373023418,
+          "mean": 0.6962763276718169,
+          "p75": 0.8521053647147322,
+          "p95": 0.9917154981893633,
+          "max": 1.1213426903369532
+        },
+        "nearest_neighbor_normalized_distance": {
+          "count": 14,
+          "min": 0.24892736909621452,
+          "p05": 0.24892736909621452,
+          "p25": 0.3040423766891085,
+          "median": 0.3693635013778454,
+          "mean": 0.380426132351344,
+          "p75": 0.4541725496056994,
+          "p95": 0.5047978125226709,
+          "max": 0.5580013500909158
+        },
+        "largest_nearest_neighbor_gap": {
+          "parameter_set_id": "pa1_full_001",
+          "distance": 0.5580013500909158
+        }
+      },
+      "normalized_mean_shift_v1_to_final_v2": {
+        "C_d": 0.05397472248867374,
+        "eta_s": -0.002103954535544794,
+        "C_s_J_K": -0.016751730785167895,
+        "irrigation_flow_L_h": -0.13101769970068006,
+        "ET_scale": -0.026305541874239446
+      }
+    },
+    "coverage_radius_definition": "empirical maximum nearest-selected distance over the explicitly named finite reference set; not a continuous-domain covering guarantee"
+  },
+  "candidate_universe_version": {
+    "manifest": "final_approved_parameter_sets_v2.csv",
+    "manifest_sha256": "b619270408e95eeef350e3a1686d3c8691cf01d5b25428981e5116122f69131a",
+    "approved_count": 24,
+    "development_count": 20,
+    "heldout_count": 4
+  },
+  "heldout_ids_provenance_only": [
+    "pa1_full_000_baseline",
+    "pa1_full_001",
+    "pa1_v2_replacement_003",
+    "pa1_v2_replacement_008"
+  ],
+  "heldout_loaded": false,
+  "heldout_trajectory_loaded": false,
+  "heldout_parameter_metadata_used_for_approved_24_coverage": true,
+  "year_2025_used": false,
+  "fan_support_blocker_untouched": true,
+  "fan_support_blocker": {
+    "status": "UNCHANGED",
+    "metric": "TRAIN fan clean_3h_event_count",
+    "observed": 85,
+    "required": 96,
+    "scope": "OLD_SCENARIO_MEMBERSHIP_EVIDENCE_ONLY",
+    "must_not_be_used_to_design_final_independent_8_fan_experiment": true
+  },
+  "dataset_status_recommendation": "MORE_TARGETED_DATA_REQUIRED",
+  "ready_release": false,
+  "simulation_executed": false,
+  "pilot_executed": false,
+  "full_generation_executed": false,
+  "dataset_generated": false,
+  "model_training_executed": false,
+  "sensor_noise_added": false,
+  "llm_used": false,
+  "mpc_implemented": false,
+  "immutability": {
+    "frozen_hashes": {
+      "final_approved_parameter_sets.csv": "194779c518d07182811449838250b1ce13f62da5634ce50b7b2594fba8ece9b8",
+      "final_approved_parameter_sets_v2.csv": "b619270408e95eeef350e3a1686d3c8691cf01d5b25428981e5116122f69131a",
+      "targeted_intervention_v2.yaml": "ecdbebbbb7ef1bd04679210415fbc789afd17b918a2a00ce8a7fb0ec55a9c803",
+      "SCENARIO_SELECTION_RULE_V2.md": "fe678ac33adb68cddf92c34b928602f716f1c2bb488b4e7c2f60fea8ca2371ee"
+    },
+    "scientific_checkpoint": {
+      "status": "REVIEW_REQUIRED",
+      "runs": 288,
+      "pairs": 144,
+      "rows": 34560,
+      "scored_rows": 13824,
+      "physics_warmup_hours": 504,
+      "discarded_warmup_hours": 432,
+      "persisted_lead_in_hours": 72,
+      "scored_hours": 48,
+      "maximum_model_lookback_hours": 24
+    },
+    "run_validation_pass": true,
+    "pair_validation_pass": true,
+    "immutable_history": {
+      "expected_files": 284,
+      "checked_files": 284,
+      "mismatches": [],
+      "all_match": true,
+      "canonical_v2_unchanged": true,
+      "targeted_v1_unchanged": true,
+      "m07_v1_unchanged": true
+    },
+    "simulation_output_inventory_before": {
+      "exists": true,
+      "file_count": 991,
+      "digest": "8f865627cdfa93134a428efada98c9224fcc322a3287406cf17af2612edb8a93"
+    },
+    "simulation_output_inventory_after": {
+      "exists": true,
+      "file_count": 991,
+      "digest": "8f865627cdfa93134a428efada98c9224fcc322a3287406cf17af2612edb8a93"
+    },
+    "release_inventory_before": {
+      "exists": false,
+      "file_count": 0,
+      "digest": null
+    },
+    "release_inventory_after": {
+      "exists": false,
+      "file_count": 0,
+      "digest": null
+    },
+    "active_dataset_unchanged": true,
+    "active_yaml_unchanged": true,
+    "no_simulation_artifact_generated": true,
+    "no_release_artifact_generated": true
+  },
+  "next_step_recommendation": "MILESTONE_07C_B2_ACTIVATE_LOCKED_MEMBERSHIP_AND_DESIGN_RULE_BASED_CLEAN_FAN_INTERVENTIONS_WITH_BOUNDED_PILOT"
+}
