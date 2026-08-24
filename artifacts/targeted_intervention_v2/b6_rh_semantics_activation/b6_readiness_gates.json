@@ -499,16 +499,25 @@
       "status": "PASS"
     },
     {
-      "evidence": null,
+      "evidence": {
+        "fail": 0,
+        "pass": 49,
+        "skip": 1
+      },
       "gate": 31,
       "name": "FOCUSED_TESTS_PASS",
-      "status": "PENDING_VERIFICATION"
+      "status": "PASS"
     },
     {
-      "evidence": null,
+      "evidence": {
+        "fail": 0,
+        "pass": 694,
+        "skip": 16
+      },
       "gate": 32,
       "name": "FULL_REGRESSION_PASS",
-      "status": "PENDING_VERIFICATION"
+      "status": "PASS"
     }
-  ]
+  ],
+  "verification_finalized_at_utc": "2026-08-24T10:52:18+00:00"
 }

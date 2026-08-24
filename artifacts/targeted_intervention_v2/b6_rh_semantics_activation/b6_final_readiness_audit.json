@@ -16,7 +16,7 @@
   "created_at_utc": "2026-08-24T10:46:41+00:00",
   "dataset_claim_level": "LEVEL_3",
   "dataset_regenerated": false,
-  "dataset_status": "REVIEW_REQUIRED",
+  "dataset_status": "READY_FOR_ACTION_CONDITIONED_MODELING",
   "dataset_type": "PHYSICS_INFORMED_SYNTHETIC",
   "fan_support": {
     "TRAIN": {
@@ -83,6 +83,11 @@
       "status": "PASS",
       "window_count": 3
     }
+  },
+  "focused_tests": {
+    "fail": 0,
+    "pass": 49,
+    "skip": 1
   },
   "grow_light_support": {
     "TRAIN": {
@@ -152,8 +157,8 @@
   },
   "hard_invalid_run_count": 0,
   "hard_readiness_gate_fail": 0,
-  "hard_readiness_gate_pass": 30,
-  "hard_readiness_gate_pending": 2,
+  "hard_readiness_gate_pass": 32,
+  "hard_readiness_gate_pending": 0,
   "hard_readiness_gate_total": 32,
   "hard_valid_run_count": 168,
   "heldout_loaded": false,
@@ -276,8 +281,13 @@
     }
   },
   "raw_b3_modified": false,
-  "readiness_gates_sha256": "51273ce797a8f530e6a760b9671847543f9eca192eb3e9962ebc8f4c7ed40d60",
-  "release_authorized": false,
+  "readiness_gates_sha256": "c1016f7111764a55c123400ab025aa3422b3380448e44930ec0db1b75f86bb33",
+  "regression": {
+    "fail": 0,
+    "pass": 694,
+    "skip": 16
+  },
+  "release_authorized": true,
   "release_package_created": false,
   "rh_domain_warning_present": true,
   "rh_persistent_warning_run_count": 3,
@@ -286,7 +296,7 @@
   "rh_warning_run_count": 8,
   "rows_excluded_for_rh_warning_alone": 0,
   "run_count": 168,
-  "scientific_dataset_ready": false,
+  "scientific_dataset_ready": true,
   "scored_row_count": 8064,
   "semantics_commit": "eac49db4a2ebe310c46228438f4e6675e1c3c332",
   "semantics_hash": "d4d8a5fa7ebc07b3a6c05c245fe6c0bca9e0163feae09698d74e755b49deb804",
@@ -299,6 +309,7 @@
   "temporal_validation": "PASS",
   "training_eligible_run_count": 168,
   "training_eligible_scored_row_count": 8064,
-  "verification_status": "PENDING_TEST_VERIFICATION",
+  "verification_finalized_at_utc": "2026-08-24T10:52:18+00:00",
+  "verification_status": "PASS",
   "year_2025_used": false
 }
