@@ -1,0 +1,68 @@
+file,column,dtype,unit,role,source_column,use_as_model_feature,use_as_target,description
+01_model_transitions.csv,timestamp_start,string,Asia_Ho_Chi_Minh_local_wall_clock,PRIMARY_KEY,timestamp_start,False,False,Local timestamp at the pre-command transition boundary.
+01_model_transitions.csv,timestamp_end,string,Asia_Ho_Chi_Minh_local_wall_clock,PROVENANCE_METADATA,timestamp_end,False,False,"Local timestamp at the next pre-command boundary, one hour later."
+01_model_transitions.csv,run_id,string,none,PRIMARY_KEY,run_id,False,False,Identifier required to prevent windows crossing simulation runs.
+01_model_transitions.csv,split,string,none,SPLIT_METADATA,split,False,False,Predeclared TRAIN or VALIDATION membership.
+01_model_transitions.csv,source_type,string,none,PROVENANCE_METADATA,source_type,False,False,Explicit data-origin label; current values are synthetic.
+01_model_transitions.csv,air_temperature_start,float64,degC,STATE_AT_TRANSITION_START,air_temperature_start,True,False,Synthetic indoor air temperature at transition start.
+01_model_transitions.csv,air_humidity_start,float64,percent_RH,STATE_AT_TRANSITION_START,air_humidity_start,True,False,Derived indoor relative humidity at transition start.
+01_model_transitions.csv,soil_temperature_start,float64,degC,STATE_AT_TRANSITION_START,soil_temperature_start,True,False,Synthetic root-zone temperature at transition start.
+01_model_transitions.csv,soil_moisture_start,float64,m3_m3,STATE_AT_TRANSITION_START,soil_moisture_start,True,False,Synthetic root-zone volumetric water content at transition start.
+01_model_transitions.csv,light_lux_start,float64,lux,STATE_AT_TRANSITION_START,light_lux_start,True,False,Derived indoor illuminance at transition start.
+01_model_transitions.csv,assigned_pump_duty_fraction,float64,fraction_0_1,ASSIGNED_ACTION_FOR_NEXT_INTERVAL,assigned_pump_duty_fraction,True,False,Pump duty assigned and known for the next one-hour interval.
+01_model_transitions.csv,assigned_fan_duty_fraction,float64,fraction_0_1,ASSIGNED_ACTION_FOR_NEXT_INTERVAL,assigned_fan_duty_fraction,True,False,Fan duty assigned and known for the next one-hour interval.
+01_model_transitions.csv,assigned_grow_light_duty_fraction,float64,fraction_0_1,ASSIGNED_ACTION_FOR_NEXT_INTERVAL,assigned_grow_light_duty_fraction,True,False,Grow-light duty assigned and known for the next one-hour interval.
+01_model_transitions.csv,air_temperature_end,float64,degC,STATE_AT_TRANSITION_END_TARGET,air_temperature_end,False,True,Next-boundary air-temperature target.
+01_model_transitions.csv,air_humidity_end,float64,percent_RH,STATE_AT_TRANSITION_END_TARGET,air_humidity_end,False,True,Next-boundary relative-humidity target.
+01_model_transitions.csv,soil_temperature_end,float64,degC,STATE_AT_TRANSITION_END_TARGET,soil_temperature_end,False,True,Next-boundary root-zone temperature target.
+01_model_transitions.csv,soil_moisture_end,float64,m3_m3,STATE_AT_TRANSITION_END_TARGET,soil_moisture_end,False,True,Next-boundary root-zone moisture target.
+01_model_transitions.csv,light_lux_end,float64,lux,STATE_AT_TRANSITION_END_TARGET,light_lux_end,False,True,Next-boundary illuminance target.
+01_model_transitions.csv,training_target_eligible,bool,boolean_indicator,PROVENANCE_METADATA,training_target_eligible,False,False,Whether this row is eligible as a scored training target.
+02_sensor_action_view.csv,timestamp,string,Asia_Ho_Chi_Minh_local_wall_clock,PRIMARY_KEY,timestamp_start,False,False,Local timestamp at the pre-command transition boundary.
+02_sensor_action_view.csv,run_id,string,none,PRIMARY_KEY,run_id,False,False,Identifier required to prevent windows crossing simulation runs.
+02_sensor_action_view.csv,split,string,none,SPLIT_METADATA,split,False,False,Predeclared TRAIN or VALIDATION membership.
+02_sensor_action_view.csv,source_type,string,none,PROVENANCE_METADATA,source_type,False,False,Explicit data-origin label; current values are synthetic.
+02_sensor_action_view.csv,air_temperature,float64,degC,STATE_AT_TRANSITION_START,air_temperature_start,True,False,Synthetic indoor air temperature at transition start.
+02_sensor_action_view.csv,air_humidity,float64,percent_RH,STATE_AT_TRANSITION_START,air_humidity_start,True,False,Derived indoor relative humidity at transition start.
+02_sensor_action_view.csv,soil_temperature,float64,degC,STATE_AT_TRANSITION_START,soil_temperature_start,True,False,Synthetic root-zone temperature at transition start.
+02_sensor_action_view.csv,soil_moisture,float64,m3_m3,STATE_AT_TRANSITION_START,soil_moisture_start,True,False,Synthetic root-zone volumetric water content at transition start.
+02_sensor_action_view.csv,light_lux,float64,lux,STATE_AT_TRANSITION_START,light_lux_start,True,False,Derived indoor illuminance at transition start.
+02_sensor_action_view.csv,pump_action,float64,fraction_0_1,ASSIGNED_ACTION_FOR_NEXT_INTERVAL,assigned_pump_duty_fraction,True,False,Pump duty assigned and known for the next one-hour interval.
+02_sensor_action_view.csv,fan_action,float64,fraction_0_1,ASSIGNED_ACTION_FOR_NEXT_INTERVAL,assigned_fan_duty_fraction,True,False,Fan duty assigned and known for the next one-hour interval.
+02_sensor_action_view.csv,grow_light_action,float64,fraction_0_1,ASSIGNED_ACTION_FOR_NEXT_INTERVAL,assigned_grow_light_duty_fraction,True,False,Grow-light duty assigned and known for the next one-hour interval.
+03_runs.csv,run_id,string,none,PRIMARY_KEY,run_id,False,False,Identifier required to prevent windows crossing simulation runs.
+03_runs.csv,scenario_id,string,none,PROVENANCE_METADATA,scenario_id,False,False,Run-level experimental-design or provenance metadata.
+03_runs.csv,parameter_set_id,string,none,PROVENANCE_METADATA,parameter_set_id,False,False,Run-level experimental-design or provenance metadata.
+03_runs.csv,window_id,string,none,PROVENANCE_METADATA,window_id,False,False,Run-level experimental-design or provenance metadata.
+03_runs.csv,pair_id,string,none,PROVENANCE_METADATA,pair_id,False,False,Run-level experimental-design or provenance metadata.
+03_runs.csv,control_run_id,string,none,PROVENANCE_METADATA,control_run_id,False,False,Run-level experimental-design or provenance metadata.
+03_runs.csv,intervention_run_id,string,none,PROVENANCE_METADATA,intervention_run_id,False,False,Run-level experimental-design or provenance metadata.
+03_runs.csv,schedule_id,string,none,PROVENANCE_METADATA,schedule_id,False,False,Run-level experimental-design or provenance metadata.
+03_runs.csv,declared_intervention,string,none,PROVENANCE_METADATA,declared_intervention,False,False,Run-level experimental-design or provenance metadata.
+03_runs.csv,pair_role,string,none,PROVENANCE_METADATA,pair_role,False,False,Run-level experimental-design or provenance metadata.
+03_runs.csv,split,string,none,SPLIT_METADATA,split,False,False,Predeclared TRAIN or VALIDATION membership.
+03_runs.csv,source_type,string,none,PROVENANCE_METADATA,source_type,False,False,Explicit data-origin label; current values are synthetic.
+03_runs.csv,simulator_sha256,string,none,PROVENANCE_METADATA,simulator_sha256,False,False,Run-level experimental-design or provenance metadata.
+03_runs.csv,configuration_hash,string,none,PROVENANCE_METADATA,configuration_hash,False,False,Run-level experimental-design or provenance metadata.
+03_runs.csv,weather_hash,string,none,PROVENANCE_METADATA,weather_hash,False,False,Run-level experimental-design or provenance metadata.
+03_runs.csv,temporal_contract_version,string,none,PROVENANCE_METADATA,temporal_contract_version,False,False,Run-level experimental-design or provenance metadata.
+03_runs.csv,observation_mode,string,none,PROVENANCE_METADATA,observation_mode,False,False,Run-level experimental-design or provenance metadata.
+04_row_quality.csv,run_id,string,none,PRIMARY_KEY,run_id,False,False,Identifier required to prevent windows crossing simulation runs.
+04_row_quality.csv,timestamp_start,string,Asia_Ho_Chi_Minh_local_wall_clock,PRIMARY_KEY,timestamp_start,False,False,Local timestamp at the pre-command transition boundary.
+04_row_quality.csv,is_scored,int8,boolean_indicator,QUALITY_OR_SCORING_METADATA,is_scored,False,False,One for scored rows; zero for valid lead-in history.
+04_row_quality.csv,training_target_eligible,bool,boolean_indicator,QUALITY_OR_SCORING_METADATA,training_target_eligible,False,False,Whether this row is eligible as a scored training target.
+04_row_quality.csv,training_ineligibility_reason,string,none,QUALITY_OR_SCORING_METADATA,training_ineligibility_reason,False,False,Reason a row is not an eligible target.
+04_row_quality.csv,rh_target_at_saturation_cap,bool,boolean_indicator,QUALITY_OR_SCORING_METADATA,rh_target_at_saturation_cap,False,False,Whether scored RH target equals the simulator saturation cap.
+04_row_quality.csv,humidity_target_limited_fidelity,bool,boolean_indicator,QUALITY_OR_SCORING_METADATA,humidity_target_limited_fidelity,False,False,Boolean limited-fidelity flag for the humidity target.
+04_row_quality.csv,near_saturation_domain_warning,bool,boolean_indicator,QUALITY_OR_SCORING_METADATA,near_saturation_domain_warning,False,False,Near-saturation simulator-domain warning.
+04_row_quality.csv,hard_scientific_validity_pass,bool,boolean_indicator,QUALITY_OR_SCORING_METADATA,hard_scientific_validity_pass,False,False,Run-level hard scientific validity result.
+04_row_quality.csv,required_pair_integrity_pass,bool,boolean_indicator,QUALITY_OR_SCORING_METADATA,required_pair_integrity_pass,False,False,Required matched-pair integrity result.
+05_interval_audit.csv,run_id,string,none,PRIMARY_KEY,run_id,False,False,Identifier required to prevent windows crossing simulation runs.
+05_interval_audit.csv,timestamp_start,string,Asia_Ho_Chi_Minh_local_wall_clock,PRIMARY_KEY,timestamp_start,False,False,Local timestamp at the pre-command transition boundary.
+05_interval_audit.csv,pump_on_seconds,float64,s,POST_INTERVAL_AUDIT,pump_on_seconds,False,False,Realized actuator-on seconds during the completed interval; audit only.
+05_interval_audit.csv,fan_on_seconds,float64,s,POST_INTERVAL_AUDIT,fan_on_seconds,False,False,Realized actuator-on seconds during the completed interval; audit only.
+05_interval_audit.csv,grow_light_on_seconds,float64,s,POST_INTERVAL_AUDIT,grow_light_on_seconds,False,False,Realized actuator-on seconds during the completed interval; audit only.
+05_interval_audit.csv,pump_duty_fraction,float64,fraction_0_1,POST_INTERVAL_AUDIT,pump_duty_fraction,False,False,Realized actuator duty during the completed interval; audit only.
+05_interval_audit.csv,fan_duty_fraction,float64,fraction_0_1,POST_INTERVAL_AUDIT,fan_duty_fraction,False,False,Realized actuator duty during the completed interval; audit only.
+05_interval_audit.csv,grow_light_duty_fraction,float64,fraction_0_1,POST_INTERVAL_AUDIT,grow_light_duty_fraction,False,False,Realized actuator duty during the completed interval; audit only.
+05_interval_audit.csv,light_lux_interval_mean,float64,lux,POST_INTERVAL_AUDIT,light_lux_interval_mean,False,False,Post-interval mean illuminance; audit only.
