@@ -151,6 +151,21 @@ py validate_targeted_v2_release.py TARGETED_INTERVENTION_DATASET_V2
 
 To reproduce historical `RELEASED` status, pass actual recorded focused/regression test counts according to CLI flags. Omitting them still validates data but reports `VALIDATED_PENDING_TEST_EVIDENCE`. Supplying `--report` writes/updates the report path and is not read-only.
 
+### Step 8 — Build the readable CSV projection
+
+Sau khi B7 release đã validate, tạo derived package trong namespace mới:
+
+```powershell
+py build_readable_dataset_release.py --build
+py build_readable_dataset_release.py --validate
+```
+
+Builder đọc `TARGETED_INTERVENTION_DATASET_V2/04_all.csv`, xác minh source checksum/manifest, project năm bảng, kiểm tra exact scientific values và CSV round-trip, rồi atomically publish `SMARTGARDEN_DATASET_READABLE_V1`. Nó refuse overwrite và không import simulator. Focused verification:
+
+```powershell
+py -m unittest tests.test_readable_dataset_release -v
+```
+
 ## 6. Current Artifact Verification
 
 Read-only verification on 2026-08-30 confirmed:
@@ -165,6 +180,8 @@ Read-only verification on 2026-08-30 confirmed:
 - 120 continuous hourly rows/run with 72+48 lifecycle;
 - 23 RH warning rows, 8 warning runs, no row drop;
 - no held-out and no 2025.
+
+Readable projection verification ngày 2026-09-08 cũng PASS: 20.160 source rows/51 source columns, model view 19 cột, sensor/action view 12 cột, 168 run, exact source projection và output checksums PASS.
 
 Command used:
 

@@ -12,6 +12,8 @@ Source: `ACTION_CONDITIONED_DATA_CONTRACT_V2.md::Transition Contract`; `action_c
 
 The package explicitly excludes sliding windows, tensors, scalers, model checkpoints and training logs (`TARGETED_INTERVENTION_DATASET_V2/05_README.md`). Therefore this document separates **implemented release schema** from **intended Milestone 08 contract** and historical model implementations.
 
+`SMARTGARDEN_DATASET_READABLE_V1/01_model_transitions.csv` là projection 19 cột thuận tiện hơn của cùng transition contract. Nó không thay đổi whitelist, không tạo tensor và không phải evidence rằng Milestone 08 đã được implement. `02_sensor_action_view.csv` chỉ là view 12 cột tại start boundary; không dùng view đó để suy ra target cuối run nếu không xử lý boundary contract rõ ràng.
+
 ## 2. Implemented V2 Feature and Target Whitelist
 
 Historical state candidates, exact order:

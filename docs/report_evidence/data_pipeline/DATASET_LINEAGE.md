@@ -33,6 +33,8 @@ Chuỗi hình thành thực tế là:
 
 Report B7 đã lưu ghi `FINAL_DATASET_RELEASE_STATUS=RELEASED` cùng 67 focused và 775 regression pass (`artifacts/targeted_intervention_v2/b7_final_release/release_validation_report.json`). Chạy validator read-only ngày 2026-08-30 không truyền lại các count test nên data/checksum/schema đều PASS nhưng status tức thời là `VALIDATED_PENDING_TEST_EVIDENCE`; điều này không thay đổi artifact, chỉ phản ánh CLI không được cấp evidence test lịch sử.
 
+Ngày 2026-09-08, `SMARTGARDEN_DATASET_READABLE_V1` được tạo như một **derived human-readable projection**, không phải scientific release mới. Nó chỉ project/rename/normalize 51 cột thành năm bảng CSV: model transitions 19 cột, sensor/action view 12 cột, run metadata, row quality và interval audit. `build_readable_dataset_release.py::{build_release,validate_release}` kiểm tra source checksum, exact value projection, CSV round-trip và output checksum; simulator không được import hoặc chạy.
+
 ### Repository inventory theo vai trò
 
 Inventory này được lập bằng cả filename scan và content search trên Python, notebook, Markdown, JSON/YAML, CSV/Parquet, batch script và test. Không tìm thấy `requirements.txt`, `pyproject.toml`, environment YAML hoặc lockfile.
@@ -163,6 +165,7 @@ Assigned action là conditioning feature dự kiến. Realized `*_on_seconds`/`*
 | Aggregate B3 | `.../b3_full_candidate/all_transitions.csv` | 20.160 × 43 | SHA-256 `0d2dbd...f7cd8` |
 | B6 annotation | `artifacts/.../b6_rh_semantics_activation/row_fidelity_annotations.csv` | join 1:1 | Adds 8 columns |
 | B7 release | `TARGETED_INTERVENTION_DATASET_V2/*` | 20.160 × 51 | Current final release |
+| Readable projection | `SMARTGARDEN_DATASET_READABLE_V1/*` | 5 normalized CSV tables | Derived access layer; scientific authority vẫn là B7 |
 
 Các 30-day dataset và 24 full-horizon canonical trajectories là thế hệ baseline/passive trước đó. Chúng không được B3 dùng làm state source; B3 rerun simulator từ weather window và initial state, nhưng dùng parameter configs/manifests cùng frozen control-plan evidence.
 
@@ -237,6 +240,7 @@ flowchart TD
     M --> N[B7 typed sort + split + package<br/>20,160 x 51]
     N --> O[TRAIN 10,080 rows<br/>4,032 scored]
     N --> P[VALIDATION 10,080 rows<br/>4,032 scored]
+    N --> S[Readable V1 projection<br/>19-column model table + 12-column sensor/action view]
     O --> Q[Intended Milestone 08 windowing<br/>lookback 24 h, horizons +1/+3]
     P --> Q
     Q -. not implemented in repository .-> R[Action-conditioned model V2]

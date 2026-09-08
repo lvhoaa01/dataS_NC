@@ -140,4 +140,19 @@ Numerical min/max kiểm tra trực tiếp từ `03_all.parquet`:
 | B3 `all_transitions.csv` | 20,160 × 43 | selected windows | Frozen scientific source for current release |
 | Current B7 release | 20,160 × 51 | selected 2019/2022/2024 | B3 + eight B6 annotations; current final dataset |
 
+### Readable normalized projection
+
+`SMARTGARDEN_DATASET_READABLE_V1` là projection không làm thay đổi scientific values. Nó giải quyết việc schema audit 51 cột khó đọc bằng cách tách theo responsibility:
+
+| File | Rows × columns | Purpose |
+|---|---:|---|
+| `01_model_transitions.csv` | 20,160 × 19 | 5 start states + 3 assigned actions → 5 end targets, cùng time/key/split/source/eligibility |
+| `02_sensor_action_view.csv` | 20,160 × 12 | View sensor-like tại transition start; vẫn được gắn `source_type=synthetic_targeted_intervention_v2` |
+| `03_runs.csv` | 168 × 17 | Scenario, pair, split, hashes và observation provenance; một row/run |
+| `04_row_quality.csv` | 20,160 × 10 | Scoring eligibility, RH limited-fidelity và integrity flags |
+| `05_interval_audit.csv` | 20,160 × 9 | Realized post-interval exposure và mean lux; không phải future feature |
+| `06_DATA_DICTIONARY.csv` | 67 × 9 | Mapping column, dtype, unit, source, role và model usage |
+
+Builder source: `build_readable_dataset_release.py::{make_views,validate_views,build_dictionary,build_release}`. Package manifest/source checksums chứng minh projection lấy trực tiếp từ B7 `04_all.csv`; không chạy simulation, windowing, scaler hoặc model.
+
 Statistics evidence: `TARGETED_INTERVENTION_DATASET_V2/07_DATASET_MANIFEST.json`, stored B7 validation report, and read-only pandas checks on 2026-08-30. No dataset file was modified.

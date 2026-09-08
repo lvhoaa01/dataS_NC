@@ -70,6 +70,11 @@ Status meanings: **CONFIRMED** = direct code/config/data evidence; **INFERRED** 
 | Current package checksums/schema can be revalidated | CONFIRMED | `validate_targeted_v2_release.py` read-only run PASS 2026-08-30 |
 | No real greenhouse benchmark was identified in repository | CONFIRMED | release limitations; no sensor dataset identified |
 | Synthetic dynamics is not established as a fully validated digital twin | CONFIRMED | manifest limitations; config calibration statuses |
+| Readable V1 is a projection, not a regenerated scientific dataset | CONFIRMED | `build_readable_dataset_release.py` imports no simulator; `07_MANIFEST.json::{scientific_values_modified,simulation_executed}` are false |
+| Readable model table has 19 columns and preserves all 13 scientific contract columns | CONFIRMED | `build_readable_dataset_release.py::MODEL_TRANSITION_COLUMNS,validate_views()`; readable manifest |
+| Sensor/action view has 12 columns and explicitly labels its synthetic origin | CONFIRMED | `SENSOR_ACTION_COLUMNS`; all `source_type=synthetic_targeted_intervention_v2` |
+| Run-level hashes/provenance are no longer repeated in the model table | CONFIRMED | `03_runs.csv`; `RUN_COLUMNS`; one-row-per-run assertion |
+| All readable tabular artifacts use UTF-8 CSV | CONFIRMED | readable manifest `tabular_format`; builder `write_csv()` |
 
 ## File/Symbol Quick Map
 
@@ -87,3 +92,4 @@ Status meanings: **CONFIRMED** = direct code/config/data evidence; **INFERRED** 
 | B7 package? | `build_targeted_v2_release.py::{join_annotations,validate_release_frame,build_release}` |
 | Final schema/roles? | `schema_contract.json`; release manifest |
 | Historical forecasting code? | notebook 01–04; `action_conditioned_lstm_v1.py` |
+| Readable/compact release? | `build_readable_dataset_release.py`; `SMARTGARDEN_DATASET_READABLE_V1/{07_MANIFEST.json,08_README.md}` |
