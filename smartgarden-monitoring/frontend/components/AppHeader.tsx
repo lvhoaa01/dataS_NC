@@ -15,13 +15,13 @@ export function AppHeader({ status, lastUpdated }: Props) {
   return (
     <header className="border-b border-slate-200 bg-white/95">
       <div className="mx-auto flex max-w-[1440px] flex-col gap-4 px-5 py-4 sm:px-8 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           <span className="grid h-11 w-11 place-items-center rounded-xl bg-leaf-600 text-white">
             <Leaf size={23} strokeWidth={2.2} />
           </span>
-          <div>
+          <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-leaf-600">SmartGarden</p>
-            <h1 className="text-xl font-semibold tracking-tight text-ink sm:text-2xl">Hệ thống giám sát SmartGarden</h1>
+            <h1 className="text-lg font-semibold tracking-tight text-ink sm:text-2xl">Hệ thống giám sát SmartGarden</h1>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-600">
@@ -39,4 +39,3 @@ export function AppHeader({ status, lastUpdated }: Props) {
     </header>
   );
 }
-

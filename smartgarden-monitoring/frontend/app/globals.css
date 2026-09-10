@@ -17,6 +17,7 @@ html {
 
 body {
   margin: 0;
+  overflow-x: hidden;
   color: var(--foreground);
   background:
     radial-gradient(circle at 8% 0%, rgba(73, 128, 89, 0.06), transparent 24rem),
@@ -46,4 +47,3 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     @apply text-sm text-slate-500;
   }
 }
-

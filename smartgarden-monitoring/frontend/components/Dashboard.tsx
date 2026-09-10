@@ -59,7 +59,7 @@ export function Dashboard() {
 
   return <div className="min-h-screen">
     <AppHeader status={system} lastUpdated={latest?.timestamp} />
-    <main className="mx-auto max-w-[1440px] space-y-6 px-5 py-6 sm:px-8 lg:py-8">
+    <main className="mx-auto w-full min-w-0 max-w-[1440px] space-y-6 overflow-hidden px-5 py-6 sm:px-8 lg:py-8">
       {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}. Hệ thống sẽ tự kết nối lại.</div>}
       <section>
         <div className="mb-4"><h2 className="section-title">Giám sát môi trường</h2><p className="muted mt-1">Thông số mới nhất từ khu vực trồng</p></div>
@@ -76,4 +76,3 @@ export function Dashboard() {
     </main>
   </div>;
 }
-
