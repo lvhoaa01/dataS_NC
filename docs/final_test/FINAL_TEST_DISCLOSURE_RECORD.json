@@ -1,0 +1,37 @@
+{
+  "design_freeze_commit": "558d8d7c246cf190d0640da8115af42cc0125703",
+  "design_manifest_sha256": "7c88eea155186015fffaa3ebd7b847bf4861472af2efc29ad57da190ed75b982",
+  "disclosure_timestamp_utc": "2026-09-10T04:11:39+00:00",
+  "git_head_at_disclosure": "558d8d7c246cf190d0640da8115af42cc0125703",
+  "held_out_scenario_ids": [
+    "pa1_full_000_baseline",
+    "pa1_full_001",
+    "pa1_v2_replacement_003",
+    "pa1_v2_replacement_008"
+  ],
+  "held_out_trajectory_payload_loaded_at_record_write": false,
+  "model_inference_executed": false,
+  "model_metrics_observed": false,
+  "model_predictions_produced": false,
+  "model_reselection_executed": false,
+  "protocol_sha256": "fb4e0fac3bd32d26bce74f216ad43f3c88a34abf5b96a354f04d909eb25ea673",
+  "record_version": "final_test_disclosure_v1.0",
+  "retraining_executed": false,
+  "retuning_executed": false,
+  "score_starts": [
+    "2025-01-22 00:00:00",
+    "2025-02-22 00:00:00",
+    "2025-03-22 00:00:00",
+    "2025-04-22 00:00:00",
+    "2025-05-22 00:00:00",
+    "2025-06-22 00:00:00",
+    "2025-07-22 00:00:00",
+    "2025-08-22 00:00:00",
+    "2025-09-22 00:00:00",
+    "2025-10-22 00:00:00",
+    "2025-11-22 00:00:00",
+    "2025-12-22 00:00:00"
+  ],
+  "statement": "FINAL TEST data first accessed after pre-disclosure design freeze",
+  "year_2025_weather_loaded_at_record_write": false
+}
