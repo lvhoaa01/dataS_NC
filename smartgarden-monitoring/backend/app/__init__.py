@@ -1,0 +1,2 @@
+"""SmartGarden monitoring server."""
+

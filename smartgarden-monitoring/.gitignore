@@ -1,0 +1,12 @@
+backend/.venv/
+backend/smartgarden.db
+backend/storage/camera/snapshots/*
+!backend/storage/camera/snapshots/.gitkeep
+frontend/node_modules/
+frontend/.next/
+frontend/.env.local
+*.pyc
+__pycache__/
+.pytest_cache/
+runtime/
+
