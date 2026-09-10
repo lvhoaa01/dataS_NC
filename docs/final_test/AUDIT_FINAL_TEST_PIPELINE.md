@@ -483,3 +483,30 @@ Do đó:
 `AUDIT_STATUS` vẫn là `BLOCKED_BEFORE_TEST_DISCLOSURE`, nhưng lý do hiện tại chỉ
 là thiết kế score-window chưa được định danh duy nhất, không còn là integrity,
 model, scaler hay fan-algorithm blocker.
+
+## Resolution by PRE-DISCLOSURE FINAL-TEST DESIGN AMENDMENT
+
+Ngày 2026-09-10, scientific owner ban hành amendment trước disclosure để giải
+quyết `WINDOW_SELECTION_AMBIGUOUS`. Amendment này không được mô tả như thiết kế
+gốc: nó là corrective design freeze được lập sau audit nhưng trước mọi truy cập
+held-out/2025 TEST.
+
+Thiết kế mới khóa đúng 12 score starts cho mỗi held-out scenario: ngày 22 lúc
+00:00 của từng tháng năm 2025. Với 504 giờ warm-up, simulation start tương ứng
+là ngày 1 lúc 00:00 cùng tháng. Tổng số context predeclared là 48; không dùng
+climate-stress selector, không substitute hoặc dịch context thất bại.
+
+Các nguồn khóa mới:
+
+- `docs/final_test/FINAL_TEST_DESIGN_AMENDMENT.md`;
+- `docs/final_test/FINAL_TEST_DESIGN_MANIFEST.json`;
+- `docs/final_test/FINAL_TEST_PROTOCOL.md`.
+
+Ba file phải cùng nằm trong một Git commit trước khi TEST được mở. Khi commit
+scientific freeze này thành công:
+
+- `CHECKPOINT_B = PASS_BY_PRE_DISCLOSURE_AMENDMENT`;
+- `WINDOW_SELECTION_AMBIGUOUS = RESOLVED`;
+- TEST disclosure chỉ được phép bắt đầu ở bước generation kế tiếp;
+- tại thời điểm freeze vẫn chưa load held-out/2025, chưa chạy simulator TEST,
+  inference TEST hoặc metric TEST.
