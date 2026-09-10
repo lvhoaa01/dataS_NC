@@ -1,0 +1,283 @@
+{
+  "context_failure_breakdown": {
+    "CONTROL_VALIDATION": 10,
+    "RUN_VALIDATION:pump_high": 9,
+    "RUN_VALIDATION:pump_low": 8
+  },
+  "created_at_utc": "2026-09-10T13:20:39+00:00",
+  "evaluation_started_at_utc": "2026-09-10T13:20:01+00:00",
+  "external_scaler_required": false,
+  "frozen_functional_vectors": {
+    "atol": 1e-05,
+    "horizon_predictions_checked": 32,
+    "maximum_absolute_error_h1": 0.0,
+    "maximum_absolute_error_h3": 0.0,
+    "rtol": 1e-05,
+    "status": "PASS",
+    "vectors_checked": 16
+  },
+  "frozen_model_hashes": {
+    "feature_contract.json": "98bab5bd95310db04f8d5024faf150a0295e9af490ecbd7293cf43ca4ec17f4e",
+    "forecast_h1.onnx": "5d2555e597b7965c7f464a4497e68481b204f0ae6466992807c3f4ef277230ef",
+    "forecast_h3.onnx": "eb76018892f8a91757836327e3165bfe0533f6603ae53d73a26a42050a837b1f",
+    "inference.py": "814a8b9d6c08efbe99b7fed33b475519be988b456ace9ad9657ea3498b8a789d",
+    "test_parquet": "9875faf12750ea6c7ce0eada45900fad5662651c89e3dc8133c5e8421ff04561"
+  },
+  "generation_commit": "5ca4520d62727a937d5a3b14b6488f464410db11",
+  "git_head_at_evaluation": "5ca4520d62727a937d5a3b14b6488f464410db11",
+  "h1_vs_h3_degradation": {
+    "absolute": 0.07243671102118371,
+    "relative": 0.7193247440601029
+  },
+  "h3_count_structure": "147_SUCCESSFUL_RUNS_X_46_IN_RUN_SCORED_ORIGINS",
+  "inference_implementation": "artifacts/frozen_gruresidual_v2_1/inference.py::GreenhouseForecaster.predict",
+  "macro_r2": {
+    "raw_validation_mean_macro_r2_two_horizons": 0.95472,
+    "reason": "HORIZON_SPECIFIC_POSTPROCESSED_MACRO_R2_NOT_PREDECLARED_AND_NO_COMPARABLE_VALIDATION_REFERENCE",
+    "reported": false
+  },
+  "model_changes": {
+    "external_scaler_fit_on_test": false,
+    "model_reselection": false,
+    "postprocessing_change": false,
+    "retraining": false,
+    "retuning": false,
+    "rh_guard_change": false,
+    "scenario_removal_or_substitution": false,
+    "window_change": false
+  },
+  "origin_counts": {
+    "H1": 7056,
+    "H3": 6762
+  },
+  "output_hashes": {
+    "03_predictions_h1.csv": "f53f96b6fb80e490f641569281e22963f7a90918694d7bd9ba843a6478fcdc4b",
+    "04_predictions_h3.csv": "3f3906873110f70584c35391e9f71f7fbc09411b19240bc498a5c5a4630a3707",
+    "05_metrics_by_target.csv": "d017510a04d3578114ec39814840a9865741658fbf7ca1069ca0a573c95d2b3e",
+    "07_FINAL_TEST_REPORT.md": "ef2e1dc23d390641f76df19af1ef09d097ef83c8e26516d9c033f28af5ca0370",
+    "metrics_by_action_family.csv": "08c4fc024a6f042051e83471b5e94aadf4cec49197f71e38b20ed8e8dc1f91af",
+    "metrics_by_scenario.csv": "95bce0704aea22b506da8788106c95ce51793076d37ce6da12c49d79c7aa69f5"
+  },
+  "per_scenario_prediction_counts": {
+    "pa1_full_000_baseline": {
+      "H1": 2352,
+      "H3": 2254
+    },
+    "pa1_full_001": {
+      "H1": 672,
+      "H3": 644
+    },
+    "pa1_v2_replacement_003": {
+      "H1": 1680,
+      "H3": 1610
+    },
+    "pa1_v2_replacement_008": {
+      "H1": 2352,
+      "H3": 2254
+    }
+  },
+  "per_scenario_successful_context_counts": {
+    "pa1_full_000_baseline": 7,
+    "pa1_full_001": 2,
+    "pa1_v2_replacement_003": 5,
+    "pa1_v2_replacement_008": 7
+  },
+  "postprocessing": {
+    "air_humidity_end": "CLIP_0_100",
+    "changed_for_test": false,
+    "implementation": "FROZEN_GREENHOUSEFORECASTER_PREDICT",
+    "light_lux_end": "LOWER_CLIP_0"
+  },
+  "predictions_or_residuals_used_for_origin_selection": false,
+  "primary_metrics": {
+    "H1": {
+      "macro_nMAE": 0.10070098605579358,
+      "per_target": [
+        {
+          "MAE": 0.36699818294217806,
+          "R2": 0.9793086172768514,
+          "count": 7056,
+          "horizon": 1,
+          "nMAE": 0.10645896159654984,
+          "target": "air_temperature_end",
+          "y_true_std_ddof0": 3.4473207087346966
+        },
+        {
+          "MAE": 2.1402125728589407,
+          "R2": 0.9313245456748797,
+          "count": 7056,
+          "horizon": 1,
+          "nMAE": 0.1997892288322704,
+          "target": "air_humidity_end",
+          "y_true_std_ddof0": 10.712352139142192
+        },
+        {
+          "MAE": 0.03566702178677822,
+          "R2": 0.9997104699658139,
+          "count": 7056,
+          "horizon": 1,
+          "nMAE": 0.01338471258952161,
+          "target": "soil_temperature_end",
+          "y_true_std_ddof0": 2.664758137182609
+        },
+        {
+          "MAE": 0.0005598822811377961,
+          "R2": 0.9992998873987282,
+          "count": 7056,
+          "horizon": 1,
+          "nMAE": 0.016241623798873332,
+          "target": "soil_moisture_end",
+          "y_true_std_ddof0": 0.034472063142888136
+        },
+        {
+          "MAE": 4593.5006832923145,
+          "R2": 0.9418083206718663,
+          "count": 7056,
+          "horizon": 1,
+          "nMAE": 0.16763040346175276,
+          "target": "light_lux_end",
+          "y_true_std_ddof0": 27402.551019573166
+        }
+      ]
+    },
+    "H3": {
+      "macro_nMAE": 0.1731376970769773,
+      "per_target": [
+        {
+          "MAE": 0.6916575523119417,
+          "R2": 0.9228176834601983,
+          "count": 6762,
+          "horizon": 3,
+          "nMAE": 0.19962939061367574,
+          "target": "air_temperature_end",
+          "y_true_std_ddof0": 3.4647080281402176
+        },
+        {
+          "MAE": 4.120653569511097,
+          "R2": 0.7461594653025725,
+          "count": 6762,
+          "horizon": 3,
+          "nMAE": 0.3804813462582068,
+          "target": "air_humidity_end",
+          "y_true_std_ddof0": 10.830106679434135
+        },
+        {
+          "MAE": 0.1119161737565998,
+          "R2": 0.9959484805919804,
+          "count": 6762,
+          "horizon": 3,
+          "nMAE": 0.0419014066025999,
+          "target": "soil_temperature_end",
+          "y_true_std_ddof0": 2.670940735188962
+        },
+        {
+          "MAE": 0.0015234270529082227,
+          "R2": 0.9963108818666774,
+          "count": 6762,
+          "horizon": 3,
+          "nMAE": 0.04362595289582376,
+          "target": "soil_moisture_end",
+          "y_true_std_ddof0": 0.034920201205600666
+        },
+        {
+          "MAE": 5527.7390957079815,
+          "R2": 0.9004725799011619,
+          "count": 6762,
+          "horizon": 3,
+          "nMAE": 0.2000503890145803,
+          "target": "light_lux_end",
+          "y_true_std_ddof0": 27631.733799353435
+        }
+      ]
+    }
+  },
+  "runtime_seconds": 38.25593309999999,
+  "secondary_diagnostics": {
+    "per_action_family_file": "artifacts/final_independent_test_v1/metrics_by_action_family.csv",
+    "per_scenario_file": "artifacts/final_independent_test_v1/metrics_by_scenario.csv",
+    "used_for_model_selection_tuning_exclusion_or_reweighting": false
+  },
+  "software": {
+    "numpy": "2.5.2",
+    "pandas": "3.0.5",
+    "python": "3.13.13"
+  },
+  "technical_audit_trail": {
+    "evaluation_implementation_path": "final_test_evaluation.py",
+    "evaluation_implementation_sha256": "5028f7b0743c45f26f19bb3e2011e0b7ad33eae396a88c87a3e1ed15367a2309",
+    "issue": "CSV_FLOAT_ROUNDTRIP_VALIDATION_TOLERANCE",
+    "evidence": "3.637978807091713e-12 absolute difference in serialized light_lux_end population standard deviation",
+    "fix": {
+      "absolute_tolerance": 1e-12,
+      "relative_tolerance": 2e-15
+    },
+    "full_artifact_validation_rerun": true,
+    "onnx_inference_rerun": false,
+    "predictions_changed": false,
+    "metrics_changed": false,
+    "cohort_changed": false
+  },
+  "status": "COMPLETE_CONDITIONAL_ON_ACCEPTED_CONTEXTS",
+  "summary_version": "final_independent_test_evaluation_v1.0",
+  "test_dataset": {
+    "manifest_sha256": "50e36b34de14871e929a0561a82429a12c468e4e80c9b452013a37d0b73f2365",
+    "path": "artifacts/final_independent_test_v1/01_test.parquet",
+    "schema_fingerprint": "be75548ae798ad86acd402cbf9695de0db9747c7633c0a5b28828fa25a2bad20",
+    "sha256": "9875faf12750ea6c7ce0eada45900fad5662651c89e3dc8133c5e8421ff04561"
+  },
+  "test_domain_coverage": {
+    "coverage_fraction": 0.4375,
+    "failed_contexts": 27,
+    "failure_rate": 0.5625,
+    "interpretation": "PERFORMANCE_CONDITIONAL_ON_CONTEXTS_ACCEPTED_BY_FROZEN_V2_SCIENTIFIC_VALIDITY_GUARD",
+    "matched_pairs": 126,
+    "predeclared_contexts": 48,
+    "substitutions": 0,
+    "successful_contexts": 21,
+    "successful_runs": 147
+  },
+  "validation": {
+    "actual_origin_counts": {
+      "H1": 7056,
+      "H3": 6762
+    },
+    "boundary_leakage": false,
+    "duplicate_evaluation_origins": {
+      "H1": 0,
+      "H3": 0
+    },
+    "errors": [],
+    "expected_origin_counts": {
+      "H1": 7056,
+      "H3": 6762
+    },
+    "future_action_cross_run": false,
+    "history_cross_run": false,
+    "missing_targets": 0,
+    "nmae_denominator": "population_std(y_true_evaluation_cohort, ddof=0)",
+    "nonfinite_predictions": 0,
+    "origin_key_sha256": {
+      "H1": "9e8d2fe0f1ec4f2bf36130edb6f971e78ecab2f4147c61ced69bd6507bda15ce",
+      "H3": "78fac9c36ff3f29c69da889eadfd586c4b4d506fa2a7a8604f9a12b3ed3df8fe"
+    },
+    "postprocessing": "FROZEN_INFERENCE_PREDICT",
+    "r2_definition": "1-SSE/SST_WITH_EVALUATION_COHORT_MEAN",
+    "residual_based_filtering": false,
+    "status": "PASS",
+    "target_cross_run": false
+  },
+  "validation_comparison": {
+    "H1": {
+      "absolute_delta": 0.008610986055793579,
+      "relative_delta": 0.09350620106193475,
+      "test": 0.10070098605579358,
+      "validation_reference": 0.09209
+    },
+    "H3": {
+      "absolute_delta": 0.015547697076977285,
+      "relative_delta": 0.09865916033363331,
+      "test": 0.1731376970769773,
+      "validation_reference": 0.15759
+    }
+  }
+}

@@ -177,7 +177,7 @@ class FinalTestGenerationTests(unittest.TestCase):
             frozen["forecast_h3_onnx_sha256"],
         )
 
-    def test_model_boundary_is_unopened(self) -> None:
+    def test_generation_stage_model_boundary_was_unopened(self) -> None:
         boundary = self.manifest["model_boundary"]
         self.assertFalse(boundary["model_inference_executed"])
         self.assertFalse(boundary["predictions_produced"])
@@ -185,14 +185,6 @@ class FinalTestGenerationTests(unittest.TestCase):
         self.assertFalse(boundary["retraining_executed"])
         self.assertFalse(boundary["retuning_executed"])
         self.assertFalse(boundary["model_reselection_executed"])
-        for name in (
-            "03_predictions_h1.csv",
-            "04_predictions_h3.csv",
-            "05_metrics_by_target.csv",
-            "06_summary.json",
-            "07_FINAL_TEST_REPORT.md",
-        ):
-            self.assertFalse((OUTPUT_ROOT / name).exists())
         source = GENERATOR_PATH.read_text(encoding="utf-8")
         for forbidden in ("onnxruntime", "GreenhouseForecaster", "mean_absolute_error", "r2_score"):
             self.assertNotIn(forbidden, source)
