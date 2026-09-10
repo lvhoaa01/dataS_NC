@@ -44,7 +44,9 @@ class TrendPredictionProvider:
 
     def _horizon(self, history: list[SensorReading], hours: int) -> EnvironmentValues:
         latest = history[-1]
-        future_hour = (latest.timestamp.hour + hours) % 24
+        # SQLite stores the UTC seed timestamp without its offset. Nha Trang
+        # local solar time is UTC+7; a future GRU provider replaces this rule.
+        future_hour = (latest.timestamp.hour + 7 + hours) % 24
         daylight = max(0.0, sin(pi * (future_hour - 6) / 12.0))
         values = {
             field: float(getattr(latest, field)) + self._trend(history, field) * hours
@@ -93,4 +95,3 @@ class PredictionService:
             )
         )
         return self.provider.predict(history)
-

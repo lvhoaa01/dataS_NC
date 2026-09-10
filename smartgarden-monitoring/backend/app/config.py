@@ -33,7 +33,9 @@ def load_settings(
 ) -> Settings:
     origins = tuple(
         item.strip()
-        for item in os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",")
+        for item in os.getenv(
+            "CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000"
+        ).split(",")
         if item.strip()
     )
     return Settings(
@@ -55,4 +57,3 @@ def load_settings(
         ),
         cors_origins=origins,
     )
-

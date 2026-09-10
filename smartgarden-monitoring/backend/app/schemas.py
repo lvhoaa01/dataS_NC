@@ -1,12 +1,23 @@
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_serializer
 
 
-class SensorReadingCreate(BaseModel):
+class ApiModel(BaseModel):
+    @field_serializer("*", check_fields=False, when_used="json")
+    def serialize_datetime(self, value):
+        if isinstance(value, datetime):
+            normalized = (
+                value if value.tzinfo is not None else value.replace(tzinfo=timezone.utc)
+            )
+            return normalized.isoformat().replace("+00:00", "Z")
+        return value
+
+
+class SensorReadingCreate(ApiModel):
     timestamp: datetime | None = None
     air_temperature: float = Field(ge=-20, le=70)
     air_humidity: float = Field(ge=0, le=100)
@@ -16,7 +27,7 @@ class SensorReadingCreate(BaseModel):
     source: str = Field(default="edge-node-01", min_length=1, max_length=64)
 
 
-class SensorReadingOut(BaseModel):
+class SensorReadingOut(ApiModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
@@ -29,13 +40,13 @@ class SensorReadingOut(BaseModel):
     source: str
 
 
-class SensorHistoryOut(BaseModel):
+class SensorHistoryOut(ApiModel):
     hours: int
     count: int
     readings: list[SensorReadingOut]
 
 
-class CameraSnapshotOut(BaseModel):
+class CameraSnapshotOut(ApiModel):
     id: int
     filename: str
     filepath: str
@@ -45,13 +56,13 @@ class CameraSnapshotOut(BaseModel):
     camera_id: str
 
 
-class CameraHistoryOut(BaseModel):
+class CameraHistoryOut(ApiModel):
     date_filter: date | None
     count: int
     snapshots: list[CameraSnapshotOut]
 
 
-class EnvironmentValues(BaseModel):
+class EnvironmentValues(ApiModel):
     air_temperature: float
     air_humidity: float
     soil_temperature: float
@@ -59,7 +70,7 @@ class EnvironmentValues(BaseModel):
     light_lux: float
 
 
-class PredictionOut(BaseModel):
+class PredictionOut(ApiModel):
     generated_at: datetime
     provider: str
     history_hours: int
@@ -67,7 +78,7 @@ class PredictionOut(BaseModel):
     horizon_3h: EnvironmentValues
 
 
-class DeviceOut(BaseModel):
+class DeviceOut(ApiModel):
     model_config = ConfigDict(from_attributes=True)
 
     device_id: str
@@ -76,16 +87,16 @@ class DeviceOut(BaseModel):
     updated_at: datetime
 
 
-class DeviceListOut(BaseModel):
+class DeviceListOut(ApiModel):
     manual_control_enabled: bool
     devices: list[DeviceOut]
 
 
-class DeviceCommandIn(BaseModel):
+class DeviceCommandIn(ApiModel):
     command: Literal["ON", "OFF"]
 
 
-class DeviceCommandOut(BaseModel):
+class DeviceCommandOut(ApiModel):
     id: int
     device_id: str
     command: Literal["ON", "OFF"]
@@ -94,17 +105,17 @@ class DeviceCommandOut(BaseModel):
     device: DeviceOut
 
 
-class ManualModeIn(BaseModel):
+class ManualModeIn(ApiModel):
     enabled: bool
     confirmed: bool
 
 
-class ManualModeOut(BaseModel):
+class ManualModeOut(ApiModel):
     manual_control_enabled: bool
     updated_at: datetime
 
 
-class SystemNodeOut(BaseModel):
+class SystemNodeOut(ApiModel):
     model_config = ConfigDict(from_attributes=True)
 
     node_id: str
@@ -114,15 +125,14 @@ class SystemNodeOut(BaseModel):
     last_data_at: datetime | None
 
 
-class SystemStatusOut(BaseModel):
+class SystemStatusOut(ApiModel):
     status: Literal["ACTIVE", "DEGRADED", "WAITING"]
     updated_at: datetime
     nodes: list[SystemNodeOut]
 
 
-class HealthOut(BaseModel):
+class HealthOut(ApiModel):
     status: Literal["ok"]
     application: str
     database: str
     timestamp: datetime
-
