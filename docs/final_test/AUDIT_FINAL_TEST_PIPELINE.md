@@ -280,3 +280,77 @@ blocker trên sẽ làm mất tính độc lập của final test: model/protoco
    mọi kết quả, kể cả case xấu, không retune/reselect/retrain.
 
 Không bước nào từ 4 đến 8 được thực hiện trong audit hiện tại.
+
+## Post-deployment-bundle verification
+
+Ngày 2026-09-10, một bundle mới xuất hiện tại
+`artifacts/frozen_gruresidual_v2_1/`. Bundle được kiểm tra theo thứ tự
+fail-closed trước khi đọc inference contract hoặc chạy test vectors.
+
+### Kết quả SHA-256
+
+`SHA256SUMS.txt` có SHA-256
+`f329f8bf9c7dd2a825edaf2644d38fbf302e384857c61af0f61a90bffeac2412`
+và liệt kê 29 file. Kết quả:
+
+- 28 file tồn tại và khớp hash;
+- 1 entry thất bại vì file không tồn tại:
+  `__pycache__/inference.cpython-313.pyc`, expected SHA-256
+  `684f02b2a5fc12854f187ea6aedb3eb0beed3d1c21110881011ad5e5b5632fef`;
+- ba file supplementary evidence có trong bundle nhưng không được
+  `SHA256SUMS.txt` bảo vệ.
+
+Năm file bắt buộc đều tồn tại và hash riêng khớp manifest:
+
+- H1 ONNX:
+  `5d2555e597b7965c7f464a4497e68481b204f0ae6466992807c3f4ef277230ef`;
+- H3 ONNX:
+  `eb76018892f8a91757836327e3165bfe0533f6603ae53d73a26a42050a837b1f`;
+- `inference.py`:
+  `814a8b9d6c08efbe99b7fed33b475519be988b456ace9ad9657ea3498b8a789d`;
+- `feature_contract.json`:
+  `98bab5bd95310db04f8d5024faf150a0295e9af490ecbd7293cf43ca4ec17f4e`;
+- `physical_bounds.json`:
+  `850e06cf9775c69c71fb58a1aef5a4c1ca6bd906ffe955c485c46af1e18c6e53`.
+
+Tuy nhiên yêu cầu hiện tại quy định fail ngay nếu **bất kỳ** listed-file hash
+mismatch hoặc listed file bị thiếu. Vì vậy:
+
+- `CHECKPOINT_A = FAIL`;
+- inference contract chưa được đọc;
+- frozen test vectors chưa được chạy;
+- provenance/model-selection chưa được đánh giá;
+- test-design blockers chưa được mở lại;
+- held-out trajectories và dữ liệu 2025 vẫn chưa được đọc.
+
+Kết quả máy đọc được nằm tại
+`docs/final_test/FROZEN_DEPLOYMENT_VERIFICATION.json`.
+
+### Phân loại lại blocker
+
+#### RESOLVED
+
+Chưa có blocker nào được đóng hoàn toàn vì bundle-level integrity gate thất
+bại. Việc năm file cốt lõi khớp hash là bằng chứng cục bộ, không đủ để tuyên bố
+toàn bundle đã được xác minh.
+
+#### STILL MISSING
+
+- listed bytecode file `__pycache__/inference.cpython-313.pyc`;
+- checksum coverage cho ba supplementary-evidence files.
+
+#### RECONSTRUCTABLE
+
+Không được reconstruct file bytecode hoặc tự sửa `SHA256SUMS.txt`: người dùng
+đã yêu cầu giữ nguyên bundle, và tạo lại `.pyc` không bảo đảm byte-for-byte cùng
+artifact gốc. Bundle phải được restore/copy lại từ nguồn lưu trữ có thẩm quyền.
+
+#### BLOCKER
+
+1. `FROZEN_DEPLOYMENT_BUNDLE_INTEGRITY_CHECK_FAILED`.
+2. Các blocker lịch sử 1–4 vẫn chưa được đánh giá lại đầy đủ vì checkpoint A
+   dừng audit trước contract/provenance/test-design inspection.
+
+`AUDIT_STATUS` tiếp tục là `BLOCKED_BEFORE_TEST_DISCLOSURE`. Không được tạo
+design manifest, protocol, TEST dataset hoặc prediction cho đến khi một bundle
+nguyên trạng vượt toàn bộ SHA-256 verification.
