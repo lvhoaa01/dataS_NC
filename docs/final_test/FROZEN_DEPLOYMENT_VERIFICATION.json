@@ -1,289 +1,176 @@
 {
-  "verification_version": "frozen_gruresidual_v2_1_bundle_verification_v1.0",
-  "verified_at_utc": "2026-09-10T02:58:53Z",
-  "repository_commit_at_verification": "3506ea5",
+  "verification_version": "frozen_gruresidual_v2_1_bundle_verification_v1.1",
+  "verified_at_utc": "2026-09-10T03:25:14Z",
+  "repository_commit_at_verification": "0893fb9b8d8f52387e03a0a5d097facb024ccbd4",
   "bundle_path": "artifacts/frozen_gruresidual_v2_1",
   "bundle_modified_by_verifier": false,
+  "authoritative_integrity": "PASS",
+  "authoritative_deployment_artifacts_verified": true,
+  "overall_status": "PASS_WITH_NON_AUTHORITATIVE_CACHE_EXCEPTION",
   "sha256_manifest": {
     "path": "artifacts/frozen_gruresidual_v2_1/SHA256SUMS.txt",
+    "exists": true,
     "sha256": "f329f8bf9c7dd2a825edaf2644d38fbf302e384857c61af0f61a90bffeac2412",
-    "listed_file_count": 29,
-    "matched_file_count": 28,
-    "failed_file_count": 1,
-    "all_listed_files_match": false
+    "manifest_entries_total": 29,
+    "manifest_entries_matched": 28,
+    "manifest_entries_missing": 1,
+    "all_authoritative_entries_match": true,
+    "full_byte_for_byte_bundle_identical": false
   },
   "checkpoint_a": {
-    "status": "FAIL",
-    "reason": "SHA256SUMS.txt references one absent file",
-    "failed_entries": [
+    "status": "PASS_WITH_NON_AUTHORITATIVE_CACHE_EXCEPTION",
+    "classification": "AUTHORITATIVE_DEPLOYMENT_ARTIFACTS_VERIFIED",
+    "missing_non_authoritative_cache": [
       {
         "path": "__pycache__/inference.cpython-313.pyc",
         "expected_sha256": "684f02b2a5fc12854f187ea6aedb3eb0beed3d1c21110881011ad5e5b5632fef",
         "exists": false,
-        "actual_sha256": null,
-        "match": false
+        "classification": "NON_BLOCKING_DERIVED_CACHE_MISSING",
+        "authoritative_source_path": "inference.py",
+        "authoritative_source_match": true
       }
-    ]
+    ],
+    "rationale": "Python bytecode cache is interpreter-derived, version-dependent, unnecessary when the matching authoritative inference.py source exists, and is neither model weight nor scientific/deployment contract input."
   },
-  "required_file_verification": {
-    "forecast_h1.onnx": {
-      "path": "models/forecast_h1.onnx",
-      "exists": true,
-      "expected_sha256": "5d2555e597b7965c7f464a4497e68481b204f0ae6466992807c3f4ef277230ef",
-      "actual_sha256": "5d2555e597b7965c7f464a4497e68481b204f0ae6466992807c3f4ef277230ef",
-      "match": true
-    },
-    "forecast_h3.onnx": {
-      "path": "models/forecast_h3.onnx",
-      "exists": true,
-      "expected_sha256": "eb76018892f8a91757836327e3165bfe0533f6603ae53d73a26a42050a837b1f",
-      "actual_sha256": "eb76018892f8a91757836327e3165bfe0533f6603ae53d73a26a42050a837b1f",
-      "match": true
-    },
+  "authoritative_files": {
     "inference.py": {
-      "path": "inference.py",
-      "exists": true,
-      "expected_sha256": "814a8b9d6c08efbe99b7fed33b475519be988b456ace9ad9657ea3498b8a789d",
-      "actual_sha256": "814a8b9d6c08efbe99b7fed33b475519be988b456ace9ad9657ea3498b8a789d",
+      "sha256": "814a8b9d6c08efbe99b7fed33b475519be988b456ace9ad9657ea3498b8a789d",
       "match": true
     },
-    "feature_contract.json": {
-      "path": "config/feature_contract.json",
-      "exists": true,
-      "expected_sha256": "98bab5bd95310db04f8d5024faf150a0295e9af490ecbd7293cf43ca4ec17f4e",
-      "actual_sha256": "98bab5bd95310db04f8d5024faf150a0295e9af490ecbd7293cf43ca4ec17f4e",
+    "models/forecast_h1.onnx": {
+      "sha256": "5d2555e597b7965c7f464a4497e68481b204f0ae6466992807c3f4ef277230ef",
       "match": true
     },
-    "physical_bounds.json": {
-      "path": "config/physical_bounds.json",
-      "exists": true,
-      "expected_sha256": "850e06cf9775c69c71fb58a1aef5a4c1ca6bd906ffe955c485c46af1e18c6e53",
-      "actual_sha256": "850e06cf9775c69c71fb58a1aef5a4c1ca6bd906ffe955c485c46af1e18c6e53",
+    "models/forecast_h3.onnx": {
+      "sha256": "eb76018892f8a91757836327e3165bfe0533f6603ae53d73a26a42050a837b1f",
+      "match": true
+    },
+    "config/feature_contract.json": {
+      "sha256": "98bab5bd95310db04f8d5024faf150a0295e9af490ecbd7293cf43ca4ec17f4e",
+      "match": true
+    },
+    "config/physical_bounds.json": {
+      "sha256": "850e06cf9775c69c71fb58a1aef5a4c1ca6bd906ffe955c485c46af1e18c6e53",
+      "match": true
+    },
+    "config/source_docs.json": {
+      "sha256": "e6dd05b737910b1a5cb0ed1efac770a1bcb5d4d0bebe7f220233482d1e62b0cf",
+      "match": true
+    },
+    "test_vectors/manifest.csv": {
+      "sha256": "e269f8551429cea212ba6f18da01b8159cfdf60b76439c5013197f53d6dacd49",
       "match": true
     }
   },
-  "listed_files": [
-    {
-      "path": "README.md",
-      "exists": true,
-      "expected_sha256": "24b8cfe37e94cc20dab1d397f74f687be5626aeaa81590f97c48683d98b389ef",
-      "actual_sha256": "24b8cfe37e94cc20dab1d397f74f687be5626aeaa81590f97c48683d98b389ef",
-      "match": true
+  "test_vector_file_verification": {
+    "listed_vector_count": 16,
+    "matched_vector_count": 16,
+    "all_match": true
+  },
+  "unmanifested_supplementary_evidence": {
+    "classification": "UNMANIFESTED_SUPPLEMENTARY_EVIDENCE",
+    "bundle_integrity_gate_effect": "NONE",
+    "audit_time_hash_manifest": "docs/final_test/SUPPLEMENTARY_EVIDENCE_MANIFEST.json",
+    "file_count": 3,
+    "original_freeze_checksum_claimed": false
+  },
+  "inference_contract": {
+    "status": "PASS",
+    "contract": "PREDICTION_EDGE_CONTRACT_V2_1",
+    "selected_model": "GRUResidual",
+    "source_benchmark_run": "v2_20260826_053038",
+    "source_release": "TARGETED_INTERVENTION_DATASET_V2",
+    "source_release_version": "1.0.0",
+    "source_schema_fingerprint": "be75548ae798ad86acd402cbf9695de0db9747c7633c0a5b28828fa25a2bad20",
+    "lookback_hours": 24,
+    "horizons_hours": [1, 3],
+    "state_history_shape": [24, 5],
+    "action_plan_shapes": {
+      "h1": [1, 3],
+      "h3": [3, 3]
     },
-    {
-      "path": "__pycache__/inference.cpython-313.pyc",
-      "exists": false,
-      "expected_sha256": "684f02b2a5fc12854f187ea6aedb3eb0beed3d1c21110881011ad5e5b5632fef",
-      "actual_sha256": null,
-      "match": false
+    "state_columns": [
+      "air_temperature_start",
+      "air_humidity_start",
+      "soil_temperature_start",
+      "soil_moisture_start",
+      "light_lux_start"
+    ],
+    "action_columns": [
+      "assigned_pump_duty_fraction",
+      "assigned_fan_duty_fraction",
+      "assigned_grow_light_duty_fraction"
+    ],
+    "target_columns": [
+      "air_temperature_end",
+      "air_humidity_end",
+      "soil_temperature_end",
+      "soil_moisture_end",
+      "light_lux_end"
+    ],
+    "action_bounds": [0.0, 1.0],
+    "rejects_nonfinite_inputs": true,
+    "external_scaler_required": false,
+    "external_scaler_evidence": "inference.py passes physical-unit state/action arrays directly to ONNX and loads no scaler artifact",
+    "embedded_scaling_or_direct_physical_unit_model": "NOT_DISTINGUISHABLE_FROM_BUNDLE_ALONE",
+    "postprocessing": {
+      "air_humidity_end": "clip_[0,100]",
+      "light_lux_end": "clip_lower_0",
+      "other_targets": "unchanged"
     },
-    {
-      "path": "config/feature_contract.json",
-      "exists": true,
-      "expected_sha256": "98bab5bd95310db04f8d5024faf150a0295e9af490ecbd7293cf43ca4ec17f4e",
-      "actual_sha256": "98bab5bd95310db04f8d5024faf150a0295e9af490ecbd7293cf43ca4ec17f4e",
-      "match": true
-    },
-    {
-      "path": "config/physical_bounds.json",
-      "exists": true,
-      "expected_sha256": "850e06cf9775c69c71fb58a1aef5a4c1ca6bd906ffe955c485c46af1e18c6e53",
-      "actual_sha256": "850e06cf9775c69c71fb58a1aef5a4c1ca6bd906ffe955c485c46af1e18c6e53",
-      "match": true
-    },
-    {
-      "path": "config/source_docs.json",
-      "exists": true,
-      "expected_sha256": "e6dd05b737910b1a5cb0ed1efac770a1bcb5d4d0bebe7f220233482d1e62b0cf",
-      "actual_sha256": "e6dd05b737910b1a5cb0ed1efac770a1bcb5d4d0bebe7f220233482d1e62b0cf",
-      "match": true
-    },
-    {
-      "path": "inference.py",
-      "exists": true,
-      "expected_sha256": "814a8b9d6c08efbe99b7fed33b475519be988b456ace9ad9657ea3498b8a789d",
-      "actual_sha256": "814a8b9d6c08efbe99b7fed33b475519be988b456ace9ad9657ea3498b8a789d",
-      "match": true
-    },
-    {
-      "path": "models/forecast_h1.onnx",
-      "exists": true,
-      "expected_sha256": "5d2555e597b7965c7f464a4497e68481b204f0ae6466992807c3f4ef277230ef",
-      "actual_sha256": "5d2555e597b7965c7f464a4497e68481b204f0ae6466992807c3f4ef277230ef",
-      "match": true
-    },
-    {
-      "path": "models/forecast_h3.onnx",
-      "exists": true,
-      "expected_sha256": "eb76018892f8a91757836327e3165bfe0533f6603ae53d73a26a42050a837b1f",
-      "actual_sha256": "eb76018892f8a91757836327e3165bfe0533f6603ae53d73a26a42050a837b1f",
-      "match": true
-    },
-    {
-      "path": "raspberry_benchmark.py",
-      "exists": true,
-      "expected_sha256": "44d9f404720c83fbb652b9b398275ecfd02d12f8e4291913dc85635b0d6b8233",
-      "actual_sha256": "44d9f404720c83fbb652b9b398275ecfd02d12f8e4291913dc85635b0d6b8233",
-      "match": true
-    },
-    {
-      "path": "requirements.txt",
-      "exists": true,
-      "expected_sha256": "95c50f69373adaedf9802271793717781d29fe3d30497a0e55091c5c13f5ab77",
-      "actual_sha256": "95c50f69373adaedf9802271793717781d29fe3d30497a0e55091c5c13f5ab77",
-      "match": true
-    },
-    {
-      "path": "sample_input.json",
-      "exists": true,
-      "expected_sha256": "e92d1e6cd4e6b24acb8bbaeb98de3f6ece7cd3f791e3a031992d7bc0f27456c6",
-      "actual_sha256": "e92d1e6cd4e6b24acb8bbaeb98de3f6ece7cd3f791e3a031992d7bc0f27456c6",
-      "match": true
-    },
-    {
-      "path": "sample_output.json",
-      "exists": true,
-      "expected_sha256": "fda11e9c370e04da93fc325d6b20e69c41c548e56661fbd2eb9aa47c7c7febfd",
-      "actual_sha256": "fda11e9c370e04da93fc325d6b20e69c41c548e56661fbd2eb9aa47c7c7febfd",
-      "match": true
-    },
-    {
-      "path": "test_vectors/manifest.csv",
-      "exists": true,
-      "expected_sha256": "e269f8551429cea212ba6f18da01b8159cfdf60b76439c5013197f53d6dacd49",
-      "actual_sha256": "e269f8551429cea212ba6f18da01b8159cfdf60b76439c5013197f53d6dacd49",
-      "match": true
-    },
-    {
-      "path": "test_vectors/vector_001.json",
-      "exists": true,
-      "expected_sha256": "67d2fedf82d9a3480fa7b5fb15233d62a7e7ccc8cd416002b53ae33c3d12b957",
-      "actual_sha256": "67d2fedf82d9a3480fa7b5fb15233d62a7e7ccc8cd416002b53ae33c3d12b957",
-      "match": true
-    },
-    {
-      "path": "test_vectors/vector_002.json",
-      "exists": true,
-      "expected_sha256": "5025b457d1c4dbb9fe9358cbc8d88c0edb1a7aa075d9097c2b2febe14334551c",
-      "actual_sha256": "5025b457d1c4dbb9fe9358cbc8d88c0edb1a7aa075d9097c2b2febe14334551c",
-      "match": true
-    },
-    {
-      "path": "test_vectors/vector_003.json",
-      "exists": true,
-      "expected_sha256": "0332639124615a0eaf29fa7148f185f5f0dffbcd4e730fac2f19cad48802bf7d",
-      "actual_sha256": "0332639124615a0eaf29fa7148f185f5f0dffbcd4e730fac2f19cad48802bf7d",
-      "match": true
-    },
-    {
-      "path": "test_vectors/vector_004.json",
-      "exists": true,
-      "expected_sha256": "3e8f8a13afad25ef49fc67c2e1651cbcd34b0a25d318f4970acb4b0f1a0ee3ee",
-      "actual_sha256": "3e8f8a13afad25ef49fc67c2e1651cbcd34b0a25d318f4970acb4b0f1a0ee3ee",
-      "match": true
-    },
-    {
-      "path": "test_vectors/vector_005.json",
-      "exists": true,
-      "expected_sha256": "68f8c4b3e00a8db7f4816b04ffce9670b7aa5f7e0746b3b809751cf4f28da605",
-      "actual_sha256": "68f8c4b3e00a8db7f4816b04ffce9670b7aa5f7e0746b3b809751cf4f28da605",
-      "match": true
-    },
-    {
-      "path": "test_vectors/vector_006.json",
-      "exists": true,
-      "expected_sha256": "5ee93ef68fe261048d24289616579432a1583cd8c9292892681b966f94ec2738",
-      "actual_sha256": "5ee93ef68fe261048d24289616579432a1583cd8c9292892681b966f94ec2738",
-      "match": true
-    },
-    {
-      "path": "test_vectors/vector_007.json",
-      "exists": true,
-      "expected_sha256": "32750400d22279a21340675d1e3252f4d7ad10ab0d0c520fdc6777914c58508a",
-      "actual_sha256": "32750400d22279a21340675d1e3252f4d7ad10ab0d0c520fdc6777914c58508a",
-      "match": true
-    },
-    {
-      "path": "test_vectors/vector_008.json",
-      "exists": true,
-      "expected_sha256": "c1603f5d5cd67b4a9a0a886012abf96a6987440ce94693a572b93113daf91461",
-      "actual_sha256": "c1603f5d5cd67b4a9a0a886012abf96a6987440ce94693a572b93113daf91461",
-      "match": true
-    },
-    {
-      "path": "test_vectors/vector_009.json",
-      "exists": true,
-      "expected_sha256": "7cea4847f7798b9e682595cfd2710fe9ef76d76c34422097e4c34c2d4592b5eb",
-      "actual_sha256": "7cea4847f7798b9e682595cfd2710fe9ef76d76c34422097e4c34c2d4592b5eb",
-      "match": true
-    },
-    {
-      "path": "test_vectors/vector_010.json",
-      "exists": true,
-      "expected_sha256": "5f41a24f78529f4cdb30d74629c92d8ef1986a8889c4fb2c271d9cd511448387",
-      "actual_sha256": "5f41a24f78529f4cdb30d74629c92d8ef1986a8889c4fb2c271d9cd511448387",
-      "match": true
-    },
-    {
-      "path": "test_vectors/vector_011.json",
-      "exists": true,
-      "expected_sha256": "467f2ba05f174103aa96703d80c3b189e96aae8d5761822a6261711f935951ee",
-      "actual_sha256": "467f2ba05f174103aa96703d80c3b189e96aae8d5761822a6261711f935951ee",
-      "match": true
-    },
-    {
-      "path": "test_vectors/vector_012.json",
-      "exists": true,
-      "expected_sha256": "a33f710d518c680d91edce478b96f9dae2e3f38bfed8b53dfb96c5872ddf7ae8",
-      "actual_sha256": "a33f710d518c680d91edce478b96f9dae2e3f38bfed8b53dfb96c5872ddf7ae8",
-      "match": true
-    },
-    {
-      "path": "test_vectors/vector_013.json",
-      "exists": true,
-      "expected_sha256": "f3c8ac4b05d9d729ce9d381ca9f6b3a042d8e59c33f0ebe18b2449129ef243e7",
-      "actual_sha256": "f3c8ac4b05d9d729ce9d381ca9f6b3a042d8e59c33f0ebe18b2449129ef243e7",
-      "match": true
-    },
-    {
-      "path": "test_vectors/vector_014.json",
-      "exists": true,
-      "expected_sha256": "8c9e312b4c33b423baa66fc73e12537fa558a96fe3a50b371a878db3662814c5",
-      "actual_sha256": "8c9e312b4c33b423baa66fc73e12537fa558a96fe3a50b371a878db3662814c5",
-      "match": true
-    },
-    {
-      "path": "test_vectors/vector_015.json",
-      "exists": true,
-      "expected_sha256": "0460f1a66b19b23429ac9fc1b914e09436850062c9392efff500e6580449f2a2",
-      "actual_sha256": "0460f1a66b19b23429ac9fc1b914e09436850062c9392efff500e6580449f2a2",
-      "match": true
-    },
-    {
-      "path": "test_vectors/vector_016.json",
-      "exists": true,
-      "expected_sha256": "7ceab6db1baea8d40b1d11728d7a62e563f929a677ab6364b3edaf06ad0c30ab",
-      "actual_sha256": "7ceab6db1baea8d40b1d11728d7a62e563f929a677ab6364b3edaf06ad0c30ab",
-      "match": true
+    "contains_training_or_fitting_logic": false,
+    "onnx_runtime_io": {
+      "h1": {
+        "state_history": [1, 24, 5],
+        "action_plan": [1, 1, 3],
+        "future_state": [1, 5]
+      },
+      "h3": {
+        "state_history": [1, 24, 5],
+        "action_plan": [1, 3, 3],
+        "future_state": [1, 5]
+      }
     }
-  ],
-  "unlisted_bundle_files": [
-    "supplementary_evidence_P1_P2_20260906/00_READ_THIS_FIRST_P1_P2.md",
-    "supplementary_evidence_P1_P2_20260906/P1_P2_CHANGELOG.json",
-    "supplementary_evidence_P1_P2_20260906/physical_clipping_counts.csv"
-  ],
-  "integrity_coverage_warning": "Three supplementary-evidence files exist in the bundle but are not covered by SHA256SUMS.txt",
-  "inference_contract_inspected": false,
-  "reason_inference_contract_not_inspected": "Checkpoint A requires immediate stop after any listed-file hash verification failure",
+  },
   "functional_test_vectors": {
-    "status": "NOT_RUN",
-    "reason": "CHECKPOINT_A_FAILED"
+    "status": "PASS",
+    "runner": "artifacts/frozen_gruresidual_v2_1/inference.py",
+    "python_version": "3.13.13",
+    "numpy_version": "2.5.2",
+    "onnxruntime_version": "1.29.0",
+    "vector_count": 16,
+    "horizon_predictions_checked": 32,
+    "h1_loaded": true,
+    "h3_loaded": true,
+    "shapes_valid": true,
+    "outputs_finite": true,
+    "rtol": 1e-5,
+    "atol": 1e-5,
+    "h1_max_abs_error": 0.0,
+    "h3_max_abs_error": 0.0,
+    "failed_vectors": [],
+    "derived_cache_created": false
+  },
+  "model_provenance": {
+    "status": "VERIFIED_BEFORE_FINAL_TEST",
+    "source_benchmark_run": "v2_20260826_053038",
+    "finalization_run": "v2_1_20260826_062535",
+    "selected_model": "GRUResidual",
+    "selection_source": "BENCHMARK_V2_RESULTS_REPORT",
+    "finalization_source": "10_PREDICTION_V2_1_FINALIZATION_OUTLINE",
+    "source_docs_manifest": "artifacts/frozen_gruresidual_v2_1/config/source_docs.json",
+    "source_docs_created_before_current_final_test_audit": true,
+    "validation_macro_nmae_after_frozen_postprocessing": {
+      "h1": 0.09209,
+      "h3": 0.15759
+    },
+    "final_test_metrics_present_in_sources": false
   },
   "heldout_trajectory_loaded": false,
   "year_2025_data_loaded": false,
   "simulation_executed": false,
-  "inference_executed": false,
+  "final_test_inference_executed": false,
+  "frozen_vector_inference_executed": true,
   "training_executed": false,
-  "overall_status": "FAIL",
-  "next_required_action": "Restore the bundle exactly so every SHA256SUMS.txt entry exists and matches; do not edit the copied bundle in place during this audit"
+  "next_gate": "CHECKPOINT_B_TEST_DESIGN"
 }

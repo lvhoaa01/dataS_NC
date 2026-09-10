@@ -1,0 +1,26 @@
+{
+  "manifest_version": "supplementary_evidence_audit_time_v1.0",
+  "recorded_at_utc": "2026-09-10T03:15:09Z",
+  "repository_commit_at_recording": "0893fb9",
+  "bundle_path": "artifacts/frozen_gruresidual_v2_1",
+  "classification": "UNMANIFESTED_SUPPLEMENTARY_EVIDENCE",
+  "scientific_interpretation": "These SHA-256 values were recorded at audit time and are not represented as original frozen-bundle checksums.",
+  "frozen_bundle_modified": false,
+  "files": [
+    {
+      "path": "supplementary_evidence_P1_P2_20260906/00_READ_THIS_FIRST_P1_P2.md",
+      "bytes": 4286,
+      "sha256_at_audit": "8cceac3bf53d2fb4fdb04bff8de34517222bf2aa766056a66b90d918af47b51e"
+    },
+    {
+      "path": "supplementary_evidence_P1_P2_20260906/P1_P2_CHANGELOG.json",
+      "bytes": 2368,
+      "sha256_at_audit": "850b6f529d01a1b8693c4eb7774a47c49cf054e1073457b3f6087caa6487e62e"
+    },
+    {
+      "path": "supplementary_evidence_P1_P2_20260906/physical_clipping_counts.csv",
+      "bytes": 408,
+      "sha256_at_audit": "90be517528a6f0eb62fdfbcad5018490c57117a78a8704eca2259a8587085d7a"
+    }
+  ]
+}

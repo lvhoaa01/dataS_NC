@@ -155,7 +155,11 @@ Protocol mong muốn từ yêu cầu hiện tại:
 bốn scenario trên; cả tám path được kiểm tra là tồn tại. Audit không mở, parse,
 hash lại hoặc đọc nội dung các trajectory này.
 
-## 6. Scaler và model artifact
+## 6. Scaler và model artifact tại audit ban đầu
+
+Phần 6–9 dưới đây giữ nguyên lịch sử của commit `3506ea5`. Trạng thái hiện hành
+được thay thế bởi mục **Post-deployment-bundle verification** ở cuối tài liệu;
+không dùng danh sách blocker lịch sử này làm kết luận hiện tại.
 
 ### 6.1 V2/GRUResidual V2.1
 
@@ -283,74 +287,197 @@ Không bước nào từ 4 đến 8 được thực hiện trong audit hiện t�
 
 ## Post-deployment-bundle verification
 
-Ngày 2026-09-10, một bundle mới xuất hiện tại
-`artifacts/frozen_gruresidual_v2_1/`. Bundle được kiểm tra theo thứ tự
-fail-closed trước khi đọc inference contract hoặc chạy test vectors.
+Ngày 2026-09-10, bundle tại `artifacts/frozen_gruresidual_v2_1/` được kiểm
+tra lại theo phân biệt giữa artifact có thẩm quyền và cache dẫn xuất. Phần này
+không xóa kết quả fail-closed ở lần kiểm tra trước; nó ghi quyết định phân loại
+lại đã được yêu cầu rõ ràng sau commit `0893fb9`.
 
-### Kết quả SHA-256
+### Kết quả integrity có thẩm quyền
 
-`SHA256SUMS.txt` có SHA-256
-`f329f8bf9c7dd2a825edaf2644d38fbf302e384857c61af0f61a90bffeac2412`
-và liệt kê 29 file. Kết quả:
+`SHA256SUMS.txt` tồn tại, có SHA-256
+`f329f8bf9c7dd2a825edaf2644d38fbf302e384857c61af0f61a90bffeac2412`, liệt
+kê 29 file và cho kết quả 28 khớp, 1 vắng mặt. Mục duy nhất vắng mặt là:
 
-- 28 file tồn tại và khớp hash;
-- 1 entry thất bại vì file không tồn tại:
-  `__pycache__/inference.cpython-313.pyc`, expected SHA-256
-  `684f02b2a5fc12854f187ea6aedb3eb0beed3d1c21110881011ad5e5b5632fef`;
-- ba file supplementary evidence có trong bundle nhưng không được
-  `SHA256SUMS.txt` bảo vệ.
+`__pycache__/inference.cpython-313.pyc`
 
-Năm file bắt buộc đều tồn tại và hash riêng khớp manifest:
+với expected SHA-256
+`684f02b2a5fc12854f187ea6aedb3eb0beed3d1c21110881011ad5e5b5632fef`.
 
-- H1 ONNX:
-  `5d2555e597b7965c7f464a4497e68481b204f0ae6466992807c3f4ef277230ef`;
-- H3 ONNX:
-  `eb76018892f8a91757836327e3165bfe0533f6603ae53d73a26a42050a837b1f`;
-- `inference.py`:
-  `814a8b9d6c08efbe99b7fed33b475519be988b456ace9ad9657ea3498b8a789d`;
-- `feature_contract.json`:
-  `98bab5bd95310db04f8d5024faf150a0295e9af490ecbd7293cf43ca4ec17f4e`;
-- `physical_bounds.json`:
-  `850e06cf9775c69c71fb58a1aef5a4c1ca6bd906ffe955c485c46af1e18c6e53`.
+File `.pyc` là bytecode cache do interpreter Python tạo từ source; nội dung phụ
+thuộc phiên bản/build/runtime Python, không phải model weights, input khoa học,
+inference contract hay config, và không cần để chạy khi `inference.py` tồn tại.
+Source `inference.py` tương ứng khớp checksum khóa. Do đó ngoại lệ được phân
+loại:
 
-Tuy nhiên yêu cầu hiện tại quy định fail ngay nếu **bất kỳ** listed-file hash
-mismatch hoặc listed file bị thiếu. Vì vậy:
+`NON_BLOCKING_DERIVED_CACHE_MISSING`.
 
-- `CHECKPOINT_A = FAIL`;
-- inference contract chưa được đọc;
-- frozen test vectors chưa được chạy;
-- provenance/model-selection chưa được đánh giá;
-- test-design blockers chưa được mở lại;
-- held-out trajectories và dữ liệu 2025 vẫn chưa được đọc.
+Không tạo lại `.pyc`, không xóa entry manifest và không sửa bundle. Kết luận
+chính xác không phải “bundle giống từng byte”, mà là:
 
-Kết quả máy đọc được nằm tại
-`docs/final_test/FROZEN_DEPLOYMENT_VERIFICATION.json`.
+- `AUTHORITATIVE_DEPLOYMENT_ARTIFACTS_VERIFIED = true`;
+- `CHECKPOINT_A = PASS_WITH_NON_AUTHORITATIVE_CACHE_EXCEPTION`;
+- `full_byte_for_byte_bundle_identical = false`.
 
-### Phân loại lại blocker
+Các checksum có thẩm quyền đều PASS:
+
+| Artifact | SHA-256 |
+|---|---|
+| `inference.py` | `814a8b9d6c08efbe99b7fed33b475519be988b456ace9ad9657ea3498b8a789d` |
+| `models/forecast_h1.onnx` | `5d2555e597b7965c7f464a4497e68481b204f0ae6466992807c3f4ef277230ef` |
+| `models/forecast_h3.onnx` | `eb76018892f8a91757836327e3165bfe0533f6603ae53d73a26a42050a837b1f` |
+| `config/feature_contract.json` | `98bab5bd95310db04f8d5024faf150a0295e9af490ecbd7293cf43ca4ec17f4e` |
+| `config/physical_bounds.json` | `850e06cf9775c69c71fb58a1aef5a4c1ca6bd906ffe955c485c46af1e18c6e53` |
+| `config/source_docs.json` | `e6dd05b737910b1a5cb0ed1efac770a1bcb5d4d0bebe7f220233482d1e62b0cf` |
+| `test_vectors/manifest.csv` | `e269f8551429cea212ba6f18da01b8159cfdf60b76439c5013197f53d6dacd49` |
+
+Cả 16 vector JSON được manifest liệt kê cũng khớp checksum. Ba file bằng chứng
+bổ sung không nằm trong manifest khóa được phân loại
+`UNMANIFESTED_SUPPLEMENTARY_EVIDENCE`, không tham gia bundle integrity gate.
+Checksum quan sát tại thời điểm audit được lưu riêng trong
+`docs/final_test/SUPPLEMENTARY_EVIDENCE_MANIFEST.json`; đây không phải checksum
+freeze gốc.
+
+### Inference contract đã xác minh
+
+Contract có thẩm quyền là `PREDICTION_EDGE_CONTRACT_V2_1`:
+
+- selected model: `GRUResidual`;
+- source benchmark run: `v2_20260826_053038`;
+- source release/version: `TARGETED_INTERVENTION_DATASET_V2` / `1.0.0`;
+- source schema fingerprint:
+  `be75548ae798ad86acd402cbf9695de0db9747c7633c0a5b28828fa25a2bad20`;
+- lookback: 24 giờ; horizons: 1 và 3 giờ;
+- state shape: `[24, 5]` với đúng năm cột `*_start` đã khóa;
+- action shapes: H1 `[1, 3]`, H3 `[3, 3]` với đúng ba
+  `assigned_*_duty_fraction` theo thứ tự contract;
+- output/target order: air temperature, air humidity, soil temperature, soil
+  moisture, light lux;
+- mọi input phải finite và action duty phải thuộc `[0,1]`;
+- post-processing khóa: clip RH vào `[0,100]`, clip light lower bound về 0,
+  không sửa ba target còn lại.
+
+ONNX Runtime xác nhận input thực tế có batch cố định: H1
+`[1,24,5] + [1,1,3]`, H3 `[1,24,5] + [1,3,3]`; cả hai trả `[1,5]`.
+
+`inference.py` đưa state/action ở physical units trực tiếp vào ONNX và không
+load, fit hay inverse-transform bất kỳ scaler bên ngoài nào. Vì vậy
+`scaler.pkl` không phải runtime dependency của frozen bundle. Bundle một mình
+không phân biệt được transform đã được nhúng vào graph hay model được fit trực
+tiếp trên physical units; điều có thể kết luận chắc chắn là external scaler
+không được contract/runtime yêu cầu. Trường `applied_after_inverse_scaling`
+trong physical-bounds config mô tả vị trí logic của post-processing; frozen
+runtime nhận output ONNX đã ở physical units rồi mới áp dụng bounds.
+
+### Functional test vectors
+
+Đã chạy chính `artifacts/frozen_gruresidual_v2_1/inference.py` bằng Python
+3.13.13, NumPy 2.5.2 và ONNX Runtime 1.29.0, với bytecode writing bị tắt:
+
+- 16/16 vector PASS;
+- 32 horizon predictions được kiểm tra;
+- H1 và H3 đều load thành công;
+- shape và finite-output guards PASS;
+- tolerance `rtol=1e-5`, `atol=1e-5`;
+- max absolute error H1 = 0.0;
+- max absolute error H3 = 0.0;
+- không tạo lại `__pycache__/inference.cpython-313.pyc`.
+
+### Model provenance trước FINAL TEST
+
+`config/source_docs.json` trỏ tới hai nguồn có thẩm quyền trên Google Drive:
+`BENCHMARK_V2_RESULTS_REPORT` và
+`10_PREDICTION_V2_1_FINALIZATION_OUTLINE`. Nội dung được đọc qua connector, không
+dùng TEST. Hai nguồn cùng bundle xác nhận:
+
+- benchmark đã so sánh Persistence, Ridge, DLinear, LightGBM và GRUResidual;
+- GRUResidual được chọn vì trade-off dự báo/action-effect/edge deployment;
+- V2.1 không mở model mới, không retrain và không tune theo official
+  VALIDATION;
+- finalization khóa ONNX, physical post-processing và vector tự kiểm tra;
+- `FINAL TEST`/held-out chưa được mở trong nguồn benchmark;
+- validation macro nMAE của GRUResidual sau post-processing khóa là H1
+  `0.09209`, H3 `0.15759`;
+- source docs được tạo/sửa ngày 2026-08-26, trước audit FINAL TEST hiện tại.
+
+Vì vậy `MODEL_PROVENANCE = VERIFIED_BEFORE_FINAL_TEST`. Mean macro R² được báo
+cáo cho raw benchmark là `0.95472`; nguồn không cung cấp macro R² tách H1/H3
+sau post-processing nên không tự dựng thêm số liệu.
+
+### Phân loại lại bốn blocker lịch sử
 
 #### RESOLVED
 
-Chưa có blocker nào được đóng hoàn toàn vì bundle-level integrity gate thất
-bại. Việc năm file cốt lõi khớp hash là bằng chứng cục bộ, không đủ để tuyên bố
-toàn bundle đã được xác minh.
-
-#### STILL MISSING
-
-- listed bytecode file `__pycache__/inference.cpython-313.pyc`;
-- checksum coverage cho ba supplementary-evidence files.
+1. `FROZEN_GRURESIDUAL_V2_1_DEPLOYMENT_NOT_FOUND`: resolved bằng bundle đã
+   verify các artifact có thẩm quyền.
+2. `FROZEN_V2_SCALER_AND_FEATURE_CONTRACT_NOT_FOUND`: resolved. Feature
+   contract tồn tại và external scaler không phải dependency của runtime.
 
 #### RECONSTRUCTABLE
 
-Không được reconstruct file bytecode hoặc tự sửa `SHA256SUMS.txt`: người dùng
-đã yêu cầu giữ nguyên bundle, và tạo lại `.pyc` không bảo đảm byte-for-byte cùng
-artifact gốc. Bundle phải được restore/copy lại từ nguồn lưu trữ có thẩm quyền.
+- Controller baseline có rule deterministic, không RNG: `ControllerTracePolicy`
+  gọi `physics/simulator.py::actuator_schedule()`. Pump là lịch tham số; fan là
+  thermostat phụ thuộc state và outdoor temperature; grow-light là baseline
+  tham số. Exact minute plan chỉ có thể được materialize từ scenario, weather
+  và simulator state, rồi replay qua `AssignedDutyPolicy`.
+- Fan selector `fan_control_plan_maximin_v2.0` là deterministic và đã khóa trước
+  B2: eligibility chỉ dùng assigned fan control plan, chọn start gần offset 24,
+  sau đó temporal maximin, tie-break timestamp sớm. Nó không dùng RH, target,
+  intervention response, realized exposure hay prediction. Exact fan offsets
+  chỉ phát sinh sau khi exact control plan của context đã tồn tại.
 
-#### BLOCKER
+Hai rule trên có thể reuse nguyên trạng sau khi score-window design được khóa;
+chúng không cho phép tự map binary actuator state thành assigned duty fraction.
 
-1. `FROZEN_DEPLOYMENT_BUNDLE_INTEGRITY_CHECK_FAILED`.
-2. Các blocker lịch sử 1–4 vẫn chưa được đánh giá lại đầy đủ vì checkpoint A
-   dừng audit trước contract/provenance/test-design inspection.
+#### BLOCKER CÒN LẠI
 
-`AUDIT_STATUS` tiếp tục là `BLOCKED_BEFORE_TEST_DISCLOSURE`. Không được tạo
-design manifest, protocol, TEST dataset hoặc prediction cho đến khi một bundle
-nguyên trạng vượt toàn bộ SHA-256 verification.
+`PREDECLARED_2025_WINDOW_AND_CONTROL_PLAN_DESIGN_NOT_FOUND` được thu hẹp thành
+`WINDOW_SELECTION_AMBIGUOUS`. Blocker fan riêng không còn là thiếu thuật toán;
+nó phụ thuộc downstream của blocker cửa sổ vì không thể định danh context trước
+khi có exact score starts.
+
+## Checkpoint B — kiểm toán thiết kế TEST năm 2025
+
+Repository khóa năm 2025 ở cấp temporal range nhưng không khóa phép phân hoạch
+năm thành các run 48 giờ. Config V2 có đúng sáu score starts lịch sử
+(2019/2022/2024), không có score start năm 2025.
+
+`select_climate_stress_windows.py` là deterministic và weather-only, nhưng
+không giải quyết khoảng trống này:
+
+1. nó xếp hạng các candidate 30 ngày trên toàn giai đoạn 2018–2025, không phải
+   chọn tập score starts 48 giờ trong riêng năm 2025;
+2. nó giữ cứng reference `2024-06-01` rồi chọn bốn stress windows toàn giai
+   đoạn;
+3. artifact output chọn các starts 2019, 2022 và 2024, không chọn 2025;
+4. không có rule được khóa để ánh xạ một 30-day window thành một hay nhiều
+   scored runs 48 giờ;
+5. seed `20260823` trong V2 config không được window selector sử dụng và không
+   thể tự xác định danh sách starts.
+
+Các degree of freedom chưa được predeclare gồm:
+
+- dùng mọi forecast origin trong năm hay chỉ targeted 48-hour contexts;
+- số context cần lấy trên mỗi held-out scenario;
+- stride giữa các score starts (1 giờ, 1 ngày, 48 giờ hoặc khác);
+- xử lý phần dư cuối năm;
+- cách xử lý warm-up 504 giờ cho score starts đầu tháng 1;
+- nếu dùng climate sampling: chọn loại mùa/stress nào và ánh xạ 30 ngày sang
+  score start 48 giờ nào.
+
+Những lựa chọn này cho run count, scored-row count và trọng số mùa rất khác
+nhau. Không có nguồn có thẩm quyền để chọn duy nhất một phương án mà không thêm
+quy tắc khoa học mới. Việc tự chọn sau khi đã biết dữ liệu/metric TEST sẽ làm
+mất tính độc lập.
+
+Do đó:
+
+- `CHECKPOINT_B = FAIL`;
+- `TEST_DESIGN_STATUS = WINDOW_SELECTION_AMBIGUOUS`;
+- không tạo `FINAL_TEST_DESIGN_MANIFEST.json`;
+- không tạo `FINAL_TEST_PROTOCOL.md`;
+- không load held-out trajectory hoặc weather slice năm 2025;
+- không chạy simulator, TEST dataset generation hay frozen TEST inference.
+
+`AUDIT_STATUS` vẫn là `BLOCKED_BEFORE_TEST_DISCLOSURE`, nhưng lý do hiện tại chỉ
+là thiết kế score-window chưa được định danh duy nhất, không còn là integrity,
+model, scaler hay fan-algorithm blocker.
