@@ -377,7 +377,9 @@ runtime nhận output ONNX đã ở physical units rồi mới áp dụng bounds
 - 32 horizon predictions được kiểm tra;
 - H1 và H3 đều load thành công;
 - shape và finite-output guards PASS;
-- tolerance `rtol=1e-5`, `atol=1e-5`;
+- expected outputs được nhúng trong từng vector JSON; `manifest.csv` không khai
+  báo tolerance. Audit dùng `rtol=1e-5`, `atol=1e-5`, nhưng kết quả là exact nên
+  lựa chọn tolerance không ảnh hưởng quyết định PASS;
 - max absolute error H1 = 0.0;
 - max absolute error H3 = 0.0;
 - không tạo lại `__pycache__/inference.cpython-313.pyc`.
